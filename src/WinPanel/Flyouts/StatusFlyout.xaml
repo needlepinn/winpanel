@@ -1,28 +1,31 @@
 <UserControl x:Class="WinPanel.Flyouts.StatusFlyout"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="312">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="372">
     <StackPanel Margin="6">
-        <UniformGrid Columns="2" Margin="-4,0,-4,8">
-            <Grid Margin="4,0">
-                <ToggleButton x:Name="WifiToggle" Style="{StaticResource PillToggle}" Padding="16,0"
-                              HorizontalContentAlignment="Left" Checked="OnWifiChanged" Unchecked="OnWifiChanged"
-                              ToolTip="Wi-Fi" AutomationProperties.Name="Wi-Fi">
-                    <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE701;"/>
+        <UniformGrid x:Name="RadioPills" Columns="2" Margin="-4,-4,-4,4">
+            <Grid Margin="4">
+                <ToggleButton x:Name="WifiToggle" Style="{StaticResource PillToggle}" Padding="16,0,36,0"
+                              HorizontalContentAlignment="Left" Checked="OnWifiChanged" Unchecked="OnWifiChanged">
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE701;"/>
+                        <TextBlock x:Name="WifiName" Style="{StaticResource PillText}"/>
+                    </DockPanel>
                 </ToggleButton>
                 <Button Style="{StaticResource PillArrow}" Click="OnWifiNetworks"
                         ToolTip="Choose a network" AutomationProperties.Name="Choose a Wi-Fi network"/>
             </Grid>
-            <Grid Margin="4,0">
-                <ToggleButton x:Name="BluetoothToggle" Style="{StaticResource PillToggle}" Padding="16,0"
-                              HorizontalContentAlignment="Left" Checked="OnBluetoothChanged" Unchecked="OnBluetoothChanged"
-                              ToolTip="Bluetooth" AutomationProperties.Name="Bluetooth">
-                    <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE702;"/>
+            <Grid Margin="4">
+                <ToggleButton x:Name="BluetoothToggle" Style="{StaticResource PillToggle}" Padding="16,0,36,0"
+                              HorizontalContentAlignment="Left" Checked="OnBluetoothChanged" Unchecked="OnBluetoothChanged">
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE702;"/>
+                        <TextBlock x:Name="BluetoothName" Style="{StaticResource PillText}"/>
+                    </DockPanel>
                 </ToggleButton>
                 <Button Style="{StaticResource PillArrow}" Click="OnBluetoothDevices"
                         ToolTip="Bluetooth devices" AutomationProperties.Name="Bluetooth devices"/>
             </Grid>
         </UniformGrid>
-
         <DockPanel x:Name="BrightnessRow" Height="40">
             <TextBlock Style="{StaticResource Icon}" FontSize="18" Width="40" TextAlignment="Center" Text="&#xE706;"/>
             <Slider x:Name="BrightnessSlider" Style="{StaticResource FlatSlider}" Margin="4,0,8,0"

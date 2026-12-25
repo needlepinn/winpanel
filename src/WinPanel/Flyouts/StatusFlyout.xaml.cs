@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
@@ -69,6 +70,8 @@ public partial class StatusFlyout : UserControl
         {
             ShowRadio(WifiToggle, status.WifiOn);
             ShowRadio(BluetoothToggle, status.BluetoothOn);
+            ShowName(WifiToggle, WifiName, "Wi-Fi", status.WifiName);
+            ShowName(BluetoothToggle, BluetoothName, "Bluetooth", status.BluetoothName);
         }
 
         BrightnessRow.Visibility = status.Brightness is null ? Visibility.Collapsed : Visibility.Visible;
@@ -85,27 +88,37 @@ public partial class StatusFlyout : UserControl
             toggle.IsEnabled = isOn is not null;
             toggle.IsChecked = isOn == true;
         }
+
+        static void ShowName(ToggleButton toggle, TextBlock label, string kind, string? connectedTo)
+        {
+            label.Text = connectedTo ?? "Not Connected";
+            string full = $"{kind}: {label.Text}"; // long names are cut off in the pill
+            toggle.ToolTip = full;
+            AutomationProperties.SetName(toggle, full);
+        }
     });
 
-    private void OnWifiChanged(object sender, RoutedEventArgs e) => SetRadio(RadioKind.WiFi, WifiToggle);
-    private void OnBluetoothChanged(object sender, RoutedEventArgs e) => SetRadio(RadioKind.Bluetooth, BluetoothToggle);
+    private void OnWifiChanged(object sender, RoutedEventArgs e) =>
+        SetRadios(on => RadioService.SetAsync(RadioKind.WiFi, on), WifiToggle);
 
-    private async void SetRadio(RadioKind kind, ToggleButton toggle)
+    private void OnBluetoothChanged(object sender, RoutedEventArgs e) =>
+        SetRadios(on => RadioService.SetAsync(RadioKind.Bluetooth, on), BluetoothToggle);
+
+    private async void SetRadios(Func<bool, Task> set, ToggleButton toggle)
     {
         if (_refreshing) return;
-        toggle.IsHitTestVisible = false;
+        RadioPills.IsHitTestVisible = false; // one change at a time
         _pendingRadios++;
-        try { await RadioService.SetAsync(kind, toggle.IsChecked == true); }
+        try { await set(toggle.IsChecked == true); }
         finally
         {
             _pendingRadios--;
-            toggle.IsHitTestVisible = true;
+            RadioPills.IsHitTestVisible = true;
         }
         // Shows what Windows really did, also when it refused.
         ShowDevices(await DeviceStatus.ReadAsync());
         _statusChanged();
     }
-
     private void OnBrightnessChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_refreshing) return;

@@ -1,19 +1,33 @@
 namespace WinPanel.Services;
 
 /// <summary>State that is too slow to read while the status flyout opens.</summary>
-public sealed record DeviceStatus(bool? WifiOn, bool? BluetoothOn, double? Brightness)
+/// <param name="WifiOn">Null when the PC has no Wi-Fi.</param>
+/// <param name="WifiName">The connected network, or null.</param>
+/// <param name="BluetoothOn">Null when the PC has no Bluetooth.</param>
+/// <param name="BluetoothName">The connected devices, or null.</param>
+/// <param name="Brightness">Null when no display supports it.</param>
+public sealed record DeviceStatus(
+    bool? WifiOn, string? WifiName,
+    bool? BluetoothOn, string? BluetoothName,
+    double? Brightness)
 {
     /// <summary>The last reading, so the flyout can draw at once and correct itself after.</summary>
-    public static DeviceStatus Last { get; private set; } = new(null, null, null);
+    public static DeviceStatus Last { get; private set; } = new(null, null, null, null, null);
 
     public static async Task<DeviceStatus> ReadAsync()
     {
         var radiosTask = RadioService.ReadAsync();
+        var wifiName = Task.Run(NetworkService.ReadWifiName);
+        var bluetoothNames = Task.Run(BluetoothService.ReadConnectedNames);
         var brightness = BrightnessService.ReadAsync();
+
         var radios = await radiosTask;
+        bool? wifiOn = radios.TryGetValue(RadioKind.WiFi, out bool wifi) ? wifi : null;
+        bool? bluetoothOn = radios.TryGetValue(RadioKind.Bluetooth, out bool bluetooth) ? bluetooth : null;
+        string devices = string.Join(", ", await bluetoothNames);
         return Last = new DeviceStatus(
-            radios.TryGetValue(RadioKind.WiFi, out bool wifi) ? wifi : null,
-            radios.TryGetValue(RadioKind.Bluetooth, out bool bluetooth) ? bluetooth : null,
+            wifiOn, wifiOn == true ? await wifiName : null,
+            bluetoothOn, bluetoothOn == true && devices.Length > 0 ? devices : null,
             await brightness);
     }
 }

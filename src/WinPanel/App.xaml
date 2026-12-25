@@ -82,6 +82,9 @@
 
         <Style x:Key="PillButton" TargetType="ButtonBase">
             <Setter Property="Height" Value="44"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontFamily" Value="{StaticResource TextFont}"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -120,6 +123,12 @@
                     <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
                 </Trigger>
             </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PillText" TargetType="TextBlock">
+            <Setter Property="Margin" Value="10,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
 
         <!-- Small arrow on the right end of a pill. -->
