@@ -5,7 +5,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **Logo button:** opens a menu with settings, lock, sleep, restart and shut down. Choose your own logo in Panel Settings.
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
 - **Clock:** opens a calendar.
-- **System status:** network, volume and battery. It opens GNOME-style quick settings: Wi-Fi and Bluetooth switches,
+- **System status:** network, volume and battery. It opens GNOME-style quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
   brightness and volume sliders, dark mode, your account and Windows settings.
 - Right-click the panel for settings and quit.
 
@@ -27,6 +27,8 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 
 - The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind fullscreen apps.
 - It shows on the main monitor only.
+- Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
+  so the taskbar's airplane icon does not follow it.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.
