@@ -18,4 +18,8 @@
     <Version>0.1.0</Version>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Resource Include="Appearance\LiquidGlass.ps" />
+  </ItemGroup>
+
 </Project>
