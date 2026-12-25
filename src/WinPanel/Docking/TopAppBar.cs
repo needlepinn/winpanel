@@ -1,0 +1,155 @@
+using System;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using static WinPanel.Docking.DockingNative;
+
+namespace WinPanel.Docking;
+
+/// <summary>
+/// Docks a window to the top edge of the primary monitor as a Windows AppBar, so
+/// maximized windows stay below it. Drops behind fullscreen apps on that monitor.
+/// </summary>
+public sealed class TopAppBar : IDisposable
+{
+    private readonly Window _window;
+    private readonly double _height;
+    private readonly HwndSource _source;
+    private readonly IntPtr _hwnd;
+    private readonly int _callbackMessage;
+    private readonly int _taskbarCreatedMessage;
+    private bool _registered;
+    private bool _positioning;
+
+    /// <param name="window">A borderless window whose handle already exists.</param>
+    /// <param name="height">Bar height in device-independent units.</param>
+    public TopAppBar(Window window, double height)
+    {
+        _window = window;
+        _height = height;
+        _hwnd = new WindowInteropHelper(window).Handle;
+        if (_hwnd == IntPtr.Zero)
+            throw new InvalidOperationException("Create the bar after the window handle exists.");
+
+        _source = HwndSource.FromHwnd(_hwnd)!;
+        _callbackMessage = RegisterWindowMessage("WinPanel.AppBarCallback");
+        _taskbarCreatedMessage = RegisterWindowMessage("TaskbarCreated");
+
+        // Keep the bar out of Alt+Tab and never let it take focus from the active app.
+        long style = GetWindowLongPtr(_hwnd, GWL_EXSTYLE).ToInt64();
+        SetWindowLongPtr(_hwnd, GWL_EXSTYLE, new IntPtr(style | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
+
+        _source.AddHook(WndProc);
+        Register();
+    }
+
+    public bool IsBehindFullscreen { get; private set; }
+
+    /// <summary>Raised with true when a fullscreen app covers the bar, false when it ends.</summary>
+    public event Action<bool>? FullscreenChanged;
+
+    private APPBARDATA NewData() => new()
+    {
+        cbSize = Marshal.SizeOf<APPBARDATA>(),
+        hWnd = _hwnd,
+        uCallbackMessage = _callbackMessage,
+        uEdge = ABE_TOP,
+    };
+
+    private void Register()
+    {
+        var data = NewData();
+        _registered = SHAppBarMessage(ABM_NEW, ref data) != UIntPtr.Zero;
+        Reposition();
+    }
+
+    private void Reposition()
+    {
+        if (_positioning) return;
+        _positioning = true;
+        try
+        {
+            IntPtr monitor = MonitorFromPoint(default, MONITOR_DEFAULTTOPRIMARY);
+            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (!GetMonitorInfo(monitor, ref info)) return;
+            if (GetDpiForMonitor(monitor, 0, out _, out uint dpi) != 0) dpi = 96;
+            int height = (int)Math.Round(_height * dpi / 96.0);
+
+            var data = NewData();
+            data.rc = info.rcMonitor;
+            data.rc.Bottom = data.rc.Top + height;
+            if (_registered)
+            {
+                SHAppBarMessage(ABM_QUERYPOS, ref data);
+                data.rc.Bottom = data.rc.Top + height;
+                SHAppBarMessage(ABM_SETPOS, ref data);
+            }
+
+            SetWindowPos(_hwnd, IsBehindFullscreen ? HWND_BOTTOM : HWND_TOPMOST,
+                data.rc.Left, data.rc.Top, data.rc.Right - data.rc.Left, data.rc.Bottom - data.rc.Top,
+                SWP_NOACTIVATE);
+        }
+        finally { _positioning = false; }
+    }
+
+    // Defer: Windows is still settling the monitor layout while these messages arrive.
+    private void RepositionSoon() =>
+        _window.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+        {
+            if (_registered) Reposition();
+        }));
+
+    private void OnFullscreen(bool entering)
+    {
+        // A fullscreen app on another monitor does not cover this bar.
+        if (entering && MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTONEAREST)
+            != MonitorFromWindow(_hwnd, MONITOR_DEFAULTTONEAREST)) return;
+        if (IsBehindFullscreen == entering) return;
+
+        IsBehindFullscreen = entering;
+        SetWindowPos(_hwnd, entering ? HWND_BOTTOM : HWND_TOPMOST, 0, 0, 0, 0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        FullscreenChanged?.Invoke(entering);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == _callbackMessage)
+        {
+            switch (wParam.ToInt32())
+            {
+                case ABN_POSCHANGED: RepositionSoon(); break;
+                case ABN_FULLSCREENAPP: OnFullscreen(lParam != IntPtr.Zero); break;
+            }
+            handled = true;
+        }
+        else if (msg == _taskbarCreatedMessage)
+        {
+            // Explorer restarted and forgot every AppBar.
+            Register();
+        }
+        else if (_registered && !_positioning)
+        {
+            var data = NewData();
+            switch (msg)
+            {
+                case WM_ACTIVATE: SHAppBarMessage(ABM_ACTIVATE, ref data); break;
+                case WM_WINDOWPOSCHANGED: SHAppBarMessage(ABM_WINDOWPOSCHANGED, ref data); break;
+                case WM_DISPLAYCHANGE:
+                case WM_DPICHANGED: RepositionSoon(); break;
+            }
+        }
+        return IntPtr.Zero;
+    }
+
+    /// <summary>Gives the reserved strip back to Windows.</summary>
+    public void Dispose()
+    {
+        if (!_registered) return;
+        _registered = false;
+        var data = NewData();
+        SHAppBarMessage(ABM_REMOVE, ref data);
+        _source.RemoveHook(WndProc);
+    }
+}
