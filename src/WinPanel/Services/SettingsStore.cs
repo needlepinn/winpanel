@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using WinPanel.Appearance;
 
 namespace WinPanel.Services;
 
@@ -7,6 +8,8 @@ public sealed class PanelSettings
 {
     /// <summary>Path of the logo image, or null for the built-in logo.</summary>
     public string? LogoPath { get; set; }
+
+    public PanelStyle Style { get; set; }
 }
 
 /// <summary>Loads and saves settings in %APPDATA%\WinPanel\settings.json.</summary>
