@@ -6,12 +6,13 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
 - **Clock:** opens a calendar.
 - **System status:** network, volume and battery. It opens GNOME-style quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
-  brightness and volume sliders, dark mode, your account and Windows settings.
+  brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
+  networks and pair Bluetooth devices.
 - Right-click the panel for settings and quit.
 
 ## Build and run
 
-Needs the .NET 10 SDK. There are no other packages.
+Needs the .NET 10 SDK. The first build also downloads Microsoft's `Microsoft.Windows.SDK.NET.Ref` package.
 
 ```powershell
 dotnet build src\WinPanel -c Release
@@ -29,6 +30,8 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 - It shows on the main monitor only.
 - Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
   so the taskbar's airplane icon does not follow it.
+- The Wi-Fi list needs Windows' location permission for desktop apps. Hidden and work or school networks need Windows settings.
+- Windows can only connect and disconnect paired Bluetooth devices that play sound. Others connect by themselves.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.
