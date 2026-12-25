@@ -8,6 +8,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **System status:** network, volume and battery. It opens GNOME-style quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
   brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
   networks and pair Bluetooth devices.
+- **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
 - Right-click the panel for settings and quit.
 
 ## Build and run
@@ -28,6 +29,11 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 
 - The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind fullscreen apps.
 - It shows on the main monitor only.
+- Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
+- Windows has no liquid glass, so the panel draws its own. A popup takes one picture of the screen behind it as it opens, then
+  bends and blurs that. The picture stays in memory and does not follow changes behind the popup. The bar itself is clear glass
+  that does not bend anything.
+- After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.
 - Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
   so the taskbar's airplane icon does not follow it.
 - The Wi-Fi list needs Windows' location permission for desktop apps. Hidden and work or school networks need Windows settings.
