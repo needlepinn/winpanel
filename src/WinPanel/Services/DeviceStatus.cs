@@ -8,9 +8,12 @@ public sealed record DeviceStatus(bool? WifiOn, bool? BluetoothOn, double? Brigh
 
     public static async Task<DeviceStatus> ReadAsync()
     {
-        var wifi = RadioService.IsOnAsync(RadioKind.WiFi);
-        var bluetooth = RadioService.IsOnAsync(RadioKind.Bluetooth);
+        var radiosTask = RadioService.ReadAsync();
         var brightness = BrightnessService.ReadAsync();
-        return Last = new DeviceStatus(await wifi, await bluetooth, await brightness);
+        var radios = await radiosTask;
+        return Last = new DeviceStatus(
+            radios.TryGetValue(RadioKind.WiFi, out bool wifi) ? wifi : null,
+            radios.TryGetValue(RadioKind.Bluetooth, out bool bluetooth) ? bluetooth : null,
+            await brightness);
     }
 }

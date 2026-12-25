@@ -4,10 +4,10 @@ using System.Runtime.InteropServices;
 namespace WinPanel.Services;
 
 /// <summary>Values match Windows.Devices.Radios.RadioKind.</summary>
-public enum RadioKind { WiFi = 1, Bluetooth = 3 }
+public enum RadioKind { Other = 0, WiFi = 1, MobileBroadband = 2, Bluetooth = 3, FM = 4 }
 
 /// <summary>
-/// Turns Wi-Fi and Bluetooth on and off through the public Windows.Devices.Radios API.
+/// Turns the PC's radios on and off through the public Windows.Devices.Radios API.
 /// It calls the Windows Runtime directly, by method position, because the usual C# wrapper
 /// is an extra SDK package. The positions are part of the API's fixed binary contract.
 /// </summary>
@@ -16,82 +16,82 @@ public static class RadioService
     private const int On = 1, Off = 2;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
 
-    /// <summary>Returns null when the PC has no such radio or its state can't be read.</summary>
-    public static Task<bool?> IsOnAsync(RadioKind kind) => Task.Run(() =>
+    /// <summary>Says for each kind of radio in this PC whether it is on. Empty when they can't be read.</summary>
+    public static Task<IReadOnlyDictionary<RadioKind, bool>> ReadAsync() => Task.Run(Read);
+
+    /// <summary>Turns one kind of radio on or off. Windows can refuse, so read the state again after.</summary>
+    public static Task SetAsync(RadioKind kind, bool on) => Task.Run(() => Set([kind], on));
+
+    private static IReadOnlyDictionary<RadioKind, bool> Read()
     {
-        bool? isOn = null;
-        TryWithRadio(kind, radio =>
+        var states = new Dictionary<RadioKind, bool>();
+        ForEachRadio((kind, radio) =>
         {
             Check(Method<GetInt>(radio, 9)(radio, out int state));
-            isOn = state == On;
+            states[kind] = state == On || states.GetValueOrDefault(kind);
         });
-        return isOn;
+        return states;
+    }
+
+    private static void Set(RadioKind[] kinds, bool on) => ForEachRadio((kind, radio) =>
+    {
+        if (!kinds.Contains(kind)) return;
+        Check(Method<SetState>(radio, 6)(radio, on ? On : Off, out IntPtr operation));
+        Use(operation, () => Wait(operation));
     });
 
-    /// <summary>Returns false when Windows refuses the change.</summary>
-    public static Task<bool> SetAsync(RadioKind kind, bool on) => Task.Run(() =>
+    private static void ForEachRadio(Action<RadioKind, IntPtr> action)
     {
-        const int allowed = 1;
-        bool changed = false;
-        TryWithRadio(kind, radio =>
+        try
         {
-            Check(Method<SetState>(radio, 6)(radio, on ? On : Off, out IntPtr operation));
-            Use(operation, () =>
+            const string className = "Windows.Devices.Radios.Radio";
+            var staticsId = new Guid("5FB6A12E-67CB-46AE-AAE9-65919F86EFF4"); // IRadioStatics
+            Check(WindowsCreateString(className, className.Length, out IntPtr name));
+            IntPtr statics;
+            try { Check(RoGetActivationFactory(name, ref staticsId, out statics)); }
+            finally { WindowsDeleteString(name); }
+
+            Use(statics, () =>
             {
-                Wait(operation);
-                Check(Method<GetInt>(operation, 8)(operation, out int access));
-                changed = access == allowed;
+                Check(Method<GetPointer>(statics, 6)(statics, out IntPtr operation)); // GetRadiosAsync
+                Use(operation, () =>
+                {
+                    Wait(operation);
+                    Check(Method<GetPointer>(operation, 8)(operation, out IntPtr radios));
+                    Use(radios, () => ForEachIn(radios, action));
+                });
             });
-        });
-        return changed;
-    });
-
-    private static void TryWithRadio(RadioKind kind, Action<IntPtr> action)
-    {
-        try { WithRadio(kind, action); }
-        catch (Exception e) when (e is COMException or TimeoutException or UnauthorizedAccessException
-            or InvalidCastException or NotImplementedException)
+        }
+        catch (Exception e) when (IsRadioError(e))
         {
-            Debug.WriteLine($"Radio {kind}: {e.Message}");
+            Debug.WriteLine($"Radios: {e.Message}");
         }
     }
 
-    private static void WithRadio(RadioKind kind, Action<IntPtr> action)
+    private static void ForEachIn(IntPtr radios, Action<RadioKind, IntPtr> action)
     {
-        const string className = "Windows.Devices.Radios.Radio";
-        var staticsId = new Guid("5FB6A12E-67CB-46AE-AAE9-65919F86EFF4"); // IRadioStatics
-        Check(WindowsCreateString(className, className.Length, out IntPtr name));
-        IntPtr statics;
-        try { Check(RoGetActivationFactory(name, ref staticsId, out statics)); }
-        finally { WindowsDeleteString(name); }
-
-        Use(statics, () =>
+        Check(Method<GetInt>(radios, 7)(radios, out int count));
+        for (int i = 0; i < count; i++)
         {
-            Check(Method<GetPointer>(statics, 6)(statics, out IntPtr operation)); // GetRadiosAsync
-            Use(operation, () =>
+            Check(Method<GetAt>(radios, 6)(radios, i, out IntPtr radio));
+            Use(radio, () =>
             {
-                Wait(operation);
-                Check(Method<GetPointer>(operation, 8)(operation, out IntPtr radios));
-                Use(radios, () =>
+                try
                 {
-                    Check(Method<GetInt>(radios, 7)(radios, out int count));
-                    bool found = false;
-                    for (int i = 0; i < count && !found; i++)
-                    {
-                        Check(Method<GetAt>(radios, 6)(radios, i, out IntPtr radio));
-                        Use(radio, () =>
-                        {
-                            Check(Method<GetInt>(radio, 11)(radio, out int radioKind));
-                            if (radioKind != (int)kind) return;
-                            found = true;
-                            action(radio);
-                        });
-                    }
-                });
+                    Check(Method<GetInt>(radio, 11)(radio, out int kind));
+                    action((RadioKind)kind, radio);
+                }
+                catch (Exception e) when (IsRadioError(e))
+                {
+                    // One radio that fails must not stop the others.
+                    Debug.WriteLine($"Radio: {e.Message}");
+                }
             });
-        });
+        }
     }
 
+    private static bool IsRadioError(Exception e) => e is COMException or TimeoutException
+        or UnauthorizedAccessException or InvalidCastException or NotImplementedException;
     private static void Wait(IntPtr operation)
     {
         const int started = 0, completed = 1;
