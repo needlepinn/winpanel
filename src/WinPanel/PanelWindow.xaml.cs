@@ -34,6 +34,7 @@ public partial class PanelWindow : Window
         UpdateLogo();
         UpdateDesktops();
         UpdateStatus();
+        _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
 
         _settings.Changed += UpdateLogo;
         _desktops.Changed += () => Dispatcher.BeginInvoke(UpdateDesktops);
