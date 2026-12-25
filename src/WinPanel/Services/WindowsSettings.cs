@@ -9,6 +9,10 @@ public static class WindowsSettings
     public static void Open(string page) =>
         Process.Start(new ProcessStartInfo($"ms-settings:{page}") { UseShellExecute = true });
 
+    /// <summary>Opens the taskbar's list of Wi-Fi networks.</summary>
+    public static void OpenWifiNetworks() =>
+        Process.Start(new ProcessStartInfo("ms-availablenetworks:") { UseShellExecute = true });
+
     /// <summary>Opens the classic About Windows box.</summary>
     public static void OpenAbout() =>
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "winver.exe")) { UseShellExecute = true });
