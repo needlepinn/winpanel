@@ -4,6 +4,14 @@
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <SolidColorBrush x:Key="BarBrush" Color="#FF131316"/>
+        <SolidColorBrush x:Key="AcrylicTintBrush" Color="#73131316"/>
+        <SolidColorBrush x:Key="MicaTintBrush" Color="#26131316"/>
+        <LinearGradientBrush x:Key="LiquidBarBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Offset="0" Color="#80101014"/>
+            <GradientStop Offset="0.94" Color="#50101014"/>
+            <GradientStop Offset="0.97" Color="#59FFFFFF"/>
+            <GradientStop Offset="1" Color="#59FFFFFF"/>
+        </LinearGradientBrush>
         <SolidColorBrush x:Key="CardBrush" Color="#FF29292E"/>
         <SolidColorBrush x:Key="CardBorderBrush" Color="#22FFFFFF"/>
         <SolidColorBrush x:Key="TextBrush" Color="#FFF5F5F7"/>
