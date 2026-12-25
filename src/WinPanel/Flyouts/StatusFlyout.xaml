@@ -25,6 +25,15 @@
                 <Button Style="{StaticResource PillArrow}" Click="OnBluetoothDevices"
                         ToolTip="Bluetooth devices" AutomationProperties.Name="Bluetooth devices"/>
             </Grid>
+            <ToggleButton x:Name="AirplaneToggle" Style="{StaticResource PillToggle}" Padding="16,0" Margin="4"
+                          HorizontalContentAlignment="Left" Checked="OnAirplaneChanged" Unchecked="OnAirplaneChanged"
+                          ToolTip="Turns off Wi-Fi, Bluetooth and any other radio"
+                          AutomationProperties.Name="Airplane Mode">
+                <DockPanel>
+                    <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE709;"/>
+                    <TextBlock Style="{StaticResource PillText}" Text="Airplane Mode"/>
+                </DockPanel>
+            </ToggleButton>
         </UniformGrid>
         <DockPanel x:Name="BrightnessRow" Height="40">
             <TextBlock Style="{StaticResource Icon}" FontSize="18" Width="40" TextAlignment="Center" Text="&#xE706;"/>

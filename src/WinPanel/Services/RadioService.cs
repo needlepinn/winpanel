@@ -16,11 +16,33 @@ public static class RadioService
     private const int On = 1, Off = 2;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
 
+    // The radios that airplane mode turned off, so leaving it doesn't turn on any others.
+    private static RadioKind[]? _offForAirplaneMode;
+
     /// <summary>Says for each kind of radio in this PC whether it is on. Empty when they can't be read.</summary>
     public static Task<IReadOnlyDictionary<RadioKind, bool>> ReadAsync() => Task.Run(Read);
 
     /// <summary>Turns one kind of radio on or off. Windows can refuse, so read the state again after.</summary>
     public static Task SetAsync(RadioKind kind, bool on) => Task.Run(() => Set([kind], on));
+
+    /// <summary>
+    /// Turns every radio off, or turns the ones that were on back on. Windows has no public API
+    /// for its own airplane mode, so the taskbar's airplane icon does not follow this.
+    /// </summary>
+    public static Task SetAirplaneModeAsync(bool on) => Task.Run(() =>
+    {
+        var radios = Read();
+        if (on)
+        {
+            _offForAirplaneMode = [.. radios.Where(r => r.Value).Select(r => r.Key)];
+            Set(_offForAirplaneMode, false);
+        }
+        else
+        {
+            Set(_offForAirplaneMode is { Length: > 0 } previous ? previous : [.. radios.Keys], true);
+            _offForAirplaneMode = null;
+        }
+    });
 
     private static IReadOnlyDictionary<RadioKind, bool> Read()
     {

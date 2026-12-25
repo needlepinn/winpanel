@@ -70,6 +70,7 @@ public partial class StatusFlyout : UserControl
         {
             ShowRadio(WifiToggle, status.WifiOn);
             ShowRadio(BluetoothToggle, status.BluetoothOn);
+            ShowRadio(AirplaneToggle, status.AirplaneMode);
             ShowName(WifiToggle, WifiName, "Wi-Fi", status.WifiName);
             ShowName(BluetoothToggle, BluetoothName, "Bluetooth", status.BluetoothName);
         }
@@ -103,6 +104,9 @@ public partial class StatusFlyout : UserControl
 
     private void OnBluetoothChanged(object sender, RoutedEventArgs e) =>
         SetRadios(on => RadioService.SetAsync(RadioKind.Bluetooth, on), BluetoothToggle);
+
+    private void OnAirplaneChanged(object sender, RoutedEventArgs e) =>
+        SetRadios(RadioService.SetAirplaneModeAsync, AirplaneToggle);
 
     private async void SetRadios(Func<bool, Task> set, ToggleButton toggle)
     {

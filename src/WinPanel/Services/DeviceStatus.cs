@@ -5,14 +5,15 @@ namespace WinPanel.Services;
 /// <param name="WifiName">The connected network, or null.</param>
 /// <param name="BluetoothOn">Null when the PC has no Bluetooth.</param>
 /// <param name="BluetoothName">The connected devices, or null.</param>
+/// <param name="AirplaneMode">True when every radio is off; null when the PC has none.</param>
 /// <param name="Brightness">Null when no display supports it.</param>
 public sealed record DeviceStatus(
     bool? WifiOn, string? WifiName,
     bool? BluetoothOn, string? BluetoothName,
-    double? Brightness)
+    bool? AirplaneMode, double? Brightness)
 {
     /// <summary>The last reading, so the flyout can draw at once and correct itself after.</summary>
-    public static DeviceStatus Last { get; private set; } = new(null, null, null, null, null);
+    public static DeviceStatus Last { get; private set; } = new(null, null, null, null, null, null);
 
     public static async Task<DeviceStatus> ReadAsync()
     {
@@ -28,6 +29,7 @@ public sealed record DeviceStatus(
         return Last = new DeviceStatus(
             wifiOn, wifiOn == true ? await wifiName : null,
             bluetoothOn, bluetoothOn == true && devices.Length > 0 ? devices : null,
+            radios.Count == 0 ? null : !radios.Values.Any(on => on),
             await brightness);
     }
 }
