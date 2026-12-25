@@ -1,3 +1,5 @@
+using Windows.Devices.Radios;
+
 namespace WinPanel.Services;
 
 /// <summary>State that is too slow to read while the status flyout opens.</summary>
