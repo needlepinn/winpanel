@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
+using WinPanel.Appearance;
 using WinPanel.Services;
 
 namespace WinPanel;
@@ -16,6 +18,7 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         ShowStartup();
         ShowLogo();
+        ShowStyle();
     }
 
     private void ShowLogo()
@@ -47,6 +50,22 @@ public partial class SettingsWindow : Window
         _settings.Current.LogoPath = path;
         Try(_settings.Save);
         ShowLogo();
+    }
+
+    private void ShowStyle()
+    {
+        var chosen = _settings.Current.Style;
+        foreach (RadioButton option in Styles.Children) option.IsChecked = (PanelStyle)option.Tag == chosen;
+        TransparencyHint.Visibility = PanelStyle.Mica.OrOpaque() == PanelStyle.Opaque
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnStyleChecked(object sender, RoutedEventArgs e)
+    {
+        var style = (PanelStyle)((RadioButton)e.OriginalSource).Tag;
+        if (style == _settings.Current.Style) return;
+        _settings.Current.Style = style;
+        Try(_settings.Save);
     }
 
     private void ShowStartup()
