@@ -4,7 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Windows.Devices.Radios;
+using WinPanel.Bluetooth;
+using WinPanel.Connections;
 using WinPanel.Services;
+using WinPanel.Wifi;
 
 namespace WinPanel.Flyouts;
 
@@ -48,6 +51,7 @@ public partial class StatusFlyout : UserControl
 
     private async void Refresh()
     {
+        if (Main.Visibility != Visibility.Visible) return; // a list is open
         if (!VolumeSlider.IsMouseCaptureWithin) RefreshVolume();
         if (_readingDevices) return;
         _readingDevices = true;
@@ -155,10 +159,23 @@ public partial class StatusFlyout : UserControl
         if (!_refreshing) ThemeService.SetDark(DarkToggle.IsChecked == true);
     }
 
-    private void OnWifiNetworks(object sender, RoutedEventArgs e) => Open(WindowsSettings.OpenWifiNetworks);
-    private void OnBluetoothDevices(object sender, RoutedEventArgs e) => Open(() => WindowsSettings.Open("bluetooth"));
+    private void OnWifiNetworks(object sender, RoutedEventArgs e) => OpenPage(new WifiSource());
+    private void OnBluetoothDevices(object sender, RoutedEventArgs e) => OpenPage(new BluetoothSource());
     private void OnAccount(object sender, RoutedEventArgs e) => Open(() => WindowsSettings.Open("yourinfo"));
     private void OnSettings(object sender, RoutedEventArgs e) => Open(() => WindowsSettings.Open(""));
+
+    private void OpenPage(IConnectionSource source)
+    {
+        var page = new ConnectionPage(source, _host.Close);
+        page.BackRequested += () =>
+        {
+            Page.Content = null;
+            Main.Visibility = Visibility.Visible;
+            Refresh();
+        };
+        Main.Visibility = Visibility.Collapsed;
+        Page.Content = page;
+    }
 
     private void Open(Action action)
     {
