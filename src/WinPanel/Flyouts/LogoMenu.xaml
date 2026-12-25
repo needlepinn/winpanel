@@ -1,0 +1,29 @@
+<UserControl x:Class="WinPanel.Flyouts.LogoMenu"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="220">
+    <Grid>
+        <StackPanel x:Name="Actions">
+            <Button Style="{StaticResource MenuButton}" Content="About This PC" Click="OnAbout"/>
+            <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
+            <Button Style="{StaticResource MenuButton}" Content="Windows Settings…" Click="OnWindowsSettings"/>
+            <Button Style="{StaticResource MenuButton}" Content="Panel Settings…" Click="OnPanelSettings"/>
+            <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
+            <Button Style="{StaticResource MenuButton}" Content="Lock Screen" Click="OnLock"/>
+            <Button Style="{StaticResource MenuButton}" Content="Sleep" Click="OnSleep"/>
+            <Button Style="{StaticResource MenuButton}" Content="Restart…" Click="OnRestart"/>
+            <Button Style="{StaticResource MenuButton}" Content="Shut Down…" Click="OnShutDown"/>
+        </StackPanel>
+
+        <StackPanel x:Name="Confirm" Visibility="Collapsed" Margin="8">
+            <TextBlock x:Name="ConfirmTitle" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="Open apps will close. Save your work first." TextWrapping="Wrap"
+                       Foreground="{StaticResource MutedTextBrush}" Margin="0,4,0,12"/>
+            <UniformGrid Columns="2">
+                <Button x:Name="CancelButton" Style="{StaticResource FlatButton}" Height="32" Margin="0,0,4,0"
+                        Background="{StaticResource HoverBrush}" Content="Cancel" Click="OnCancel"/>
+                <Button x:Name="ConfirmButton" Style="{StaticResource FlatButton}" Height="32" Margin="4,0,0,0"
+                        Background="{StaticResource AccentBrush}" Click="OnConfirm"/>
+            </UniformGrid>
+        </StackPanel>
+    </Grid>
+</UserControl>
