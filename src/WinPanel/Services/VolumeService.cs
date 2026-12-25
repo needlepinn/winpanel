@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using static WinPanel.Services.CoreAudio;
 
 namespace WinPanel.Services;
 
@@ -32,15 +33,14 @@ public static class VolumeService
     // Looks the device up every time, so switching headphones or speakers just works.
     private static T? Use<T>(Func<IAudioEndpointVolume, T> action)
     {
-        object? enumerator = null, device = null, volume = null;
+        object? device = null, volume = null;
         try
         {
-            enumerator = new MMDeviceEnumerator();
             Marshal.ThrowExceptionForHR(
-                ((IMMDeviceEnumerator)enumerator).GetDefaultAudioEndpoint(0, 1, out var found));
+                CreateEnumerator().GetDefaultAudioEndpoint(0, 1, out var found));
             device = found;
             var iid = typeof(IAudioEndpointVolume).GUID;
-            Marshal.ThrowExceptionForHR(found.Activate(ref iid, 23, IntPtr.Zero, out volume));
+            Marshal.ThrowExceptionForHR(found.Activate(ref iid, AnyContext, IntPtr.Zero, out volume));
             return action((IAudioEndpointVolume)volume);
         }
         catch (COMException)
@@ -49,26 +49,9 @@ public static class VolumeService
         }
         finally
         {
-            foreach (var o in new[] { volume, device, enumerator })
+            foreach (var o in new[] { volume, device })
                 if (o is not null) Marshal.ReleaseComObject(o);
         }
-    }
-
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
-    private class MMDeviceEnumerator { }
-
-    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IMMDeviceEnumerator
-    {
-        [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IntPtr devices);
-        [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
-    }
-
-    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IMMDevice
-    {
-        [PreserveSig] int Activate(ref Guid iid, int context, IntPtr parameters,
-            [MarshalAs(UnmanagedType.IUnknown)] out object instance);
     }
 
     // Every method up to the last one used must be declared, in this order.
