@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WinPanel" WindowStyle="None" ResizeMode="NoResize"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
-        Background="{StaticResource BarBrush}" UseLayoutRounding="True">
-    <!-- A transparent (not null) background makes the empty parts of the bar take right-clicks. -->
-    <Grid x:Name="Root" Background="Transparent">
+        Background="Transparent" UseLayoutRounding="True">
+    <!-- The code sets the background for the chosen style. -->
+    <Grid x:Name="Root">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="6,0,0,0">
             <Button x:Name="LogoButton" Style="{StaticResource BarButton}" Click="OnLogoClick"
                     ToolTip="System menu" AutomationProperties.Name="System menu">

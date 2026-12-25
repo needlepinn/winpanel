@@ -7,6 +7,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using WinPanel.Appearance;
 
 namespace WinPanel.Flyouts;
 
@@ -16,7 +17,7 @@ public enum FlyoutAlignment { Left, Center, Right }
 /// Shows one flyout at a time under the bar. Each flyout is a real window that takes focus,
 /// because a WPF Popup owned by a window that never activates misses clicks elsewhere.
 /// </summary>
-public sealed class FlyoutHost(Window bar)
+public sealed class FlyoutHost(Window bar, Func<PanelStyle> chosenStyle)
 {
     private const double ShadowMargin = 16, Gap = 6, EdgeGap = 6;
 
@@ -64,23 +65,17 @@ public sealed class FlyoutHost(Window bar)
 
     private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft)
     {
-        var card = new Border
-        {
-            Margin = new Thickness(ShadowMargin),
-            Padding = new Thickness(8),
-            CornerRadius = new CornerRadius(14),
-            BorderThickness = new Thickness(1),
-            Background = (Brush)bar.FindResource("CardBrush"),
-            BorderBrush = (Brush)bar.FindResource("CardBorderBrush"),
-            Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 3, Opacity = 0.45 },
-            Child = content,
-        };
+        var style = chosenStyle().OrOpaque();
+        // Windows draws the rounded corners and the shadow of its own materials.
+        bool isMaterial = style.IsWindowsMaterial();
+        double margin = isMaterial ? 0 : ShadowMargin;
+        var card = CreateCard(style, content, margin);
         var window = new Window
         {
             Title = "WinPanel menu",
             WindowStyle = WindowStyle.None,
             ResizeMode = ResizeMode.NoResize,
-            AllowsTransparency = true,
+            AllowsTransparency = !isMaterial,
             Background = Brushes.Transparent,
             ShowInTaskbar = false,
             Topmost = true,
@@ -95,14 +90,24 @@ public sealed class FlyoutHost(Window bar)
         };
 
         card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double cardWidth = card.DesiredSize.Width - 2 * ShadowMargin;
+        double cardWidth = card.DesiredSize.Width - 2 * margin;
         double maxLeft = bar.ActualWidth - cardWidth - EdgeGap;
         double left = Math.Max(EdgeGap, Math.Min(cardLeft(cardWidth), maxLeft));
-        double top = bar.ActualHeight + Gap - ShadowMargin;
+        double top = bar.ActualHeight + Gap;
 
         // Window.Left and Top are scaled by whichever monitor Windows first puts the window on,
         // so with mixed scaling the flyout would land in the wrong place. Use pixels instead.
-        window.SourceInitialized += (_, _) => MoveUnderBar(window, left - ShadowMargin, top);
+        WindowMaterial? material = null;
+        window.SourceInitialized += (_, _) =>
+        {
+            if (isMaterial)
+            {
+                material = new WindowMaterial(window);
+                material.Set(style, roundCorners: true);
+            }
+            MoveUnderBar(window, left - margin, top - margin);
+        };
+        if (style == PanelStyle.LiquidGlass) AddGlass(card, left, top, cardWidth);
 
         // Check a moment later: swapping flyouts moves focus around before it settles on the new one.
         window.Deactivated += (_, _) => window.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
@@ -115,8 +120,50 @@ public sealed class FlyoutHost(Window bar)
         _open = window;
         _anchor = anchor;
         window.Show();
+        material?.KeepMaterialAlive();
         previous?.Close(); // Windows may pass focus to the bar here, so activate last
         window.Activate();
+    }
+
+    private Border CreateCard(PanelStyle style, FrameworkElement content, double margin)
+    {
+        var card = new Border { Margin = new Thickness(margin), Child = content };
+        if (style.IsWindowsMaterial())
+        {
+            card.Padding = new Thickness(9);
+            card.Background = style.BarBrush();
+        }
+        else if (style == PanelStyle.LiquidGlass)
+        {
+            content.Margin = new Thickness(9);
+            card.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 3, Opacity = 0.35 };
+        }
+        else
+        {
+            card.Padding = new Thickness(8);
+            card.CornerRadius = new CornerRadius(14);
+            card.BorderThickness = new Thickness(1);
+            card.Background = (Brush)bar.FindResource("CardBrush");
+            card.BorderBrush = (Brush)bar.FindResource("CardBorderBrush");
+            card.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 3, Opacity = 0.45 };
+        }
+        return card;
+    }
+
+    /// <summary>Puts glass behind the content, over a picture of what is on the screen there now.</summary>
+    private void AddGlass(Border card, double left, double top, double width)
+    {
+        const double tallest = 640; // lists make the flyout grow, so take more than it needs at first
+        if (_open is not null) LiquidGlass.HideFromCapture(_open);
+
+        double scale = VisualTreeHelper.GetDpi(bar).DpiScaleX;
+        Point corner = bar.PointToScreen(new Point(left, top));
+        var glass = LiquidGlass.Create(new Int32Rect((int)Math.Round(corner.X), (int)Math.Round(corner.Y),
+            (int)Math.Ceiling(width * scale), (int)Math.Ceiling(tallest * scale)), scale);
+
+        var content = card.Child;
+        card.Child = null;
+        card.Child = new Grid { Children = { glass, content } };
     }
 
     private void MoveUnderBar(Window window, double left, double top)
