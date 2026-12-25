@@ -1,14 +1,14 @@
 using System.Runtime.InteropServices;
 
-namespace WinPanel.Services;
+namespace WinPanel.Bluetooth;
 
 /// <summary>Finds connected Bluetooth devices, both classic and low energy, in the Windows device list.</summary>
-public static class BluetoothService
+public static class ConnectedDevices
 {
     private static readonly DEVPROPKEY FriendlyName = new("a45c254e-df1c-4efd-8020-67d146a850e0", 14);
     private static readonly DEVPROPKEY IsConnected = new("83da6326-97a6-4088-9453-a1923f573b29", 15);
 
-    public static IReadOnlyList<string> ReadConnectedNames()
+    public static IReadOnlyList<string> ReadNames()
     {
         var names = new List<string>();
         foreach (string enumerator in new[] { "BTHENUM", "BTHLE" })

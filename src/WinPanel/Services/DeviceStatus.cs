@@ -1,4 +1,5 @@
 using Windows.Devices.Radios;
+using WinPanel.Bluetooth;
 
 namespace WinPanel.Services;
 
@@ -21,7 +22,7 @@ public sealed record DeviceStatus(
     {
         var radiosTask = RadioService.ReadAsync();
         var wifiName = Task.Run(NetworkService.ReadWifiName);
-        var bluetoothNames = Task.Run(BluetoothService.ReadConnectedNames);
+        var bluetoothNames = Task.Run(ConnectedDevices.ReadNames);
         var brightness = BrightnessService.ReadAsync();
 
         var radios = await radiosTask;
