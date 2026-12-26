@@ -22,14 +22,24 @@
             <TextBlock x:Name="Clock" FontWeight="SemiBold"/>
         </Button>
 
-        <Button x:Name="StatusButton" Style="{StaticResource BarButton}" HorizontalAlignment="Right"
-                Click="OnStatusClick" Margin="0,3,6,3" AutomationProperties.Name="System status">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="NetworkIcon" Style="{StaticResource Icon}"/>
-                <TextBlock x:Name="VolumeIcon" Style="{StaticResource Icon}"/>
-                <TextBlock x:Name="BatteryIcon" Style="{StaticResource Icon}"/>
-                <TextBlock x:Name="BatteryText" Margin="5,0,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
-        </Button>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,6,0">
+            <Button x:Name="NotificationButton" Style="{StaticResource BarButton}" Click="OnNotificationClick"
+                    ToolTip="Notifications" AutomationProperties.Name="Notifications">
+                <Grid>
+                    <TextBlock x:Name="NotificationIcon" Style="{StaticResource Icon}" Text="&#xEA8F;"/>
+                    <Ellipse x:Name="NewMark" Width="7" Height="7" Fill="{StaticResource AccentBrush}" Margin="0,-1,-3,0"
+                             HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed"/>
+                </Grid>
+            </Button>
+            <Button x:Name="StatusButton" Style="{StaticResource BarButton}"
+                    Click="OnStatusClick" AutomationProperties.Name="System status">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="NetworkIcon" Style="{StaticResource Icon}"/>
+                    <TextBlock x:Name="VolumeIcon" Style="{StaticResource Icon}"/>
+                    <TextBlock x:Name="BatteryIcon" Style="{StaticResource Icon}"/>
+                    <TextBlock x:Name="BatteryText" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
     </Grid>
 </Window>

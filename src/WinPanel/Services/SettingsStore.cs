@@ -23,6 +23,7 @@ public sealed class PanelSettings
     public bool ShowDate { get; set; } = true;
     public bool ShowSeconds { get; set; }
     public bool ShowBatteryPercent { get; set; } = true;
+    public bool ShowNotifications { get; set; } = true;
 
     /// <summary>Size of everything in popups, in percent.</summary>
     public double PopupSize { get; set; } = 100;

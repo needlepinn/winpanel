@@ -63,6 +63,7 @@ public partial class SettingsWindow
     {
         AddSwitch("Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch("Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
+        AddSwitch("Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
         AddSwitch("Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);

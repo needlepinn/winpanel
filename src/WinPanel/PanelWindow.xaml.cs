@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.Docking;
 using WinPanel.Flyouts;
+using WinPanel.Notifications;
 using WinPanel.Services;
 
 namespace WinPanel;
@@ -21,6 +22,7 @@ public partial class PanelWindow : Window
     private readonly VirtualDesktopService _desktops = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly FlyoutHost _flyouts;
+    private readonly NotificationCenter _notifications = new();
     private TopAppBar? _appBar;
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
@@ -43,6 +45,9 @@ public partial class PanelWindow : Window
         UpdateDesktops();
         UpdateStatus();
         _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
+
+        _notifications.Changed += UpdateNotifications;
+        UpdateNotifications();
 
         _settings.Changed += OnSettingsChanged;
         _settings.Adjusted += OnSettingsAdjusted;
@@ -92,6 +97,7 @@ public partial class PanelWindow : Window
         _flyouts.Close();
         _settingsWindow?.Close();
         _desktops.Dispose();
+        _notifications.Dispose();
         _appBar?.Dispose();
         base.OnClosed(e);
     }
@@ -109,6 +115,7 @@ public partial class PanelWindow : Window
     {
         UpdateSizes();
         UpdateStatus();
+        UpdateNotifications();
         UpdateStyle();
     }
 
@@ -122,7 +129,7 @@ public partial class PanelWindow : Window
 
         double iconSize = Math.Clamp(current.IconSize, 4, largest);
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
-        NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
+        NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
         BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
 
@@ -316,6 +323,20 @@ public partial class PanelWindow : Window
         if (current >= 0 && next >= 0 && next < _shownDesktops.Count)
             await _desktops.SwitchToAsync(_shownDesktops[next].Id);
     }
+
+    private void UpdateNotifications()
+    {
+        bool isShown = _settings.Current.ShowNotifications;
+        NotificationButton.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
+        _notifications.IsRunning = isShown;
+
+        int count = _notifications.NewCount;
+        NewMark.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetName(NotificationButton, count > 0 ? $"Notifications, {count} new" : "Notifications");
+    }
+
+    private void OnNotificationClick(object sender, RoutedEventArgs e) =>
+        _flyouts.Toggle(NotificationButton, FlyoutAlignment.Right, () => new NotificationFlyout(_flyouts, _notifications));
 
     private void OnLogoClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(LogoButton, FlyoutAlignment.Left, () => new LogoMenu(_flyouts, OpenSettings));
