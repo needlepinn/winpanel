@@ -2,7 +2,7 @@
 
 A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
 
-It is made for Windows 11, and has no installer yet: you [build it yourself](#build-and-run).
+It is made for Windows 11. You can [install it](#install) or [build it yourself](#build-and-run).
 
 ![The panel at the top of the screen, with quick settings open](docs/screenshots/panel.jpg)
 
@@ -60,6 +60,15 @@ The status icons open GNOME-inspired quick settings:
 
 Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 
+## Install
+
+Download `WinPanel-<version>-setup.exe` from [Releases](https://github.com/needlepinn/winpanel/releases) and run it. It needs
+Windows 11 on a 64-bit PC, installs for your account only, and has .NET inside, so there is nothing else to install.
+
+- The installer isn't signed, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
+- To update, quit WinPanel and run the new installer.
+- To remove it, quit WinPanel and uninstall it from Windows settings. Your settings stay in `%APPDATA%\WinPanel`.
+
 ## Build and run
 
 You need Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build also downloads
@@ -71,6 +80,12 @@ dotnet build src\WinPanel -c Release
 
 ```powershell
 .\src\WinPanel\bin\Release\net10.0-windows\WinPanel.exe
+```
+
+To build the installer, also install [Inno Setup 6](https://jrsoftware.org/isdl.php). The result is in the `artifacts` folder.
+
+```powershell
+.\tools\Build-Installer.ps1
 ```
 
 ## Your own themes
