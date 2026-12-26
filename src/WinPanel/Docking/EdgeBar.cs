@@ -15,6 +15,7 @@ public sealed class EdgeBar : IDisposable
 {
     private readonly Window _window;
     private readonly string _monitor;
+    private readonly FullscreenWatcher _fullscreen;
     private readonly int _edge;
     private double _height;
     private double _overflow;
@@ -28,9 +29,10 @@ public sealed class EdgeBar : IDisposable
 
     /// <param name="window">A borderless window whose handle already exists.</param>
     /// <param name="monitor">Name of the monitor.</param>
+    /// <param name="fullscreen">Tells when to make room for a fullscreen app.</param>
     /// <param name="height">Height to reserve, in device-independent units.</param>
     /// <param name="overflow">How far a bar at the bottom reaches over other windows.</param>
-    public EdgeBar(Window window, string monitor, double height, bool atBottom = false, double overflow = 0, bool reservesSpace = true)
+    public EdgeBar(Window window, string monitor, FullscreenWatcher fullscreen, double height, bool atBottom = false, double overflow = 0, bool reservesSpace = true)
     {
         _edge = atBottom ? ABE_BOTTOM : ABE_TOP;
         _overflow = overflow;
@@ -52,6 +54,9 @@ public sealed class EdgeBar : IDisposable
 
         _source.AddHook(WndProc);
         Register();
+        _fullscreen = fullscreen;
+        _fullscreen.Changed += CheckFullscreen;
+        CheckFullscreen();
     }
 
     /// <summary>In device-independent units. Changing it moves other windows, so don't do it for every step of a slider.</summary>
@@ -142,11 +147,9 @@ public sealed class EdgeBar : IDisposable
             if (_registered) Reposition();
         }));
 
-    private void OnFullscreen(bool entering)
+    private void CheckFullscreen()
     {
-        // A fullscreen app on another monitor does not cover this bar.
-        if (entering && MonitorFromWindow(GetForegroundWindow(), MONITOR_DEFAULTTONEAREST)
-            != MonitorFromWindow(_hwnd, MONITOR_DEFAULTTONEAREST)) return;
+        bool entering = Monitors.Find(_monitor) is { } monitor && FullscreenWatcher.IsCovered(monitor.Handle);
         if (IsBehindFullscreen == entering) return;
 
         IsBehindFullscreen = entering;
@@ -162,7 +165,7 @@ public sealed class EdgeBar : IDisposable
             switch (wParam.ToInt32())
             {
                 case ABN_POSCHANGED: RepositionSoon(); break;
-                case ABN_FULLSCREENAPP: OnFullscreen(lParam != IntPtr.Zero); break;
+                case ABN_FULLSCREENAPP: _fullscreen.CheckSoon(); break;
             }
             handled = true;
         }
@@ -198,6 +201,7 @@ public sealed class EdgeBar : IDisposable
     /// <summary>Gives the reserved strip back to Windows.</summary>
     public void Dispose()
     {
+        _fullscreen.Changed -= CheckFullscreen;
         if (!_registered) return;
         _registered = false;
         var data = NewData();

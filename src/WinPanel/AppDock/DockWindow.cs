@@ -137,8 +137,12 @@ public sealed class DockWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        _appBar = new EdgeBar(this, _monitor, StripHeight, atBottom: true, Overflow, reservesSpace: !AutoHide);
-        _appBar.FullscreenChanged += _ => _flyouts.Close();
+        _appBar = new EdgeBar(this, _monitor, _services.Fullscreen, StripHeight, atBottom: true, Overflow, reservesSpace: !AutoHide);
+        _appBar.FullscreenChanged += _ =>
+        {
+            _flyouts.Close();
+            RefreshGlassSoon();
+        };
         UpdateStyle();
         if (AutoHide) (_isRevealed, _hidden) = (false, 1);
         Move();
