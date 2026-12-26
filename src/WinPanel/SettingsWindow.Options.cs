@@ -72,7 +72,8 @@ public partial class SettingsWindow
             "From apps that keep running. The taskbar keeps showing them too.");
         AddSwitch(GeneralOptions, "Media controls", s => s.ShowMedia, (s, on) => s.ShowMedia = on,
             "Appear while an app has something to play.");
-        AddSwitch(GeneralOptions, "Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);
+        AddSwitch(GeneralOptions, "Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on,
+            "The number inside the battery icon.");
         AddSwitch(MenuOptions, "Icons", s => s.ShowMenuIcons, (s, on) => s.ShowMenuIcons = on,
             "Before each item in the logo menu and the right-click menu.");
         ShowAmounts(BarOptions, "Sizes", BarAmounts);

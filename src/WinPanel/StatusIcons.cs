@@ -21,13 +21,4 @@ public static class StatusIcons
         { Percent: < 67 } => "\uE994",
         _ => "\uE995",
     };
-
-    public static string Battery(BatteryStatus battery)
-    {
-        int step = Math.Clamp((int)Math.Round(battery.Percent / 10.0), 0, 10);
-        int glyph = battery.IsPluggedIn
-            ? step switch { 10 => 0xEA93, 9 => 0xE83E, _ => 0xE85A + step }
-            : step == 10 ? 0xE83F : 0xE850 + step;
-        return char.ConvertFromUtf32(glyph);
-    }
 }

@@ -1,6 +1,7 @@
 <Window x:Class="WinPanel.PanelWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:panel="clr-namespace:WinPanel"
         Title="WinPanel" WindowStyle="None" ResizeMode="NoResize"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         Background="Transparent" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True">
@@ -66,8 +67,7 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="NetworkIcon" Style="{StaticResource Icon}"/>
                     <TextBlock x:Name="VolumeIcon" Style="{StaticResource Icon}"/>
-                    <TextBlock x:Name="BatteryIcon" Style="{StaticResource Icon}"/>
-                    <TextBlock x:Name="BatteryText" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                    <panel:BatteryPicture x:Name="BatteryIcon" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
         </StackPanel>

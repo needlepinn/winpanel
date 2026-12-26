@@ -159,9 +159,9 @@ public partial class PanelWindow : Window
         double iconSize = Math.Clamp(current.IconSize, 4, largest);
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
         TrayIcon.FontSize = iconSize * 0.8; // the arrow looks larger than the others
-        MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
+        MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = iconSize;
+        BatteryIcon.Size = iconSize * 0.9; // as tall as the other icons look
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
-        BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
 
         double dotSize = Math.Clamp(current.DesktopDotSize, 2, largest);
         if (dotSize == _dotSize) return;
@@ -260,12 +260,8 @@ public partial class PanelWindow : Window
         NetworkIcon.Text = StatusIcons.Network(_network.Kind);
         VolumeIcon.Text = StatusIcons.Volume(volume);
         BatteryIcon.Visibility = battery is null ? Visibility.Collapsed : Visibility.Visible;
-        BatteryText.Visibility = current.ShowBatteryPercent ? BatteryIcon.Visibility : Visibility.Collapsed;
-        if (battery is not null)
-        {
-            BatteryIcon.Text = StatusIcons.Battery(battery);
-            BatteryText.Text = $"{battery.Percent}%";
-        }
+        BatteryIcon.Status = battery;
+        BatteryIcon.ShowNumber = current.ShowBatteryPercent;
 
         // Screen readers would otherwise only hear what the buttons open.
         SetName(ClockButton, $"{now:dddd d MMMM}, {now:t}, calendar");
