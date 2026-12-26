@@ -209,8 +209,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - Win + number normally opens apps from the Windows taskbar. To take it over, `Services/NumberKeys.cs` filters the keyboard. It
   only looks for the number keys and keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
   there they still open taskbar apps.
-- Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
-  Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.
+- Windows has no public API for switching virtual desktops. The panel reads the list from the registry, and activates an
+  invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which
+  passes the desktops in between. That part is isolated in `Services/VirtualDesktopService.cs`.
 
 ## License
 

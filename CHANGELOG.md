@@ -13,6 +13,10 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Win + number:** press Win + 1 to 9 to go to that virtual desktop, and Win + 0 for the tenth.
 - **Keymaps page in Panel Settings:** lists every shortcut.
 
+### Bug fixes
+
+- Clicking the dot of a desktop goes straight there, instead of passing the desktops in between.
+
 ### Known limits
 
 - Alt + Space no longer opens the menu of a window while search uses it. Choose another shortcut to get that back.
