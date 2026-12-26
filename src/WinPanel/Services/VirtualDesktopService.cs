@@ -165,7 +165,7 @@ public sealed class VirtualDesktopService : IDisposable
         }
         catch (COMException) { return false; }
 
-        NumberKeys.PressNothing(); // Windows only lets the program with the latest input activate a window
+        WindowsKeys.PressNothing(); // Windows only lets the program with the latest input activate a window
         if (!SetForegroundWindow(window.Handle) || !await LeavesAsync(from, JumpTimeout)) return false;
         await Task.Delay(20); // until Windows shows the windows there
         ScreenPicture.WaitForScreen();
