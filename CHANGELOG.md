@@ -3,6 +3,19 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
+## Unreleased
+
+### New features
+
+- **Search:** press Alt + Space, or click the search icon on the bar, to find apps, open windows, files, Windows settings and
+  actions from one field. It also calculates, converts units and starts a web search.
+- **Search page in Panel Settings:** choose the shortcut, what search finds and the search engine.
+
+### Known limits
+
+- Alt + Space no longer opens the menu of a window while search uses it. Choose another shortcut to get that back.
+- Files are found by name only, and only in the places that Windows Search indexes.
+
 ## 0.2.0 (2026-12-26)
 
 ### New features
