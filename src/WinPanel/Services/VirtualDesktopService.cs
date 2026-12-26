@@ -28,6 +28,8 @@ public sealed class VirtualDesktopService : IDisposable
     private bool _switching, _isAnimated;
     private Guid _target;
     private readonly DesktopSlide _slide = new();
+    private readonly Wallpapers _wallpapers = new();
+    private readonly DispatcherTimer _wallpaperTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private TaskCompletionSource _retargeted = new();
     private volatile bool _disposed;
 
@@ -39,10 +41,8 @@ public sealed class VirtualDesktopService : IDisposable
         {
             if (_isAnimated == value) return;
             _isAnimated = value;
-            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
-            {
-                if (_isAnimated && !_switching && !_disposed) _slide.Warm();
-            });
+            if (value) RefreshWallpaperSoon();
+            else _wallpapers.Clear();
         }
     }
 
@@ -51,6 +51,9 @@ public sealed class VirtualDesktopService : IDisposable
 
     public VirtualDesktopService()
     {
+        _wallpaperTimer.Tick += (_, _) => RefreshWallpaper();
+        SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
+        SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
         if (_watchedKey is null) return;
         new Thread(Watch) { IsBackground = true, Name = "Virtual desktop watcher" }.Start();
     }
@@ -93,7 +96,7 @@ public sealed class VirtualDesktopService : IDisposable
                 if (from < 0 || to < 0 || from == to) return;
                 if (canJump)
                 {
-                    canJump = IsAnimated && Motion.IsOn ? await SlideAsync() : await JumpAsync(_target, from);
+                    canJump = await SlideAsync(_target, from, to);
                     continue;
                 }
                 SendDesktopShortcut(right: to > from);
@@ -103,19 +106,44 @@ public sealed class VirtualDesktopService : IDisposable
         finally { _switching = false; }
     }
 
-    private async Task<bool> SlideAsync()
+    private async Task<bool> SlideAsync(Guid target, int from, int to)
     {
+        _retargeted = new TaskCompletionSource();
+        bool isSliding = IsAnimated && Motion.IsOn && _slide.Start(GetDesktops()[from].Id, target, toRight: to > from, _wallpapers);
         try
         {
-            await _slide.CoverAsync();
-            _retargeted = new TaskCompletionSource();
-            var (from, to) = Locate(_target); // may have changed meanwhile
-            if (from < 0 || to < 0 || from == to) return true;
-            if (!await JumpAsync(_target, from)) return false;
-            await _slide.SlideAsync(toRight: to > from, _retargeted.Task);
+            if (!await JumpAsync(target, from)) return false;
+            if (isSliding) await _slide.FinishAsync(_retargeted.Task);
             return true;
         }
-        finally { _slide.End(); }
+        finally
+        {
+            if (isSliding) await _slide.EndAsync();
+        }
+    }
+
+    private void OnPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category == UserPreferenceCategory.Desktop) RefreshWallpaperSoon();
+    }
+
+    private void OnDisplaysChanged(object? sender, EventArgs e) => RefreshWallpaperSoon();
+
+    // Waits a moment, because wallpapers fade in.
+    private void RefreshWallpaperSoon() => _wallpaperTimer.Dispatcher.BeginInvoke(() =>
+    {
+        _wallpaperTimer.Stop();
+        if (_isAnimated && !_disposed) _wallpaperTimer.Start();
+    });
+
+    private async void RefreshWallpaper()
+    {
+        if (_switching) return; // tries again a second later
+        _wallpaperTimer.Stop();
+        var desktops = GetDesktops();
+        if (desktops.FirstOrDefault(desktop => desktop.IsCurrent) is not { } current) return;
+        await _wallpapers.RefreshAsync(current.Id, desktops.Select(desktop => desktop.Id).ToList(),
+            () => _isAnimated && !_disposed && !_switching && GetDesktops().Any(desktop => desktop.IsCurrent && desktop.Id == current.Id));
     }
 
     private async Task<bool> JumpAsync(Guid target, int from)
@@ -180,7 +208,9 @@ public sealed class VirtualDesktopService : IDisposable
                     return;
             }
             catch (ObjectDisposedException) { return; }
-            if (!_disposed) Changed?.Invoke();
+            if (_disposed) return;
+            RefreshWallpaperSoon();
+            Changed?.Invoke();
         }
     }
 
@@ -210,7 +240,11 @@ public sealed class VirtualDesktopService : IDisposable
     public void Dispose()
     {
         _disposed = true;
-        _slide.Close();
+        _wallpaperTimer.Stop();
+        SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
+        SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
+        _slide.Dispose();
+        _wallpapers.Dispose();
         _watchedKey?.Dispose();
     }
 
@@ -232,18 +266,6 @@ public sealed class VirtualDesktopService : IDisposable
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, INPUT[] inputs, int size);
-
-    // Documented, unlike the interfaces that switch desktops.
-    [ComImport, Guid("a5cd92ff-29be-454c-8d04-d82879fb3f1b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IVirtualDesktopManager
-    {
-        [PreserveSig] int IsWindowOnCurrentVirtualDesktop(IntPtr window, out int isOn);
-        [PreserveSig] int GetWindowDesktopId(IntPtr window, out Guid desktop);
-        [PreserveSig] int MoveWindowToDesktop(IntPtr window, ref Guid desktop);
-    }
-
-    [ComImport, Guid("aa509086-5ca9-4c25-8f95-589d3c07b48a")]
-    private class VirtualDesktopManager;
 
     [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);

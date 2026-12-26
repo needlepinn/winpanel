@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using WinPanel.AppDock;
 
 namespace WinPanel.Appearance;
 
@@ -18,23 +17,6 @@ public static class ScreenPicture
     }
 
     public static void WaitForScreen() => DwmFlush();
-
-    /// <summary>Takes pictures without the bars and docks.</summary>
-    /// <param name="areas">In pixels.</param>
-    public static List<BitmapSource> TakeBehindPanel(IEnumerable<Int32Rect> areas)
-    {
-        var bars = Application.Current.Windows.OfType<Window>().Where(window => window is PanelWindow or DockWindow).ToList();
-        try
-        {
-            foreach (var bar in bars) SetHidden(bar, true);
-            DwmFlush();
-            return areas.Select(Take).ToList();
-        }
-        finally
-        {
-            foreach (var bar in bars) SetHidden(bar, false);
-        }
-    }
 
     /// <param name="area">In pixels.</param>
     public static BitmapSource Take(Int32Rect area)
