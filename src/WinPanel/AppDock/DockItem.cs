@@ -56,7 +56,7 @@ internal sealed class DockItem : Button
             _ => _image,
         };
         IsHitTestVisible = kind != DockItemKind.Divider;
-        Update(null, false);
+        Update(null, false, false);
     }
 
     // The line means nothing to screen readers.
@@ -70,7 +70,7 @@ internal sealed class DockItem : Button
     };
 
     /// <param name="binIcon">Only for the Recycle Bin.</param>
-    public void Update(ImageSource? binIcon, bool binHasItems)
+    public void Update(ImageSource? binIcon, bool binHasItems, bool showsMark)
     {
         if (Kind == DockItemKind.Divider) return;
         _image.Source = Kind == DockItemKind.Bin ? binIcon : App?.Icon;
@@ -79,8 +79,9 @@ internal sealed class DockItem : Button
         if (AutomationProperties.GetName(this) != Label + state) AutomationProperties.SetName(this, Label + state);
 
         bool isActive = App is { IsActive: true }, isRunning = App is { Windows.Count: > 0 };
-        Mark.Visibility = isRunning || Mark.Opacity > 0 ? Visibility.Visible : Visibility.Collapsed;
-        Motion.To(Mark, OpacityProperty, isRunning ? 1 : 0, 180);
+        bool isMarked = isRunning && showsMark;
+        Mark.Visibility = isMarked || Mark.Opacity > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Motion.To(Mark, OpacityProperty, isMarked ? 1 : 0, 180);
         var color = ((SolidColorBrush)Application.Current.FindResource(isActive ? "AccentBrush" : "TextBrush")).Color;
         if (_isShownActive != isActive || _markColor.Color != color) Motion.To(_markColor, color, 180);
         if (_isShownActive != isActive) Motion.To(Mark, WidthProperty, isActive ? 14 : 4, 180);

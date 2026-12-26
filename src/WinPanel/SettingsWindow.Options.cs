@@ -32,6 +32,10 @@ public partial class SettingsWindow
     [
         new("Icon size", 28, 80, " px", s => s.DockIconSize, (s, v) => s.DockIconSize = v, "Gets smaller by itself when there are too many apps."),
         new("Magnification", 100, 200, "%", s => s.DockMagnification, (s, v) => s.DockMagnification = v, "Size of the icon under the pointer. 100% turns it off."),
+        new("Container margin", 0, 40, " px", s => s.DockMargin, (s, v) => s.DockMargin = v, "Space between the dock and the edge of the screen."),
+        new("Items margin", 0, 32, " px", s => s.DockItemMargin, (s, v) => s.DockItemMargin = v, "Space between the icons."),
+        new("Container padding", 0, 24, " px", s => s.DockPadding, (s, v) => s.DockPadding = v, "Space around the icons, inside the dock."),
+        new("Corners", 0, 48, " px", s => s.DockRoundness, (s, v) => s.DockRoundness = v),
     ];
 
     private static readonly Amount[] TextAmounts =
@@ -92,8 +96,11 @@ public partial class SettingsWindow
         AddSwitch(DockOptions, "Show on all displays", s => s.DockOnAllMonitors, (s, on) => s.DockOnAllMonitors = on);
         AddSwitch(DockOptions, "Start button", s => s.DockShowStart, (s, on) => s.DockShowStart = on);
         AddSwitch(DockOptions, "Recycle Bin", s => s.DockShowBin, (s, on) => s.DockShowBin = on);
+        AddSwitch(DockOptions, "App names", s => s.DockShowNames, (s, on) => s.DockShowNames = on, "Shows the name above the icon under the pointer.");
+        AddSwitch(DockOptions, "Marks for open apps", s => s.DockShowMarks, (s, on) => s.DockShowMarks = on);
+        AddSwitch(DockOptions, "Bouncing icons", s => s.DockBounces, (s, on) => s.DockBounces = on, "While an app opens, or when it wants your attention.");
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
-        ShowAmounts(DockSizes, "Sizes", DockAmounts);
+        ShowAmounts(DockSizes, "Size and spacing", DockAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);
         ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
         ShowStyleOptions();
