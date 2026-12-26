@@ -7,6 +7,7 @@ using WinPanel.Services;
 
 namespace WinPanel;
 
+/// <summary>The window behind "Panel Settings". The sliders are in SettingsWindow.Sliders.cs.</summary>
 public partial class SettingsWindow : Window
 {
     private readonly SettingsStore _settings;
@@ -19,6 +20,8 @@ public partial class SettingsWindow : Window
         ShowStartup();
         ShowLogo();
         ShowStyle();
+        ShowSliders();
+        StayOnScreen();
     }
 
     private void ShowLogo()
@@ -66,6 +69,7 @@ public partial class SettingsWindow : Window
         if (style == _settings.Current.Style) return;
         _settings.Current.Style = style;
         Try(_settings.Save);
+        ShowSliders();
     }
 
     private void ShowStartup()

@@ -4,6 +4,7 @@
         xmlns:appearance="clr-namespace:WinPanel.Appearance"
         Title="Panel Settings" Width="440" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" ThemeMode="Dark">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24">
         <TextBlock Text="Logo" FontSize="16" FontWeight="SemiBold"/>
         <TextBlock Text="Shown on the left of the panel. Use a PNG, JPG, BMP or ICO image; square ones with a transparent background look best."
@@ -22,12 +23,20 @@
             <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Opaque}" Content="Opaque: solid dark color"/>
             <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Acrylic}" Content="Acrylic: frosted, shows what is behind"/>
             <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Mica}" Content="Mica: solid, tinted by your wallpaper"/>
-            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.LiquidGlass}" Content="Liquid glass: clear bar, popups that bend light"/>
+            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.LiquidGlass}" Content="Liquid glass: blurred, with edges that bend light"/>
         </StackPanel>
         <TextBlock x:Name="TransparencyHint" TextWrapping="Wrap" Opacity="0.7" Margin="0,6,0,0" Visibility="Collapsed"
                    Text="Windows' transparency effects are off, so every style looks opaque. Turn them on in Windows Settings, under Personalization, Colors."/>
 
+        <StackPanel x:Name="Adjustments" Margin="0,14,0,0">
+            <Border x:Name="GlassPreview" Height="120" CornerRadius="8" Margin="0,0,0,10"/>
+            <StackPanel x:Name="Sliders"/>
+            <TextBlock x:Name="BlurNote" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,8"/>
+            <Button Content="Reset these values" Click="OnResetValues"/>
+        </StackPanel>
+
         <TextBlock Text="Startup" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,4"/>
         <CheckBox x:Name="Startup" Content="Start the panel when I sign in to Windows" Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
     </StackPanel>
+    </ScrollViewer>
 </Window>
