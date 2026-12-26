@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using WinPanel.Appearance;
+using WinPanel.Media;
 using WinPanel.Notifications;
 using WinPanel.Services;
 
@@ -14,6 +15,7 @@ public sealed class PanelServices : IDisposable
     public SettingsStore Settings { get; }
     public VirtualDesktopService Desktops { get; } = new();
     public NotificationCenter Notifications { get; } = new();
+    public MediaService Media { get; } = new();
 
     public event Action? QuitRequested;
 
@@ -50,6 +52,7 @@ public sealed class PanelServices : IDisposable
     {
         PanelResources.Apply(Settings.Current);
         Notifications.IsRunning = Settings.Current.ShowNotifications;
+        Media.IsRunning = Settings.Current.ShowMedia;
     }
 
     private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)
@@ -63,5 +66,6 @@ public sealed class PanelServices : IDisposable
         _settingsWindow?.Close();
         Desktops.Dispose();
         Notifications.Dispose();
+        Media.Dispose();
     }
 }
