@@ -14,6 +14,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Slide between desktops:** Win + number and the desktop dots slide straight to the desktop you choose. Turn it off on the
   General page in Panel Settings.
 - **Keymaps page in Panel Settings:** lists every shortcut.
+- **Windows key:** a switch on the Keymaps page stops it from opening Start. Shortcuts such as Win + E keep working.
 - **Open New Instance:** in the right-click menu of every app in the dock.
 
 ### Bug fixes
@@ -26,7 +27,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 - Alt + Space no longer opens the menu of a window while search uses it. Choose another shortcut to get that back.
 - Win + number no longer opens apps from the Windows taskbar. Turn that off on the Keymaps page to get it back. While an app that
-  runs as administrator is in front, Windows still opens the taskbar apps.
+  runs as administrator is in front, Windows still opens the taskbar apps, and the Windows key still opens Start.
 - Apps that allow only one instance, such as many chat apps, can't open another window from the dock. They show the one they have,
   even if it is on another desktop.
 - Files are found by name only, and only in the places that Windows Search indexes.
