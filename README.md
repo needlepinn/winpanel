@@ -2,7 +2,8 @@
 
 A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is, unless you turn on the dock or choose to hide it.
 
-It is made for Windows 11. You can [install it](#install) or [build it yourself](#build-and-run).
+It is made for Windows 11. You can [install it](#install) or [build it yourself](#build-and-run). The [change log](CHANGELOG.md)
+lists what is new in each version.
 
 ![The panel at the top of the screen, with quick settings open](docs/screenshots/panel.jpg)
 
@@ -36,6 +37,8 @@ Click a button again to close its popup. Right-click the bar for Task Manager, P
 A dock at the bottom of the screen, inspired by the one in macOS. It takes the place of the Windows taskbar, which stays
 hidden on every display while the dock is on. Turn the dock on in Panel Settings.
 
+![The dock, with an icon that grows under the pointer](docs/screenshots/dock.png)
+
 - **Apps:** the ones you keep, then the other open ones. A dot marks an open app and a wider one the app you are using.
 - **Click** to open an app or bring it to the front. Click the active app to minimize it, or to choose between its windows.
   Middle-click for a new window.
@@ -58,8 +61,8 @@ The status icons open GNOME-inspired quick settings:
 
 ## Panel Settings
 
-- **General:** start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar shows, such as the date,
-  seconds, notifications, tray icons, media and battery percentage.
+- **General:** start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar
+  shows, such as the date, seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
   margins, padding and corners.
@@ -157,7 +160,8 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 
 ## Good to know
 
-- The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind fullscreen apps.
+- The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind
+  fullscreen apps and the Snipping Tool.
 - It shows a bar on every display, each with its own popups. A switch in Panel Settings keeps it on the main one.
 - Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
 - Windows has no liquid glass, so the panel draws its own: it takes a picture of the screen behind, then blurs and bends that.
@@ -175,7 +179,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - Windows has no public API for night light. The panel edits the registry value where Windows keeps the state, and leaves it alone
   when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
 - The dock starts with the apps pinned to the taskbar, except Store apps, because Windows doesn't tell which of those are pinned.
-  It shows windows of the current desktop only.
+  It shows windows of the current desktop only. It has no window previews yet, and you can't drop files on its icons.
 - Windows has no official way to hide its taskbar. The panel turns on "Automatically hide the taskbar" and hides the taskbar's
   windows, so a Windows update could break it. A second, windowless WinPanel process brings the taskbar back if the panel
   crashes or is ended.
