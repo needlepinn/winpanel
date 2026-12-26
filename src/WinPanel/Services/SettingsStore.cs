@@ -27,8 +27,6 @@ public sealed class PanelSettings
     public bool ShowSeconds { get; set; }
     public bool ShowBatteryPercent { get; set; } = true;
     public bool ShowNotifications { get; set; } = true;
-    public bool ShowOverviewButton { get; set; } = true;
-    public bool UseOverviewKey { get; set; } = true;
     public bool ShowTrayIcons { get; set; } = true;
     public bool ShowMedia { get; set; } = true;
     public bool ShowMenuIcons { get; set; } = true;

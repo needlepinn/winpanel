@@ -5,7 +5,6 @@ using WinPanel.Appearance;
 using WinPanel.Extensions;
 using WinPanel.Media;
 using WinPanel.Notifications;
-using WinPanel.Overview;
 using WinPanel.Services;
 using WinPanel.Tray;
 
@@ -15,7 +14,6 @@ namespace WinPanel;
 public sealed class PanelServices : IDisposable
 {
     private SettingsWindow? _settingsWindow;
-    private OverviewWindow? _overview;
 
     public SettingsStore Settings { get; }
     public VirtualDesktopService Desktops { get; } = new();
@@ -23,8 +21,6 @@ public sealed class PanelServices : IDisposable
     public MediaService Media { get; } = new();
     public TrayService Tray { get; } = new();
     public ExtensionService Extensions { get; } = new();
-    public AppCatalog Apps { get; } = new();
-    public Hotkey OverviewKey { get; } = new();
 
     public event Action? QuitRequested;
 
@@ -41,7 +37,6 @@ public sealed class PanelServices : IDisposable
         SystemParameters.StaticPropertyChanged += OnSystemChanged;
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
-        _ = Apps.RefreshAsync(); // and this before the overview does
     }
 
     public void PressBar(PanelWindow bar) => BarPressed?.Invoke(bar);
@@ -59,23 +54,8 @@ public sealed class PanelServices : IDisposable
         _settingsWindow.Activate();
     }
 
-    /// <param name="area">Where to show it, in pixels.</param>
-    public void ToggleOverview(Int32Rect area)
-    {
-        if (_overview is not null)
-        {
-            _overview.Dismiss();
-            return;
-        }
-        _overview = new OverviewWindow(this, area);
-        _overview.Closed += (_, _) => _overview = null;
-        _overview.Show();
-        _overview.Activate();
-    }
-
     private void ApplySettings()
     {
-        OverviewKey.IsOn = Settings.Current.UseOverviewKey;
         PanelResources.Apply(Settings.Current);
         Notifications.IsRunning = Settings.Current.ShowNotifications;
         Media.IsRunning = Settings.Current.ShowMedia;
@@ -100,8 +80,6 @@ public sealed class PanelServices : IDisposable
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         _settingsWindow?.Close();
-        _overview?.Close();
-        OverviewKey.Dispose();
         Desktops.Dispose();
         Notifications.Dispose();
         Media.Dispose();

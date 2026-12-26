@@ -26,10 +26,6 @@ public static class Monitors
 
     public static MonitorDetails? Find(string name) => List().FirstOrDefault(m => m.Name == name);
 
-    public static MonitorDetails? AtPointer() => GetCursorPos(out var point)
-        ? List().FirstOrDefault(m => point.X >= m.Area.Left && point.X < m.Area.Right && point.Y >= m.Area.Top && point.Y < m.Area.Bottom)
-        : null;
-
     private delegate bool MonitorCallback(IntPtr monitor, IntPtr dc, IntPtr area, IntPtr data);
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -41,12 +37,6 @@ public static class Monitors
         public uint dwFlags;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szDevice;
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X, Y; }
-
-    [DllImport("user32.dll")]
-    private static extern bool GetCursorPos(out POINT point);
 
     [DllImport("user32.dll")]
     private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorCallback callback, IntPtr data);
