@@ -145,7 +145,10 @@ public sealed class TopAppBar : IDisposable
         }
         else if (msg == _taskbarCreatedMessage)
         {
-            // Explorer restarted and forgot every AppBar.
+            // Explorer usually restarted and forgot every AppBar. Other bars can also send this while it still
+            // knows this one, and then it would refuse to add it twice.
+            var old = NewData();
+            SHAppBarMessage(ABM_REMOVE, ref old);
             Register();
         }
         else if (_registered && !_positioning)
