@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using WinPanel.Appearance;
+using WinPanel.AppDock;
 using WinPanel.Docking;
 using WinPanel.Extensions;
 using WinPanel.Media;
@@ -24,16 +25,18 @@ public sealed class PanelServices : IDisposable
     public MediaService Media { get; } = new();
     public TrayService Tray { get; } = new();
     public ExtensionService Extensions { get; } = new();
+    public DockService Dock { get; }
 
     public event Action? QuitRequested;
 
-    /// <summary>Raised with the bar that was pressed, so that the others can close their popups.</summary>
-    public event Action<PanelWindow>? BarPressed;
+    /// <summary>Raised with the bar or dock that was pressed, so that the others can close their popups.</summary>
+    public event Action<Window>? BarPressed;
 
     // Listens before any bar does, so the resources are ready when the bars update.
     public PanelServices(SettingsStore settings)
     {
         Settings = settings;
+        Dock = new DockService(settings);
         _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
         ApplySettings();
         settings.Changed += ApplySettings;
@@ -43,7 +46,7 @@ public sealed class PanelServices : IDisposable
         _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
     }
 
-    public void PressBar(PanelWindow bar) => BarPressed?.Invoke(bar);
+    public void PressBar(Window bar) => BarPressed?.Invoke(bar);
 
     public void Quit() => QuitRequested?.Invoke();
 
@@ -58,6 +61,12 @@ public sealed class PanelServices : IDisposable
         _settingsWindow.Activate();
     }
 
+    public void OpenDockSettings()
+    {
+        OpenSettings();
+        _settingsWindow!.ShowDockPage();
+    }
+
     private void ApplySettings()
     {
         PanelResources.Apply(Settings.Current);
@@ -66,6 +75,7 @@ public sealed class PanelServices : IDisposable
         Tray.IsRunning = Settings.Current.ShowTrayIcons;
         Extensions.Run(Settings.Current.Extensions);
         _taskbar.IsHidden = Settings.Current.HideTaskbar;
+        Dock.IsRunning = Settings.Current.HasDock;
     }
 
     // Windows switched between light and dark.
@@ -91,5 +101,6 @@ public sealed class PanelServices : IDisposable
         Media.Dispose();
         Tray.Dispose();
         Extensions.Dispose();
+        Dock.Dispose();
     }
 }

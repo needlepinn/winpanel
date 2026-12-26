@@ -35,14 +35,18 @@ public partial class SettingsWindow : Window
         SourceInitialized += (_, _) => FollowTheme(); // WPF ignores a change of mode before this
         _settings.Changed += FollowTheme;
         _settings.Adjusted += FollowTheme;
+        _settings.Changed += ShowSwitches;
         Closed += (_, _) =>
         {
             _settings.Changed -= FollowTheme;
             _settings.Adjusted -= FollowTheme;
+            _settings.Changed -= ShowSwitches;
             _lastPage = Tabs.SelectedIndex;
             if (_saveSoon.IsEnabled) SaveNow();
         };
     }
+
+    public void ShowDockPage() => Tabs.SelectedItem = DockPage;
 
     // Light or dark like the panel. The rest of the look is Windows' own, so that it always works to repair a theme.
     private void FollowTheme()

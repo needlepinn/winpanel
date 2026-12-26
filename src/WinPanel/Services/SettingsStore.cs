@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using WinPanel.Appearance;
 
 namespace WinPanel.Services;
@@ -13,6 +14,23 @@ public sealed class PanelSettings
     public bool ShowOnAllMonitors { get; set; } = true;
 
     public bool HideTaskbar { get; set; }
+
+    /// <summary>Null until someone chooses: then the dock is there while the taskbar isn't.</summary>
+    public bool? ShowDock { get; set; }
+
+    [JsonIgnore]
+    public bool HasDock => ShowDock ?? HideTaskbar;
+
+    /// <summary>The apps that stay in the dock, or null before it first opens.</summary>
+    public List<string>? DockApps { get; set; }
+    public bool DockOnAllMonitors { get; set; }
+    public bool DockAutoHide { get; set; }
+    public bool DockShowStart { get; set; } = true;
+    public bool DockShowBin { get; set; } = true;
+    public double DockIconSize { get; set; } = 44;
+
+    /// <summary>Size of the icon under the pointer, in percent. 100 turns magnification off.</summary>
+    public double DockMagnification { get; set; } = 150;
 
     // Sizes are in WPF units, before display scaling.
     public double LogoSize { get; set; } = 16;
