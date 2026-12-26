@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.Docking;
 using WinPanel.Flyouts;
@@ -23,7 +24,10 @@ public partial class PanelWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly FlyoutHost _flyouts;
     private TopAppBar? _appBar;
+    private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
+    private PanelStyle? _shownStyle;
+    private GlassSheet? _glass;
     private SettingsWindow? _settingsWindow;
     private IReadOnlyList<VirtualDesktop> _shownDesktops = [];
     private NetworkStatus? _network;
@@ -33,7 +37,7 @@ public partial class PanelWindow : Window
     {
         _settings = settings;
         InitializeComponent();
-        _flyouts = new FlyoutHost(this, () => _settings.Current.Style);
+        _flyouts = new FlyoutHost(this, _settings.Current);
 
         UpdateLogo();
         UpdateDesktops();
@@ -42,14 +46,26 @@ public partial class PanelWindow : Window
 
         _settings.Changed += UpdateLogo;
         _settings.Changed += UpdateStyle;
+        _settings.Adjusted += UpdateStyle;
         SystemParameters.StaticPropertyChanged += OnSystemChanged;
-        _desktops.Changed += () => Dispatcher.BeginInvoke(UpdateDesktops);
+        SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
+        SizeChanged += (_, _) => RefreshGlassSoon();
+        _glassTimer.Tick += (_, _) => RefreshGlass();
+        _desktops.Changed += () => Dispatcher.BeginInvoke(() =>
+        {
+            UpdateDesktops();
+            RefreshGlassSoon(); // each desktop can have its own wallpaper
+        });
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
         _timer.Tick += (_, _) => UpdateStatus();
         _timer.Start();
 
         // The bar never takes focus, so a click on it must close an open flyout itself.
-        PreviewMouseLeftButtonDown += (_, e) => _flyouts.CloseUnlessOnButton(e.OriginalSource as DependencyObject);
+        PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            _flyouts.CloseUnlessOnButton(e.OriginalSource as DependencyObject);
+            RefreshGlassSoon();
+        };
         MouseRightButtonUp += OnRightClick;
     }
 
@@ -60,12 +76,18 @@ public partial class PanelWindow : Window
         _material = new WindowMaterial(this);
         UpdateStyle();
         ContentRendered += (_, _) => _material.KeepMaterialAlive();
-        _appBar.FullscreenChanged += _ => _flyouts.Close();
+        _appBar.FullscreenChanged += _ =>
+        {
+            _flyouts.Close();
+            RefreshGlassSoon();
+        };
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _timer.Stop();
+        _glassTimer.Stop();
+        SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
         _flyouts.Close();
@@ -80,14 +102,60 @@ public partial class PanelWindow : Window
     private void UpdateStyle()
     {
         var style = _settings.Current.Style.OrOpaque();
-        Root.Background = style.BarBrush();
-        // The clear bar has no material behind the text, so a shadow keeps it readable.
+        var look = _settings.Current.Glass;
+        Root.Background = style.BarBrush(_settings.Current);
+        _glass?.Adjust(look, look.BarBlur);
+        if (style == _shownStyle || _material is null) return;
+
+        _shownStyle = style;
+        _material.Set(style, roundCorners: false);
+        Root.Children.Remove(_glass);
+        _glass = null;
+        // Glass can be very clear, so a shadow keeps the text readable.
         foreach (UIElement part in Root.Children)
         {
             part.Effect = style != PanelStyle.LiquidGlass ? null
                 : new DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7 };
         }
-        _material?.Set(style, roundCorners: false);
+        if (style != PanelStyle.LiquidGlass) return;
+
+        // Only the bottom edge of the glass shows. The others are past the edges of the screen.
+        const double past = GlassSheet.MaxEdgeWidth;
+        _glass = new GlassSheet(radius: 0) { Margin = new Thickness(-past, -past, -past, 0) };
+        _glass.Adjust(look, look.BarBlur);
+        Root.Children.Insert(0, _glass);
+        RefreshGlass();
+        RefreshGlassSoon(); // windows may still be moving out from under the bar
+    }
+
+    /// <summary>Waits a moment, because wallpapers fade in and windows take time to move.</summary>
+    private void RefreshGlassSoon()
+    {
+        _glassTimer.Stop();
+        if (_glass is not null) _glassTimer.Start();
+    }
+
+    private void RefreshGlass()
+    {
+        _glassTimer.Stop();
+        if (_glass is null || ActualWidth == 0 || _appBar is { IsBehindFullscreen: true }) return;
+
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        Point corner = PointToScreen(default);
+        var area = new Int32Rect((int)corner.X, (int)corner.Y,
+            (int)Math.Round(ActualWidth * scale), (int)Math.Round(ActualHeight * scale));
+        ScreenPicture.Hide(this);
+        try
+        {
+            _glass.Show(ScreenPicture.Take(area),
+                new Rect(GlassSheet.MaxEdgeWidth, GlassSheet.MaxEdgeWidth, ActualWidth, ActualHeight));
+        }
+        finally { ScreenPicture.Hide(this, false); }
+    }
+
+    private void OnPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category == UserPreferenceCategory.Desktop) Dispatcher.BeginInvoke(RefreshGlassSoon);
     }
 
     private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)

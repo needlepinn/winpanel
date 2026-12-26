@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
+using WinPanel.Services;
 
 namespace WinPanel.Appearance;
 
@@ -22,11 +23,15 @@ public static class PanelStyles
     public static bool IsWindowsMaterial(this PanelStyle style) => style is PanelStyle.Acrylic or PanelStyle.Mica;
 
     /// <summary>What the bar paints over the material. The dark tint keeps white text readable.</summary>
-    public static Brush BarBrush(this PanelStyle style) => (Brush)Application.Current.FindResource(style switch
+    public static Brush BarBrush(this PanelStyle style, PanelSettings settings) => style switch
     {
-        PanelStyle.Acrylic => "AcrylicTintBrush",
-        PanelStyle.Mica => "MicaTintBrush",
-        PanelStyle.LiquidGlass => "LiquidBarBrush",
-        _ => "BarBrush",
-    });
+        PanelStyle.Acrylic => new SolidColorBrush(Tint(settings.AcrylicTint)),
+        PanelStyle.Mica => new SolidColorBrush(Tint(settings.MicaTint)),
+        PanelStyle.LiquidGlass => Brushes.Transparent, // the glass sheet has its own tint
+        _ => (Brush)Application.Current.FindResource("BarBrush"),
+    };
+
+    /// <summary>The dark tint of every see-through style.</summary>
+    public static Color Tint(double percent) =>
+        Color.FromArgb((byte)Math.Round(Math.Clamp(percent, 0, 100) * 2.55), 0x13, 0x13, 0x16);
 }

@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using WinPanel.Appearance;
+using WinPanel.Services;
 
 namespace WinPanel.Flyouts;
 
@@ -17,7 +18,7 @@ public enum FlyoutAlignment { Left, Center, Right }
 /// Shows one flyout at a time under the bar. Each flyout is a real window that takes focus,
 /// because a WPF Popup owned by a window that never activates misses clicks elsewhere.
 /// </summary>
-public sealed class FlyoutHost(Window bar, Func<PanelStyle> chosenStyle)
+public sealed class FlyoutHost(Window bar, PanelSettings settings)
 {
     private const double ShadowMargin = 16, Gap = 6, EdgeGap = 6;
 
@@ -65,7 +66,7 @@ public sealed class FlyoutHost(Window bar, Func<PanelStyle> chosenStyle)
 
     private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft)
     {
-        var style = chosenStyle().OrOpaque();
+        var style = settings.Style.OrOpaque();
         // Windows draws the rounded corners and the shadow of its own materials.
         bool isMaterial = style.IsWindowsMaterial();
         double margin = isMaterial ? 0 : ShadowMargin;
@@ -131,7 +132,7 @@ public sealed class FlyoutHost(Window bar, Func<PanelStyle> chosenStyle)
         if (style.IsWindowsMaterial())
         {
             card.Padding = new Thickness(9);
-            card.Background = style.BarBrush();
+            card.Background = style.BarBrush(settings);
         }
         else if (style == PanelStyle.LiquidGlass)
         {
@@ -154,12 +155,15 @@ public sealed class FlyoutHost(Window bar, Func<PanelStyle> chosenStyle)
     private void AddGlass(Border card, double left, double top, double width)
     {
         const double tallest = 640; // lists make the flyout grow, so take more than it needs at first
-        if (_open is not null) LiquidGlass.HideFromCapture(_open);
+        if (_open is not null) ScreenPicture.Hide(_open);
 
         double scale = VisualTreeHelper.GetDpi(bar).DpiScaleX;
         Point corner = bar.PointToScreen(new Point(left, top));
-        var glass = LiquidGlass.Create(new Int32Rect((int)Math.Round(corner.X), (int)Math.Round(corner.Y),
-            (int)Math.Ceiling(width * scale), (int)Math.Ceiling(tallest * scale)), scale);
+        var area = new Int32Rect((int)Math.Round(corner.X), (int)Math.Round(corner.Y),
+            (int)Math.Ceiling(width * scale), (int)Math.Ceiling(tallest * scale));
+        var glass = new GlassSheet(radius: 22);
+        glass.Show(ScreenPicture.Take(area), new Rect(0, 0, area.Width / scale, area.Height / scale));
+        glass.Adjust(settings.Glass, settings.Glass.PopupBlur);
 
         var content = card.Child;
         card.Child = null;
