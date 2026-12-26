@@ -152,6 +152,12 @@ public partial class PanelWindow : Window
         if (style == _shownStyle || _material is null) return;
 
         _shownStyle = style;
+        // What shows through is often bright, so gray text would be hard to read there.
+        bool isSeeThrough = style is PanelStyle.Acrylic or PanelStyle.LiquidGlass;
+        Application.Current.Resources["MutedTextBrush"] =
+            new SolidColorBrush(isSeeThrough ? Color.FromRgb(0xE8, 0xE8, 0xED) : Color.FromRgb(0xA9, 0xA9, 0xB2));
+        _shownDesktops = [];
+        UpdateDesktops();
         _material.Set(style, radius: 0);
         Root.Children.Remove(_glass);
         _glass = null;

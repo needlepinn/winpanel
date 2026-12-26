@@ -36,7 +36,7 @@
                                        Visibility="{Binding ConnectedVisibility}"/>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource MutedTextBrush}"/>
+                                <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
                             </StackPanel>
                         </DockPanel>
                     </Button>
@@ -51,7 +51,7 @@
                             <Button Style="{StaticResource PillButton}" Height="32" Padding="16,0" Margin="0,0,8,0"
                                     Content="No" Visibility="{Binding CancelVisibility}" Click="OnCancelClick"/>
                             <Button Style="{StaticResource PillButton}" Height="32" Padding="16,0"
-                                    Background="{StaticResource AccentBrush}" Content="{Binding ButtonText}"
+                                    Background="{StaticResource AccentFillBrush}" Content="{Binding ButtonText}"
                                     Visibility="{Binding ButtonVisibility}" Click="OnActionClick"
                                     Tag="{Binding ElementName=Input}"/>
                         </StackPanel>
@@ -78,15 +78,15 @@
                 <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;"/>
             </Button>
             <TextBlock x:Name="Searching" DockPanel.Dock="Right" Text="Searching…" FontSize="12" VerticalAlignment="Center"
-                       Margin="0,0,10,0" Foreground="{StaticResource MutedTextBrush}" Visibility="Collapsed"/>
+                       Margin="0,0,10,0" Foreground="{DynamicResource MutedTextBrush}" Visibility="Collapsed"/>
             <TextBlock x:Name="Title" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0"/>
         </DockPanel>
 
         <StackPanel x:Name="Notice" Margin="12,16" Visibility="Collapsed">
             <TextBlock x:Name="NoticeText" TextWrapping="Wrap" TextAlignment="Center"
-                       Foreground="{StaticResource MutedTextBrush}"/>
+                       Foreground="{DynamicResource MutedTextBrush}"/>
             <Button x:Name="NoticeButton" Style="{StaticResource PillButton}" Height="34" Padding="18,0" Margin="0,12,0,0"
-                    HorizontalAlignment="Center" Background="{StaticResource AccentBrush}" Click="OnNoticeClick"/>
+                    HorizontalAlignment="Center" Background="{StaticResource AccentFillBrush}" Click="OnNoticeClick"/>
         </StackPanel>
 
         <ScrollViewer x:Name="Scroller" MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False">

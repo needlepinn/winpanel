@@ -13,6 +13,8 @@
         <SolidColorBrush x:Key="HoverBrush" Color="#26FFFFFF"/>
         <SolidColorBrush x:Key="PressedBrush" Color="#38FFFFFF"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#FF3584E4"/>
+        <!-- Darker, so that white text on it has enough contrast (4.7:1). -->
+        <SolidColorBrush x:Key="AccentFillBrush" Color="#FF1C6BD0"/>
         <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI</FontFamily>
         <!-- The settings replace these. -->
         <sys:Double x:Key="BarFontSize">13</sys:Double>
@@ -128,7 +130,7 @@
         <Style x:Key="PillToggle" TargetType="ToggleButton" BasedOn="{StaticResource PillButton}">
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>

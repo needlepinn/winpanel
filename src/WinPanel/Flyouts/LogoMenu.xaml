@@ -19,12 +19,12 @@
         <StackPanel x:Name="Confirm" Visibility="Collapsed" Margin="8">
             <TextBlock x:Name="ConfirmTitle" FontWeight="SemiBold" FontSize="14"/>
             <TextBlock Text="Open apps will close. Save your work first." TextWrapping="Wrap"
-                       Foreground="{StaticResource MutedTextBrush}" Margin="0,4,0,12"/>
+                       Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,12"/>
             <UniformGrid Columns="2">
                 <Button x:Name="CancelButton" Style="{StaticResource FlatButton}" Height="32" Margin="0,0,4,0"
                         Background="{StaticResource HoverBrush}" Content="Cancel" Click="OnCancel"/>
                 <Button x:Name="ConfirmButton" Style="{StaticResource FlatButton}" Height="32" Margin="4,0,0,0"
-                        Background="{StaticResource AccentBrush}" Click="OnConfirm"/>
+                        Background="{StaticResource AccentFillBrush}" Click="OnConfirm"/>
             </UniformGrid>
         </StackPanel>
     </Grid>
