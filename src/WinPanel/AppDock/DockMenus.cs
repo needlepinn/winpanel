@@ -38,7 +38,7 @@ internal sealed class DockMenu : StackPanel
             menu.AddWindows(app);
             menu.AddLine();
         }
-        menu.Add("\uE8A7", isRunning ? "New Window" : "Open", () => service.Open(app));
+        menu.Add("\uE8A7", "Open New Instance", () => service.Open(app));
         if (app.IsPinned) menu.Add("\uE77A", "Remove from Dock", () => service.SetPinned(app, false));
         else menu.Add("\uE718", "Keep in Dock", () => service.SetPinned(app, true));
         if (!isRunning) return menu;
