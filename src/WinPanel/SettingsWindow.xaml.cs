@@ -58,19 +58,30 @@ public partial class SettingsWindow : Window
         ShowLogo();
     }
 
+    private sealed record StyleOption(PanelStyle Style, string Name, string About);
+
+    private static readonly StyleOption[] StyleOptionList =
+    [
+        new(PanelStyle.Opaque, "Opaque", "A solid dark color."),
+        new(PanelStyle.Acrylic, "Acrylic", "Frosted, and shows what is behind it. Windows fixes how strong the blur is."),
+        new(PanelStyle.Mica, "Mica", "Solid, with a tint from your wallpaper."),
+        new(PanelStyle.LiquidGlass, "Liquid glass", "Blurred, with edges that bend light. You can adjust all of it."),
+    ];
+
     private void ShowStyle()
     {
-        var chosen = _settings.Current.Style;
-        foreach (RadioButton option in Styles.Children) option.IsChecked = (PanelStyle)option.Tag == chosen;
+        StyleChoice.ItemsSource = StyleOptionList;
+        StyleChoice.SelectedItem = StyleOptionList.First(option => option.Style == _settings.Current.Style);
         TransparencyHint.Visibility = PanelStyle.Mica.OrOpaque() == PanelStyle.Opaque
             ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void OnStyleChecked(object sender, RoutedEventArgs e)
+    private void OnStyleChosen(object sender, SelectionChangedEventArgs e)
     {
-        var style = (PanelStyle)((RadioButton)e.OriginalSource).Tag;
-        if (style == _settings.Current.Style) return;
-        _settings.Current.Style = style;
+        if (StyleChoice.SelectedItem is not StyleOption option) return;
+        StyleRow.Tag = option.About;
+        if (option.Style == _settings.Current.Style) return;
+        _settings.Current.Style = option.Style;
         Try(_settings.Save);
         ShowStyleOptions();
     }
@@ -92,7 +103,7 @@ public partial class SettingsWindow : Window
 
     private void Try(Action save)
     {
-        Error.Visibility = Visibility.Collapsed;
+        ErrorBar.Visibility = Visibility.Collapsed;
         try { save(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -103,6 +114,6 @@ public partial class SettingsWindow : Window
     private void ShowError(string message)
     {
         Error.Text = message;
-        Error.Visibility = Visibility.Visible;
+        ErrorBar.Visibility = Visibility.Visible;
     }
 }

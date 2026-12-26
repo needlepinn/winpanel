@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -9,17 +10,17 @@ using WinPanel.Services;
 
 namespace WinPanel;
 
-/// <summary>The sliders and switches on each tab, and the preview of liquid glass.</summary>
+/// <summary>The sliders and switches on each page, and the preview of liquid glass.</summary>
 public partial class SettingsWindow
 {
     private const string DefaultFont = "Windows 11 default";
 
     private sealed record Amount(string Name, double From, double To, string Unit,
-        Func<PanelSettings, double> Get, Action<PanelSettings, double> Set);
+        Func<PanelSettings, double> Get, Action<PanelSettings, double> Set, string? About = null);
 
     private static readonly Amount[] BarAmounts =
     [
-        new("Bar height", 24, 64, " px", s => s.BarHeight, (s, v) => s.BarHeight = v),
+        new("Bar height", 24, 64, " px", s => s.BarHeight, (s, v) => s.BarHeight = v, "Limits how big the logo, icons and text can get."),
         new("Logo size", 10, 48, " px", s => s.LogoSize, (s, v) => s.LogoSize = v),
         new("Icon size", 10, 32, " px", s => s.IconSize, (s, v) => s.IconSize = v),
         new("Icon spacing", 2, 30, " px", s => s.IconSpacing, (s, v) => s.IconSpacing = v),
@@ -28,13 +29,13 @@ public partial class SettingsWindow
 
     private static readonly Amount[] TextAmounts =
     [
-        new("Bar text size", 9, 28, " px", s => s.FontSize, (s, v) => s.FontSize = v),
+        new("Bar text size", 9, 28, " px", s => s.FontSize, (s, v) => s.FontSize = v, "Popup text follows the popup size."),
     ];
 
     private static readonly Amount[] PopupAmounts =
     [
-        new("Size", 80, 150, "%", s => s.PopupSize, (s, v) => s.PopupSize = v),
-        new("Popup corners", 0, 32, " px", s => s.PopupRoundness, (s, v) => s.PopupRoundness = v),
+        new("Size", 80, 150, "%", s => s.PopupSize, (s, v) => s.PopupSize = v, "Text, icons and buttons together."),
+        new("Popup corners", 0, 32, " px", s => s.PopupRoundness, (s, v) => s.PopupRoundness = v, "Acrylic and mica only have a few steps."),
         new("Button corners", 0, 100, "%", s => s.ButtonRoundness, (s, v) => s.ButtonRoundness = v),
     ];
 
@@ -63,39 +64,38 @@ public partial class SettingsWindow
         AddSwitch("Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch("Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch("Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);
-        ShowAmounts(BarOptions, BarAmounts);
-        ShowAmounts(TextOptions, TextAmounts);
-        ShowAmounts(PopupOptions, PopupAmounts);
+        ShowAmounts(BarOptions, "Sizes", BarAmounts);
+        ShowAmounts(TextOptions, "Size", TextAmounts);
+        ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
         ShowStyleOptions();
     }
 
     private void ShowStyleOptions()
     {
         var style = _settings.Current.Style;
-        ShowAmounts(StyleOptions, style switch
+        ShowAmounts(StyleOptions, "Adjust", style switch
         {
             PanelStyle.Acrylic => AcrylicAmounts,
             PanelStyle.Mica => MicaAmounts,
             PanelStyle.LiquidGlass => GlassAmounts,
             _ => [],
         });
-        BlurNote.Text = style switch
-        {
-            PanelStyle.Acrylic => "Windows draws acrylic and fixes how strong its blur is. Pick Liquid glass to adjust the blur.",
-            PanelStyle.Mica => "Windows draws mica from your wallpaper and has no blur to adjust. Pick Liquid glass to adjust the blur.",
-            PanelStyle.LiquidGlass => "The bar changes as you drag. The preview shows a popup.",
-            _ => "",
-        };
         GlassPreview.Visibility = style == PanelStyle.LiquidGlass ? Visibility.Visible : Visibility.Collapsed;
         ShowPreview();
     }
 
+    private HeaderedContentControl CreateRow(string name, string? about, UIElement control)
+    {
+        AutomationProperties.SetName(control, name);
+        return new HeaderedContentControl { Style = (Style)FindResource("Row"), Header = name, Tag = about, Content = control };
+    }
+
     private void AddSwitch(string name, Func<PanelSettings, bool> get, Action<PanelSettings, bool> set)
     {
-        var box = new CheckBox { Content = name, IsChecked = get(_settings.Current) };
+        var box = new CheckBox { Style = (Style)FindResource("Switch"), IsChecked = get(_settings.Current) };
         box.Checked += (_, _) => Change(true);
         box.Unchecked += (_, _) => Change(false);
-        GeneralOptions.Children.Add(box);
+        GeneralOptions.Children.Add(CreateRow(name, null, box));
 
         void Change(bool on)
         {
@@ -104,38 +104,54 @@ public partial class SettingsWindow
         }
     }
 
-    /// <summary>Fills a panel with a slider for each amount, and a button that resets them.</summary>
-    private void ShowAmounts(Panel panel, Amount[] amounts)
+    /// <summary>Fills a panel with a titled card of sliders, and a button that resets them.</summary>
+    private void ShowAmounts(Panel panel, string title, Amount[] amounts)
     {
         panel.Children.Clear();
-        foreach (var amount in amounts) panel.Children.Add(CreateSlider(amount));
         if (amounts.Length == 0) return;
 
-        var reset = new Button { Content = "Reset these values", Margin = new Thickness(0, 8, 0, 8) };
+        var defaults = new PanelSettings();
+        var sliders = new List<(Slider Slider, double Default)>();
+        var reset = new Button { Content = "Reset", Padding = new Thickness(12, 4, 12, 4) };
+        var rows = new StackPanel { Style = (Style)FindResource("Rows") };
+        foreach (var amount in amounts)
+        {
+            var (row, slider) = CreateSlider(amount);
+            slider.ValueChanged += (_, _) => ShowReset();
+            sliders.Add((slider, amount.Get(defaults)));
+            rows.Children.Add(row);
+        }
         reset.Click += (_, _) =>
         {
-            var defaults = new PanelSettings();
-            foreach (var amount in amounts) amount.Set(_settings.Current, amount.Get(defaults));
-            SaveNow();
-            ShowAmounts(panel, amounts);
-            ShowPreview();
+            foreach (var (slider, value) in sliders) slider.Value = value;
         };
-        panel.Children.Add(reset);
+        ShowReset();
+
+        var header = new DockPanel { Height = 32, Margin = new Thickness(0, 20, 0, 6) };
+        DockPanel.SetDock(reset, Dock.Right);
+        header.Children.Add(reset);
+        header.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("GroupTitle") });
+        panel.Children.Add(header);
+        panel.Children.Add(new Border { Style = (Style)FindResource("Card"), Child = rows });
+
+        // Only there when there is something to reset. Hidden keeps its place.
+        void ShowReset() => reset.Visibility =
+            sliders.Any(s => s.Slider.Value != s.Default) ? Visibility.Visible : Visibility.Hidden;
     }
 
-    private DockPanel CreateSlider(Amount amount)
+    private (HeaderedContentControl Row, Slider Slider) CreateSlider(Amount amount)
     {
         double value = amount.Get(_settings.Current);
-        var label = new TextBlock { Text = amount.Name, Width = 104, VerticalAlignment = VerticalAlignment.Center };
         var number = new TextBlock
         {
             Text = $"{value:0}{amount.Unit}",
-            Width = 48,
+            Width = 52,
             TextAlignment = TextAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
         };
         var slider = new Slider
         {
+            Width = 210,
             Minimum = amount.From,
             Maximum = amount.To,
             Value = value,
@@ -146,7 +162,6 @@ public partial class SettingsWindow
             IsMoveToPointEnabled = true,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        AutomationProperties.SetName(slider, amount.Name);
         slider.ValueChanged += (_, e) =>
         {
             amount.Set(_settings.Current, e.NewValue);
@@ -157,15 +172,20 @@ public partial class SettingsWindow
             _saveSoon.Start();
         };
 
-        var row = new DockPanel { Height = 34 };
-        DockPanel.SetDock(label, Dock.Left);
-        DockPanel.SetDock(number, Dock.Right);
-        row.Children.Add(label);
-        row.Children.Add(number);
-        row.Children.Add(slider);
-        return row;
+        var control = new StackPanel { Orientation = Orientation.Horizontal, Children = { slider, number } };
+        var row = CreateRow(amount.Name, amount.About, control);
+        AutomationProperties.SetName(slider, amount.Name);
+        return (row, slider);
     }
 
+    /// <summary>Scrolls the page. A closed select box would change its choice instead.</summary>
+    private void OnSelectBoxWheel(object sender, MouseWheelEventArgs e)
+    {
+        var box = (ComboBox)sender;
+        if (box.IsDropDownOpen) return;
+        e.Handled = true;
+        ((UIElement)box.Parent).RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+    }
     private void ShowFonts()
     {
         string? chosen = _settings.Current.FontFamily;
@@ -190,7 +210,7 @@ public partial class SettingsWindow
         if (current.Style != PanelStyle.LiquidGlass) return;
         if (_previewGlass is null)
         {
-            const double width = 408, height = 120, left = 60, top = 18;
+            const double width = 520, height = 130, left = 90, top = 20;
             var sample = SamplePicture(width, height);
             _previewGlass = new GlassSheet(current.PopupRoundness);
             _previewGlass.Show(sample, new Rect(-left, -top, width, height));

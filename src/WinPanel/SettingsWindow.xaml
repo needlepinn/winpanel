@@ -2,94 +2,247 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:appearance="clr-namespace:WinPanel.Appearance"
-        Title="Panel Settings" Width="480" Height="720" MinWidth="440" MinHeight="320"
-        WindowStartupLocation="CenterScreen" ThemeMode="Dark">
+        Title="Panel Settings" Width="800" Height="640" MinWidth="800" MinHeight="360"
+        WindowStartupLocation="CenterScreen" ThemeMode="Dark" Foreground="White">
     <Window.Resources>
-        <Style x:Key="Heading" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/>
+        <SolidColorBrush x:Key="CardFill" Color="#0DFFFFFF"/>
+        <SolidColorBrush x:Key="CardLine" Color="#14FFFFFF"/>
+
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Opacity" Value="0.7"/>
-            <Setter Property="Margin" Value="0,4,0,12"/>
+            <Setter Property="Opacity" Value="0.65"/>
         </Style>
-        <Style x:Key="Tab" TargetType="ScrollViewer">
+
+        <Style x:Key="Page" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="Padding" Value="20,18"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+        <Style x:Key="PageContent" TargetType="StackPanel">
+            <Setter Property="Width" Value="520"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="28,20,24,24"/>
+        </Style>
+
+        <!-- Rows sit in a card, with a thin line between them. -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="{StaticResource CardFill}"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
+        <Style x:Key="Rows" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,-1,0,0"/>
+        </Style>
+        <!-- Header is the name, Tag an optional explanation, and the content the control. -->
+        <Style x:Key="Row" TargetType="HeaderedContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="HeaderedContentControl">
+                        <Border BorderBrush="{StaticResource CardLine}" BorderThickness="0,1,0,0" Padding="16,10" MinHeight="56">
+                            <DockPanel>
+                                <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{TemplateBinding Header}" FontSize="14"/>
+                                    <TextBlock x:Name="About" Style="{StaticResource Note}" Margin="0,2,0,0"
+                                               Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="{x:Null}">
+                                <Setter TargetName="About" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Focus" Padding="2" CornerRadius="13" BorderThickness="2" BorderBrush="Transparent"
+                                Background="Transparent">
+                            <Grid Width="40" Height="20">
+                                <Border CornerRadius="10" BorderThickness="1" BorderBrush="#99FFFFFF" Background="#19000000"/>
+                                <Border CornerRadius="10" Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                        Opacity="0" appearance:Motion.Shown="{TemplateBinding IsChecked}"/>
+                                <Ellipse x:Name="Knob" Width="12" Height="12" Fill="#CCFFFFFF" HorizontalAlignment="Left" Margin="4,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Knob" Property="Width" Value="14"/>
+                                <Setter TargetName="Knob" Property="Height" Value="14"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Focus" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TabControl">
+            <Setter Property="TabStripPlacement" Value="Left"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="196"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel IsItemsHost="True" Margin="8,20,8,8" KeyboardNavigation.TabIndex="1"/>
+                            <ContentPresenter Grid.Column="1" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Tag is the icon. -->
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Grid Height="38" Margin="0,1" Background="Transparent">
+                            <Border CornerRadius="6" Background="{StaticResource CardLine}"
+                                    Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
+                            <Border CornerRadius="6" Background="{StaticResource CardLine}"
+                                    Opacity="0" appearance:Motion.Shown="{TemplateBinding IsSelected}"/>
+                            <Border Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    Opacity="0" appearance:Motion.Shown="{TemplateBinding IsSelected}"/>
+                            <Border x:Name="Focus" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent"/>
+                            <StackPanel Orientation="Horizontal" Margin="14,0">
+                                <TextBlock Style="{StaticResource Icon}" FontSize="16" Width="30"
+                                           Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Focus" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
+
     <DockPanel>
-        <TextBlock x:Name="Error" DockPanel.Dock="Bottom" Foreground="#FFFF9A9A" TextWrapping="Wrap" Margin="20,10" Visibility="Collapsed"/>
-        <TabControl x:Name="Tabs" Margin="8,4,8,8">
-            <TabItem Header="General">
-                <ScrollViewer Style="{StaticResource Tab}">
-                    <StackPanel>
-                        <TextBlock Text="Startup" Style="{StaticResource Heading}"/>
-                        <CheckBox x:Name="Startup" Content="Start the panel when I sign in to Windows"
-                                  Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
-                        <TextBlock Text="Show on the bar" Style="{StaticResource Heading}" Margin="0,24,0,8"/>
-                        <StackPanel x:Name="GeneralOptions"/>
+        <Border x:Name="ErrorBar" DockPanel.Dock="Bottom" Background="#FF442726" Padding="20,10" Visibility="Collapsed">
+            <TextBlock x:Name="Error" Foreground="#FFFFB3B0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
+        </Border>
+        <TabControl x:Name="Tabs">
+            <TabItem Header="General" Tag="&#xE713;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="General" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Changes apply right away and are saved for you." Style="{StaticResource Note}" Margin="0,4,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <HeaderedContentControl Style="{StaticResource Row}" Header="Start with Windows" Margin="0,-1,0,0"
+                                                    Tag="Opens the panel when you sign in.">
+                                <CheckBox x:Name="Startup" Style="{StaticResource Switch}" AutomationProperties.Name="Start with Windows"
+                                          Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
+                            </HeaderedContentControl>
+                        </Border>
+                        <TextBlock Text="Show on the bar" Style="{StaticResource GroupTitle}" Margin="0,24,0,8"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="GeneralOptions" Style="{StaticResource Rows}"/>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Bar">
-                <ScrollViewer Style="{StaticResource Tab}">
-                    <StackPanel>
-                        <TextBlock Text="Logo" Style="{StaticResource Heading}"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="56" Height="56" CornerRadius="10" Background="{StaticResource BarBrush}">
-                                <Image x:Name="Preview" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
-                            </Border>
-                            <Button Content="Choose image…" Margin="16,0,8,0" VerticalAlignment="Center" Click="OnChooseLogo"/>
-                            <Button x:Name="ResetButton" Content="Use built-in" VerticalAlignment="Center" Click="OnResetLogo"/>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Note}" Margin="0,10,0,0"
-                                   Text="Use a PNG, JPG, BMP or ICO image. Square ones with a transparent background look best."/>
-                        <TextBlock Text="Sizes" Style="{StaticResource Heading}" Margin="0,24,0,8"/>
+            <TabItem Header="Bar" Tag="&#xE7F4;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Bar" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
+                        <Border Style="{StaticResource Card}" Padding="16">
+                            <DockPanel>
+                                <Border Width="56" Height="56" CornerRadius="10" Background="{StaticResource BarBrush}">
+                                    <Image x:Name="Preview" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                    <Button x:Name="ResetButton" Content="Use built-in" Margin="0,0,8,0" Click="OnResetLogo"/>
+                                    <Button Content="Choose image…" Click="OnChooseLogo"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
+                                    <TextBlock Text="Logo" FontSize="14"/>
+                                    <TextBlock Text="PNG, JPG, BMP or ICO. Square and see-through works best." Style="{StaticResource Note}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
                         <StackPanel x:Name="BarOptions"/>
-                        <TextBlock Style="{StaticResource Note}" Text="The logo, icons and text never get taller than the bar. Raise the bar height to make them bigger."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Text">
-                <ScrollViewer Style="{StaticResource Tab}">
-                    <StackPanel>
-                        <TextBlock Text="Font" Style="{StaticResource Heading}"/>
-                        <ComboBox x:Name="FontChoice" HorizontalAlignment="Stretch" MaxDropDownHeight="320"
-                                  AutomationProperties.Name="Font" SelectionChanged="OnFontChosen"/>
-                        <TextBlock x:Name="FontSample" Text="Sat 26 Dec   10:45   AaBbCc 0123456789" TextTrimming="CharacterEllipsis" Margin="0,14"/>
+            <TabItem Header="Text" Tag="&#xE8D2;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Text" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Style="{StaticResource Rows}">
+                                <HeaderedContentControl Style="{StaticResource Row}" Header="Font" Tag="For the bar and its popups.">
+                                    <ComboBox x:Name="FontChoice" Width="240" MaxDropDownHeight="320" PreviewMouseWheel="OnSelectBoxWheel"
+                                              AutomationProperties.Name="Font" SelectionChanged="OnFontChosen"/>
+                                </HeaderedContentControl>
+                                <Border BorderBrush="{StaticResource CardLine}" BorderThickness="0,1,0,0" Padding="16,14">
+                                    <TextBlock x:Name="FontSample" Text="Sat 26 Dec   10:45   AaBbCc 0123456789" FontSize="18"
+                                               TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
                         <StackPanel x:Name="TextOptions"/>
-                        <TextBlock Style="{StaticResource Note}"
-                                   Text="The font is used on the bar and in popups. To change the text size in popups, use Size on the Popups tab."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Popups">
-                <ScrollViewer Style="{StaticResource Tab}">
-                    <StackPanel>
-                        <TextBlock Text="Size and corners" Style="{StaticResource Heading}"/>
+            <TabItem Header="Popups" Tag="&#xE8BD;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Popups" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Open a popup from the bar to see your changes." Style="{StaticResource Note}" Margin="0,4,0,0"/>
                         <StackPanel x:Name="PopupOptions"/>
-                        <TextBlock Style="{StaticResource Note}"
-                                   Text="Open a popup to see the changes. With acrylic and mica, Windows only has square, small and large corners."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Style">
-                <ScrollViewer Style="{StaticResource Tab}">
-                    <StackPanel>
-                        <StackPanel x:Name="Styles" RadioButton.Checked="OnStyleChecked">
-                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Opaque}" Content="Opaque: solid dark color"/>
-                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Acrylic}" Content="Acrylic: frosted, shows what is behind"/>
-                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Mica}" Content="Mica: solid, tinted by your wallpaper"/>
-                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.LiquidGlass}" Content="Liquid glass: blurred, with edges that bend light"/>
-                        </StackPanel>
-                        <TextBlock x:Name="TransparencyHint" Style="{StaticResource Note}" Visibility="Collapsed"
-                                   Text="Windows' transparency effects are off, so every style looks opaque. Turn them on in Windows Settings, under Personalization, Colors."/>
-                        <Border x:Name="GlassPreview" Width="408" Height="120" HorizontalAlignment="Left" CornerRadius="8" Margin="0,12,0,0"/>
-                        <StackPanel x:Name="StyleOptions" Margin="0,12,0,0"/>
-                        <TextBlock x:Name="BlurNote" Style="{StaticResource Note}"/>
+            <TabItem Header="Style" Tag="&#xE790;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Style" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
+                        <Border x:Name="TransparencyHint" CornerRadius="8" Background="#FF433519" Padding="16,12" Margin="0,0,0,12" Visibility="Collapsed">
+                            <TextBlock TextWrapping="Wrap"
+                                       Text="Windows' transparency effects are off, so every style looks opaque. Turn them on in Windows Settings, under Personalization, Colors."/>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <HeaderedContentControl x:Name="StyleRow" Style="{StaticResource Row}" Header="Panel style" Margin="0,-1,0,0">
+                                <ComboBox x:Name="StyleChoice" Width="180" DisplayMemberPath="Name" PreviewMouseWheel="OnSelectBoxWheel"
+                                          AutomationProperties.Name="Panel style" SelectionChanged="OnStyleChosen"/>
+                            </HeaderedContentControl>
+                        </Border>
+                        <Border x:Name="GlassPreview" Height="130" CornerRadius="8" Margin="0,12,0,0"/>
+                        <StackPanel x:Name="StyleOptions"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
