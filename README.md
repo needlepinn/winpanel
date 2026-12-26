@@ -3,6 +3,8 @@
 A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
 
 - **Logo button:** opens a menu with Task Manager, settings, lock, sleep, restart and shut down. Choose your own logo in Panel Settings.
+- **Overview:** live pictures of your open windows, all your apps, and your desktops. Start typing to search. It opens from the
+  button next to the logo, or with Windows + Alt + O.
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
 - **Clock:** opens a calendar.
 - **Notifications:** the bell lists what is in the Windows notification center, with a blue dot for new ones. Click one to open
@@ -52,6 +54,7 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
   not press their buttons or open the exact message. Dismissing one also removes it from the Windows notification center.
 - Windows has no public API for night light. The panel edits the registry value where Windows keeps the state, and leaves it alone
   when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
+- The overview shows the windows of the current desktop. Minimized windows show their icon, because Windows has no live picture of them.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.
