@@ -16,6 +16,7 @@ public static class PanelResources
     {
         var resources = Application.Current.Resources;
         resources["BarFontSize"] = Math.Clamp(settings.FontSize, 6, LargestItem(settings));
+        resources["BarIconSize"] = Math.Clamp(settings.IconSize, 4, LargestItem(settings));
         resources["TextFont"] = PanelFonts.Get(settings.FontFamily);
         resources["MenuIconVisibility"] = settings.ShowMenuIcons ? Visibility.Visible : Visibility.Collapsed;
 

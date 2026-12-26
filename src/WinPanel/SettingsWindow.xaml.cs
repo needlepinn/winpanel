@@ -26,6 +26,8 @@ public partial class SettingsWindow : Window
         ShowStyle();
         ShowOptions();
         ShowFonts();
+        ShowExtensions();
+        Activated += (_, _) => ShowExtensions(); // back from the folder, perhaps with new ones
         Tabs.SelectedIndex = _lastPage;
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _saveSoon.Tick += (_, _) => SaveNow();

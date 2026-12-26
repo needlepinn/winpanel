@@ -1,0 +1,7 @@
+{
+  "name": "Disk Space",
+  "description": "Free space on your drives.",
+  "command": "powershell.exe",
+  "arguments": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "disk-space.ps1"],
+  "interval": 300
+}
