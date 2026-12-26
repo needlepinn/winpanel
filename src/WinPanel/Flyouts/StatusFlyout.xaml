@@ -46,6 +46,17 @@
                         </StackPanel>
                     </DockPanel>
                 </ToggleButton>
+                <ToggleButton x:Name="HotspotToggle" Style="{StaticResource PillToggle}" Padding="16,0" Margin="4"
+                              HorizontalContentAlignment="Left" Checked="OnHotspotChanged" Unchecked="OnHotspotChanged"
+                              ToolTipService.ShowOnDisabled="True">
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE88A;"/>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource PillTitle}" Text="Hotspot"/>
+                            <TextBlock x:Name="HotspotState" Style="{StaticResource PillDetail}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </ToggleButton>
             </UniformGrid>
             <DockPanel x:Name="BrightnessRow" Height="40">
                 <TextBlock Style="{StaticResource Icon}" FontSize="18" Width="40" TextAlignment="Center" Text="&#xE706;"/>

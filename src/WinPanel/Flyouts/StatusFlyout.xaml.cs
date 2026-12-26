@@ -21,6 +21,7 @@ public partial class StatusFlyout : UserControl
     private bool _refreshing;
     private bool _readingDevices;
     private int _pendingRadios;
+    private string? _hotspotError;
     private DateTime _brightnessSetAt;
 
     public StatusFlyout(FlyoutHost host, Action statusChanged)
@@ -80,6 +81,17 @@ public partial class StatusFlyout : UserControl
             AirplaneState.Text = status.AirplaneMode == true ? "On" : "Off";
             ShowName(WifiToggle, WifiName, "Wi-Fi", status.WifiName);
             ShowName(BluetoothToggle, BluetoothName, "Bluetooth", status.BluetoothName);
+
+            ShowRadio(HotspotToggle, status.Hotspot?.IsOn);
+            HotspotState.Text = status.Hotspot switch
+            {
+                null => "Not Available",
+                { IsOn: true, Devices: > 0 } hotspot => $"{hotspot.Devices} Connected",
+                { IsOn: true } => "On",
+                _ => _hotspotError ?? "Off",
+            };
+            Describe(HotspotToggle, $"Hotspot: {HotspotState.Text}", status.Hotspot is { } shared
+                ? $"Shares your internet connection as \"{shared.Name}\"" : "Needs an internet connection to share");
         }
 
         BrightnessRow.Visibility = status.Brightness is null ? Visibility.Collapsed : Visibility.Visible;
@@ -101,8 +113,13 @@ public partial class StatusFlyout : UserControl
         {
             label.Text = connectedTo ?? "Not Connected";
             string full = $"{kind}: {label.Text}"; // long names are cut off in the pill
-            toggle.ToolTip = full;
-            AutomationProperties.SetName(toggle, full);
+            Describe(toggle, full, full);
+        }
+
+        static void Describe(ButtonBase button, string name, string toolTip)
+        {
+            button.ToolTip = toolTip;
+            AutomationProperties.SetName(button, name);
         }
     });
 
@@ -114,6 +131,13 @@ public partial class StatusFlyout : UserControl
 
     private void OnAirplaneChanged(object sender, RoutedEventArgs e) =>
         SetRadios(RadioService.SetAirplaneModeAsync, AirplaneToggle);
+
+    private void OnHotspotChanged(object sender, RoutedEventArgs e) =>
+        SetRadios(async on =>
+        {
+            HotspotState.Text = on ? "Turning On…" : "Turning Off…";
+            _hotspotError = await HotspotService.SetAsync(on);
+        }, HotspotToggle);
 
     private async void SetRadios(Func<bool, Task> set, ToggleButton toggle)
     {
@@ -130,6 +154,7 @@ public partial class StatusFlyout : UserControl
         ShowDevices(await DeviceStatus.ReadAsync());
         _statusChanged();
     }
+
     private void OnBrightnessChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_refreshing) return;
@@ -169,17 +194,24 @@ public partial class StatusFlyout : UserControl
     private void OpenPage(IConnectionSource source)
     {
         var page = new ConnectionPage(source, _host.Close);
-        page.BackRequested += () =>
-        {
-            Page.Content = null;
-            Main.Visibility = Visibility.Visible;
-            Motion.Appear(Main, fromX: -24);
-            Refresh();
-        };
+        page.BackRequested += ShowMain;
         page.MinHeight = Main.ActualHeight; // until its list is there, or the flyout would shrink and grow again
+        ShowPage(page);
+    }
+
+    private void ShowPage(UserControl page)
+    {
         Main.Visibility = Visibility.Collapsed;
         Page.Content = page;
         Motion.Appear(page, fromX: 24);
+    }
+
+    private void ShowMain()
+    {
+        Page.Content = null;
+        Main.Visibility = Visibility.Visible;
+        Motion.Appear(Main, fromX: -24);
+        Refresh();
     }
 
     private void Open(Action action)

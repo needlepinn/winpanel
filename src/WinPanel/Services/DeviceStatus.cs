@@ -10,13 +10,15 @@ namespace WinPanel.Services;
 /// <param name="BluetoothName">The connected devices, or null.</param>
 /// <param name="AirplaneMode">True when every radio is off; null when the PC has none.</param>
 /// <param name="Brightness">Null when no display supports it.</param>
+/// <param name="Hotspot">Null when there is no connection to share.</param>
 public sealed record DeviceStatus(
     bool? WifiOn, string? WifiName,
     bool? BluetoothOn, string? BluetoothName,
-    bool? AirplaneMode, double? Brightness)
+    bool? AirplaneMode, double? Brightness,
+    HotspotStatus? Hotspot)
 {
     /// <summary>The last reading, so the flyout can draw at once and correct itself after.</summary>
-    public static DeviceStatus Last { get; private set; } = new(null, null, null, null, null, null);
+    public static DeviceStatus Last { get; private set; } = new(null, null, null, null, null, null, null);
 
     public static async Task<DeviceStatus> ReadAsync()
     {
@@ -24,6 +26,7 @@ public sealed record DeviceStatus(
         var wifiName = Task.Run(NetworkService.ReadWifiName);
         var bluetoothNames = Task.Run(ConnectedDevices.ReadNames);
         var brightness = BrightnessService.ReadAsync();
+        var hotspot = Task.Run(HotspotService.Read);
 
         var radios = await radiosTask;
         bool? wifiOn = radios.TryGetValue(RadioKind.WiFi, out bool wifi) ? wifi : null;
@@ -33,6 +36,6 @@ public sealed record DeviceStatus(
             wifiOn, wifiOn == true ? await wifiName : null,
             bluetoothOn, bluetoothOn == true && devices.Length > 0 ? devices : null,
             radios.Count == 0 ? null : !radios.Values.Any(on => on),
-            await brightness);
+            await brightness, await hotspot);
     }
 }
