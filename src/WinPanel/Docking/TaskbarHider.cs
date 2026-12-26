@@ -15,6 +15,8 @@ public sealed class TaskbarHider : IDisposable
 
     private readonly string _stateFile;
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+    // When someone signs in, the panel can start before Explorer has a taskbar, or is ready to hide it.
+    private readonly DispatcherTimer _check = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly WinEventCallback _onShown; // kept here, because Windows only has a pointer to it
     private IntPtr _hook;
     private Process? _guard;
@@ -23,6 +25,10 @@ public sealed class TaskbarHider : IDisposable
     {
         _stateFile = stateFile;
         _onShown = OnShown;
+        _check.Tick += (_, _) =>
+        {
+            if (WindowsTaskbar.IsThere()) WindowsTaskbar.Hide(_stateFile);
+        };
     }
 
     public bool IsHidden
@@ -43,11 +49,14 @@ public sealed class TaskbarHider : IDisposable
         const uint shown = 0x8002, skipOwnProcess = 0x2;
         _hook = SetWinEventHook(shown, shown, IntPtr.Zero, _onShown, 0, 0, skipOwnProcess);
         WindowsTaskbar.Hide(_stateFile);
+        WindowsTaskbar.WaitUntilHidden();
+        _check.Start();
     }
 
     // Also runs at the start when the switch is off, in case the PC lost power while the taskbar was hidden.
     private void Show()
     {
+        _check.Stop();
         if (_hook != IntPtr.Zero) UnhookWinEvent(_hook);
         _hook = IntPtr.Zero;
         WindowsTaskbar.Show(_stateFile);

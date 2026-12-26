@@ -76,8 +76,8 @@ public partial class SettingsWindow
         ShowThemes();
         AddSwitch(PanelOptions, "Show on all displays", s => s.ShowOnAllMonitors, (s, on) => s.ShowOnAllMonitors = on,
             "Turn off to keep the panel on your main display.");
-        AddSwitch(PanelOptions, "Hide Windows taskbar", s => s.HideTaskbar, (s, on) => s.HideTaskbar = on,
-            "The dock takes its place. It comes back when you quit the panel. A Windows update could break this.");
+        AddSwitch(PanelOptions, "Hide Windows taskbar", s => s.HasNoTaskbar, HideTaskbar,
+            "Always hidden while the dock is on, so turning this off also turns off the dock. It comes back when you quit the panel. A Windows update could break this.");
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
@@ -90,7 +90,7 @@ public partial class SettingsWindow
         AddSwitch(MenuOptions, "Icons", s => s.ShowMenuIcons, (s, on) => s.ShowMenuIcons = on,
             "Before each item in the logo menu and the right-click menu.");
         AddSwitch(DockOptions, "Show the dock", s => s.HasDock, (s, on) => s.ShowDock = on,
-            "Until you choose, it is there while the Windows taskbar is hidden.");
+            "It takes the place of the Windows taskbar, which hides first.");
         AddSwitch(DockOptions, "Hide automatically", s => s.DockAutoHide, (s, on) => s.DockAutoHide = on,
             "Move the pointer to the bottom of the screen to see it.");
         AddSwitch(DockOptions, "Show on all displays", s => s.DockOnAllMonitors, (s, on) => s.DockOnAllMonitors = on);
@@ -104,6 +104,12 @@ public partial class SettingsWindow
         ShowAmounts(TextOptions, "Size", TextAmounts);
         ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
         ShowStyleOptions();
+    }
+
+    private static void HideTaskbar(PanelSettings settings, bool hide)
+    {
+        settings.HideTaskbar = hide;
+        if (!hide && settings.HasDock) settings.ShowDock = null; // so that it comes back together with this switch
     }
 
     private void ShowThemes()

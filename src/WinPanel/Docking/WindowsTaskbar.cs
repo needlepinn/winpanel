@@ -28,6 +28,19 @@ internal static class WindowsTaskbar
         foreach (IntPtr window in Windows()) ShowWindowAsync(window, SW_HIDE);
     }
 
+    /// <summary>True if people can see the taskbar, or if it takes space.</summary>
+    public static bool IsThere()
+    {
+        var windows = Windows();
+        return windows.Any(IsWindowVisible) || (windows.Count > 0 && (GetState() & AutoHide) == 0);
+    }
+
+    /// <summary>Explorer hides it a moment later. Stops waiting if it takes unusually long.</summary>
+    public static void WaitUntilHidden()
+    {
+        for (int i = 0; i < 50 && Windows().Any(IsWindowVisible); i++) Thread.Sleep(10);
+    }
+
     /// <summary>Does nothing if the taskbar was not hidden, or was shown again already.</summary>
     public static void Show(string stateFile)
     {
@@ -80,5 +93,6 @@ internal static class WindowsTaskbar
     private static extern int GetClassName(IntPtr window, StringBuilder name, int size);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
     [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr window, int command);
 }
