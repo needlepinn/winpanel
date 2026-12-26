@@ -17,8 +17,6 @@ namespace WinPanel;
 
 public partial class PanelWindow : Window
 {
-    private const double BarHeight = 32;
-
     private readonly SettingsStore _settings;
     private readonly VirtualDesktopService _desktops = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -30,6 +28,7 @@ public partial class PanelWindow : Window
     private GlassSheet? _glass;
     private SettingsWindow? _settingsWindow;
     private IReadOnlyList<VirtualDesktop> _shownDesktops = [];
+    private double _dotSize;
     private NetworkStatus? _network;
     private DateTime _networkReadAt;
 
@@ -40,13 +39,13 @@ public partial class PanelWindow : Window
         _flyouts = new FlyoutHost(this, _settings.Current);
 
         UpdateLogo();
+        UpdateSizes();
         UpdateDesktops();
         UpdateStatus();
         _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
 
-        _settings.Changed += UpdateLogo;
-        _settings.Changed += UpdateStyle;
-        _settings.Adjusted += UpdateStyle;
+        _settings.Changed += OnSettingsChanged;
+        _settings.Adjusted += OnSettingsAdjusted;
         SystemParameters.StaticPropertyChanged += OnSystemChanged;
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         SizeChanged += (_, _) => RefreshGlassSoon();
@@ -97,6 +96,51 @@ public partial class PanelWindow : Window
         base.OnClosed(e);
     }
 
+    private double BarHeight => Math.Clamp(_settings.Current.BarHeight, 20, 100);
+
+    private void OnSettingsChanged()
+    {
+        UpdateLogo();
+        if (_appBar is not null) _appBar.Height = BarHeight;
+        OnSettingsAdjusted();
+    }
+
+    private void OnSettingsAdjusted()
+    {
+        UpdateSizes();
+        UpdateStatus();
+        UpdateStyle();
+    }
+
+    /// <summary>Applies the sizes, font and corners. Styles in App.xaml pick up the resources.</summary>
+    private void UpdateSizes()
+    {
+        var current = _settings.Current;
+        double largest = BarHeight - 6;
+        Logo.Height = Math.Clamp(current.LogoSize, 4, largest);
+        Logo.MaxWidth = Logo.Height * 3;
+
+        double iconSize = Math.Clamp(current.IconSize, 4, largest);
+        double spacing = Math.Clamp(current.IconSpacing, 0, 100);
+        NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
+        VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
+        BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
+
+        var resources = Application.Current.Resources;
+        resources["BarFontSize"] = Math.Clamp(current.FontSize, 6, largest);
+        resources["TextFont"] = PanelFonts.Get(current.FontFamily);
+        double round = Math.Clamp(current.ButtonRoundness, 0, 100) / 100;
+        resources["ButtonCorner"] = new CornerRadius(8 * round);
+        resources["RowCorner"] = new CornerRadius(12 * round);
+        resources["PillCorner"] = new CornerRadius(22 * round);
+
+        double dotSize = Math.Clamp(current.DesktopDotSize, 2, largest);
+        if (dotSize == _dotSize) return;
+        _dotSize = dotSize;
+        _shownDesktops = [];
+        UpdateDesktops();
+    }
+
     private void UpdateLogo() => Logo.Source = LogoImage.Load(_settings.Current.LogoPath);
 
     private void UpdateStyle()
@@ -108,7 +152,7 @@ public partial class PanelWindow : Window
         if (style == _shownStyle || _material is null) return;
 
         _shownStyle = style;
-        _material.Set(style, roundCorners: false);
+        _material.Set(style, radius: 0);
         Root.Children.Remove(_glass);
         _glass = null;
         // Glass can be very clear, so a shadow keeps the text readable.
@@ -166,7 +210,9 @@ public partial class PanelWindow : Window
     private void UpdateStatus()
     {
         var now = DateTime.Now;
-        Clock.Text = $"{now:ddd d MMM}   {now:t}";
+        var current = _settings.Current;
+        string time = now.ToString(current.ShowSeconds ? "T" : "t");
+        Clock.Text = current.ShowDate ? $"{now:ddd d MMM}   {time}" : time;
 
         // Listing adapters is slow, so between change events it is only refreshed now and then.
         if (_network is null || now - _networkReadAt > TimeSpan.FromSeconds(15))
@@ -179,8 +225,8 @@ public partial class PanelWindow : Window
 
         NetworkIcon.Text = StatusIcons.Network(_network.Kind);
         VolumeIcon.Text = StatusIcons.Volume(volume);
-        BatteryIcon.Visibility = BatteryText.Visibility =
-            battery is null ? Visibility.Collapsed : Visibility.Visible;
+        BatteryIcon.Visibility = battery is null ? Visibility.Collapsed : Visibility.Visible;
+        BatteryText.Visibility = current.ShowBatteryPercent ? BatteryIcon.Visibility : Visibility.Collapsed;
         if (battery is not null)
         {
             BatteryIcon.Text = StatusIcons.Battery(battery);
@@ -210,9 +256,9 @@ public partial class PanelWindow : Window
                 ToolTip = desktop.Name,
                 Content = new Border
                 {
-                    Width = desktop.IsCurrent ? 28 : 8,
-                    Height = 8,
-                    CornerRadius = new CornerRadius(4),
+                    Width = desktop.IsCurrent ? _dotSize * 3.5 : _dotSize,
+                    Height = _dotSize,
+                    CornerRadius = new CornerRadius(_dotSize / 2),
                     Background = (Brush)FindResource(desktop.IsCurrent ? "TextBrush" : "MutedTextBrush"),
                 },
             };

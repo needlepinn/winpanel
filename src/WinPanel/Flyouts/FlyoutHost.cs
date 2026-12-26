@@ -22,6 +22,8 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
 {
     private const double ShadowMargin = 16, Gap = 6, EdgeGap = 6;
 
+    private double Radius => Math.Clamp(settings.PopupRoundness, 0, 40);
+
     private Window? _open;
     private FrameworkElement? _anchor;
 
@@ -70,6 +72,8 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         // Windows draws the rounded corners and the shadow of its own materials.
         bool isMaterial = style.IsWindowsMaterial();
         double margin = isMaterial ? 0 : ShadowMargin;
+        double size = Math.Clamp(settings.PopupSize, 50, 200) / 100;
+        content.LayoutTransform = new ScaleTransform(size, size);
         var card = CreateCard(style, content, margin);
         var window = new Window
         {
@@ -104,7 +108,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
             if (isMaterial)
             {
                 material = new WindowMaterial(window);
-                material.Set(style, roundCorners: true);
+                material.Set(style, settings.PopupRoundness);
             }
             MoveUnderBar(window, left - margin, top - margin);
         };
@@ -142,7 +146,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         else
         {
             card.Padding = new Thickness(8);
-            card.CornerRadius = new CornerRadius(14);
+            card.CornerRadius = new CornerRadius(Radius);
             card.BorderThickness = new Thickness(1);
             card.Background = (Brush)bar.FindResource("CardBrush");
             card.BorderBrush = (Brush)bar.FindResource("CardBorderBrush");
@@ -154,14 +158,15 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     /// <summary>Puts glass behind the content, over a picture of what is on the screen there now.</summary>
     private void AddGlass(Border card, double left, double top, double width)
     {
-        const double tallest = 640; // lists make the flyout grow, so take more than it needs at first
+        // Lists make the flyout grow, so take more than it needs at first.
+        double tallest = 640 * Math.Max(settings.PopupSize / 100, 1);
         if (_open is not null) ScreenPicture.Hide(_open);
 
         double scale = VisualTreeHelper.GetDpi(bar).DpiScaleX;
         Point corner = bar.PointToScreen(new Point(left, top));
         var area = new Int32Rect((int)Math.Round(corner.X), (int)Math.Round(corner.Y),
             (int)Math.Ceiling(width * scale), (int)Math.Ceiling(tallest * scale));
-        var glass = new GlassSheet(radius: 22);
+        var glass = new GlassSheet(Radius);
         glass.Show(ScreenPicture.Take(area), new Rect(0, 0, area.Width / scale, area.Height / scale));
         glass.Adjust(settings.Glass, settings.Glass.PopupBlur);
 

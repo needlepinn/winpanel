@@ -9,7 +9,7 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="6,0,0,0">
             <Button x:Name="LogoButton" Style="{StaticResource BarButton}" Click="OnLogoClick"
                     ToolTip="System menu" AutomationProperties.Name="System menu">
-                <Image x:Name="Logo" Height="16" MaxWidth="48" Stretch="Uniform"
+                <Image x:Name="Logo" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
             </Button>
             <StackPanel x:Name="Desktops" Orientation="Horizontal" Margin="8,0,0,0"
@@ -26,8 +26,8 @@
                 Click="OnStatusClick" Margin="0,3,6,3" AutomationProperties.Name="System status">
             <StackPanel Orientation="Horizontal">
                 <TextBlock x:Name="NetworkIcon" Style="{StaticResource Icon}"/>
-                <TextBlock x:Name="VolumeIcon" Style="{StaticResource Icon}" Margin="10,0,0,0"/>
-                <TextBlock x:Name="BatteryIcon" Style="{StaticResource Icon}" Margin="10,0,0,0"/>
+                <TextBlock x:Name="VolumeIcon" Style="{StaticResource Icon}"/>
+                <TextBlock x:Name="BatteryIcon" Style="{StaticResource Icon}"/>
                 <TextBlock x:Name="BatteryText" Margin="5,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>

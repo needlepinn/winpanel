@@ -14,7 +14,7 @@ namespace WinPanel.Docking;
 public sealed class TopAppBar : IDisposable
 {
     private readonly Window _window;
-    private readonly double _height;
+    private double _height;
     private readonly HwndSource _source;
     private readonly IntPtr _hwnd;
     private readonly int _callbackMessage;
@@ -42,6 +42,17 @@ public sealed class TopAppBar : IDisposable
 
         _source.AddHook(WndProc);
         Register();
+    }
+
+    /// <summary>In device-independent units. Changing it moves other windows, so don't do it for every step of a slider.</summary>
+    public double Height
+    {
+        set
+        {
+            if (_height == value) return;
+            _height = value;
+            Reposition();
+        }
     }
 
     public bool IsBehindFullscreen { get; private set; }

@@ -27,7 +27,8 @@ public sealed class WindowMaterial
         source.AddHook(WndProc);
     }
 
-    public void Set(PanelStyle style, bool roundCorners)
+    /// <param name="radius">Wanted corner radius. Windows only has square, small and large corners.</param>
+    public void Set(PanelStyle style, double radius)
     {
         _hasMaterial = style.IsWindowsMaterial();
 
@@ -41,7 +42,7 @@ public sealed class WindowMaterial
         var margins = new MARGINS { Left = frame, Right = frame, Top = frame, Bottom = frame };
         DwmExtendFrameIntoClientArea(_hwnd, ref margins);
 
-        const int none = 1, mica = 2, acrylic = 3, square = 1, round = 2, noBorder = unchecked((int)0xFFFFFFFE);
+        const int none = 1, mica = 2, acrylic = 3, square = 1, large = 2, small = 3, noBorder = unchecked((int)0xFFFFFFFE);
         SetAttribute(DarkMode, 1);
         SetAttribute(BackdropType, style switch
         {
@@ -49,8 +50,8 @@ public sealed class WindowMaterial
             PanelStyle.Acrylic => acrylic,
             _ => none,
         });
-        SetAttribute(Corners, roundCorners ? round : square);
-        if (!roundCorners) SetAttribute(BorderColor, noBorder);
+        SetAttribute(Corners, radius switch { < 2 => square, < 6 => small, _ => large });
+        if (radius < 2) SetAttribute(BorderColor, noBorder);
 
         const uint frameChanged = 0x20, noMoveSizeOrderOrFocus = 0x1 | 0x2 | 0x4 | 0x10;
         SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0, frameChanged | noMoveSizeOrderOrFocus);

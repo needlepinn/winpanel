@@ -15,7 +15,7 @@ public sealed class GlassSheet : Border
 {
     public const double MaxBlur = 60, MaxEdgeWidth = 40;
 
-    private readonly double _radius;
+    private double _radius;
     private readonly Rectangle _picture = new() { Margin = new Thickness(-MaxBlur) };
     private readonly BlurEffect _blur = new();
     private readonly GlassEffect _glass = new();
@@ -23,10 +23,18 @@ public sealed class GlassSheet : Border
     /// <param name="radius">Radius of the corners.</param>
     public GlassSheet(double radius)
     {
-        _radius = radius;
-        _glass.Radius = radius;
+        Radius = radius;
         Effect = _glass;
         Child = new Grid { ClipToBounds = true, Children = { _picture } };
+    }
+
+    public double Radius
+    {
+        set
+        {
+            _glass.Radius = _radius = value;
+            RoundCorners();
+        }
     }
 
     /// <param name="placement">Where the picture goes, relative to the sheet.</param>
@@ -59,9 +67,11 @@ public sealed class GlassSheet : Border
     {
         base.OnRenderSizeChanged(info);
         _glass.Size = new Point(ActualWidth, ActualHeight);
-        // The effect rounds the corners too. This is for PCs that can't run it.
-        Clip = new RectangleGeometry(new Rect(RenderSize), _radius, _radius);
+        RoundCorners();
     }
+
+    // The effect rounds the corners too. This is for PCs that can't run it.
+    private void RoundCorners() => Clip = new RectangleGeometry(new Rect(RenderSize), _radius, _radius);
     private sealed class GlassEffect : ShaderEffect
     {
         private static readonly PixelShader Shader = new()

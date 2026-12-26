@@ -9,6 +9,28 @@ public sealed class PanelSettings
     /// <summary>Path of the logo image, or null for the built-in logo.</summary>
     public string? LogoPath { get; set; }
 
+    // Sizes are in WPF units, before display scaling.
+    public double LogoSize { get; set; } = 16;
+    public double BarHeight { get; set; } = 32;
+    public double IconSize { get; set; } = 14;
+    public double IconSpacing { get; set; } = 10;
+    public double DesktopDotSize { get; set; } = 8;
+
+    /// <summary>Name of an installed font, or null for the Windows 11 font.</summary>
+    public string? FontFamily { get; set; }
+    public double FontSize { get; set; } = 13;
+
+    public bool ShowDate { get; set; } = true;
+    public bool ShowSeconds { get; set; }
+    public bool ShowBatteryPercent { get; set; } = true;
+
+    /// <summary>Size of everything in popups, in percent.</summary>
+    public double PopupSize { get; set; } = 100;
+    public double PopupRoundness { get; set; } = 22;
+
+    /// <summary>In percent: 0 is square and 100 is fully round.</summary>
+    public double ButtonRoundness { get; set; } = 100;
+
     public PanelStyle Style { get; set; }
 
     /// <summary>How dark the tint over the material is, in percent.</summary>
@@ -22,10 +44,11 @@ public sealed class PanelSettings
 /// <summary>Loads and saves settings in %APPDATA%\WinPanel\settings.json.</summary>
 public sealed class SettingsStore
 {
-    private static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinPanel");
-    private static readonly string FilePath = Path.Combine(Folder, "settings.json");
+    private static readonly string DefaultPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinPanel", "settings.json");
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+
+    private readonly string _path;
 
     public PanelSettings Current { get; }
 
@@ -36,14 +59,18 @@ public sealed class SettingsStore
 
     public void ShowAdjustment() => Adjusted?.Invoke();
 
-    public SettingsStore() => Current = Load();
+    public SettingsStore(string? path = null)
+    {
+        _path = path ?? DefaultPath;
+        Current = Load(_path);
+    }
 
-    private static PanelSettings Load()
+    private static PanelSettings Load(string path)
     {
         try
         {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<PanelSettings>(File.ReadAllText(FilePath)) ?? new();
+            if (File.Exists(path))
+                return JsonSerializer.Deserialize<PanelSettings>(File.ReadAllText(path)) ?? new();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -54,8 +81,8 @@ public sealed class SettingsStore
 
     public void Save()
     {
-        Directory.CreateDirectory(Folder);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(Current, Options));
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        File.WriteAllText(_path, JsonSerializer.Serialize(Current, Options));
         Changed?.Invoke();
     }
 }
