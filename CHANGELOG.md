@@ -3,7 +3,7 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
-## Unreleased
+## 0.3.1 (2026-12-27)
 
 ### New features
 
@@ -15,6 +15,15 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 ### Bug fixes
 
 - WinPanel no longer crashes when Windows has no details about the player anymore, such as when it closes.
+
+### Known issues
+
+- Clicking Task Manager in the dock doesn't open or minimize its window. This will be fixed later.
+
+### Known limits
+
+- WinPanel also asks for a report after you end it in Task Manager, because it can't tell that from a crash.
+- To send a report, you need a GitHub account. Reports on GitHub are public.
 
 ## 0.3.0 (2026-12-27)
 

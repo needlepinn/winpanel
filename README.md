@@ -199,6 +199,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
 - The dock starts with the apps pinned to the taskbar, except Store apps, because Windows doesn't tell which of those are pinned.
   It shows windows of the current desktop only. It has no window previews yet, and you can't drop files on its icons.
+  Clicking Task Manager in the dock doesn't open or minimize its window yet.
 - Windows has no official way to hide its taskbar. The panel turns on "Automatically hide the taskbar" and hides the taskbar's
   windows, so a Windows update could break it. A second, windowless WinPanel process brings the taskbar back if the panel
   crashes or is ended.
