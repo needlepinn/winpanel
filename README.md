@@ -61,7 +61,8 @@ The status icons open GNOME-inspired quick settings:
 - **General:** start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar shows, such as the date,
   seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
-- **Dock:** show it, hide it automatically, use every display, icon size and magnification.
+- **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
+  margins, padding and corners.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,
