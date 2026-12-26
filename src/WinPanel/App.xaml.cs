@@ -1,4 +1,5 @@
 using System.Windows;
+using WinPanel.Docking;
 using WinPanel.Services;
 
 namespace WinPanel;
@@ -6,6 +7,8 @@ namespace WinPanel;
 public partial class App : Application
 {
     private Mutex? _singleInstance;
+    private PanelServices? _services;
+    private PanelWindow? _bar;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -16,14 +19,18 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        MainWindow = new PanelWindow(new SettingsStore());
-        MainWindow.Closed += (_, _) => Shutdown();
-        MainWindow.Show();
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        _services = new PanelServices(new SettingsStore());
+        _services.QuitRequested += Shutdown;
+        _bar = new PanelWindow(_services, Monitors.List().First(m => m.IsMain).Name);
+        _bar.Show();
     }
 
-    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    // Also runs when Windows signs out. Closing the bar gives its strip of the screen back.
+    protected override void OnExit(ExitEventArgs e)
     {
-        base.OnSessionEnding(e);
-        if (!e.Cancel) MainWindow?.Close();
+        _bar?.Close();
+        _services?.Dispose();
+        base.OnExit(e);
     }
 }

@@ -18,25 +18,31 @@ namespace WinPanel;
 
 public partial class PanelWindow : Window
 {
+    private readonly PanelServices _services;
     private readonly SettingsStore _settings;
-    private readonly VirtualDesktopService _desktops = new();
+    private readonly VirtualDesktopService _desktops;
+    private readonly string _monitor;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly FlyoutHost _flyouts;
-    private readonly NotificationCenter _notifications = new();
+    private readonly NotificationCenter _notifications;
     private TopAppBar? _appBar;
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
     private PanelStyle? _shownStyle;
     private GlassSheet? _glass;
-    private SettingsWindow? _settingsWindow;
     private IReadOnlyList<VirtualDesktop> _shownDesktops = [];
     private double _dotSize;
     private NetworkStatus? _network;
     private DateTime _networkReadAt;
 
-    public PanelWindow(SettingsStore settings)
+    /// <param name="monitor">Name of the monitor to dock to.</param>
+    public PanelWindow(PanelServices services, string monitor)
     {
-        _settings = settings;
+        _services = services;
+        _settings = services.Settings;
+        _desktops = services.Desktops;
+        _notifications = services.Notifications;
+        _monitor = monitor;
         InitializeComponent();
         _flyouts = new FlyoutHost(this, _settings.Current);
 
@@ -44,7 +50,6 @@ public partial class PanelWindow : Window
         UpdateSizes();
         UpdateDesktops();
         UpdateStatus();
-        _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
 
         _notifications.Changed += UpdateNotifications;
         UpdateNotifications();
@@ -55,11 +60,7 @@ public partial class PanelWindow : Window
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         SizeChanged += (_, _) => RefreshGlassSoon();
         _glassTimer.Tick += (_, _) => RefreshGlass();
-        _desktops.Changed += () => Dispatcher.BeginInvoke(() =>
-        {
-            UpdateDesktops();
-            RefreshGlassSoon(); // each desktop can have its own wallpaper
-        });
+        _desktops.Changed += OnDesktopsChanged;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
         _timer.Tick += (_, _) => UpdateStatus();
         _timer.Start();
@@ -76,7 +77,7 @@ public partial class PanelWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        _appBar = new TopAppBar(this, BarHeight);
+        _appBar = new TopAppBar(this, _monitor, BarHeight);
         _material = new WindowMaterial(this);
         UpdateStyle();
         ContentRendered += (_, _) => _material.KeepMaterialAlive();
@@ -94,15 +95,22 @@ public partial class PanelWindow : Window
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
+        _settings.Changed -= OnSettingsChanged;
+        _settings.Adjusted -= OnSettingsAdjusted;
+        _desktops.Changed -= OnDesktopsChanged;
+        _notifications.Changed -= UpdateNotifications;
         _flyouts.Close();
-        _settingsWindow?.Close();
-        _desktops.Dispose();
-        _notifications.Dispose();
         _appBar?.Dispose();
         base.OnClosed(e);
     }
 
-    private double BarHeight => Math.Clamp(_settings.Current.BarHeight, 20, 100);
+    private double BarHeight => PanelResources.BarHeight(_settings.Current);
+
+    private void OnDesktopsChanged() => Dispatcher.BeginInvoke(() =>
+    {
+        UpdateDesktops();
+        RefreshGlassSoon(); // each desktop can have its own wallpaper
+    });
 
     private void OnSettingsChanged()
     {
@@ -119,11 +127,10 @@ public partial class PanelWindow : Window
         UpdateStyle();
     }
 
-    /// <summary>Applies the sizes, font and corners. Styles in App.xaml pick up the resources.</summary>
     private void UpdateSizes()
     {
         var current = _settings.Current;
-        double largest = BarHeight - 6;
+        double largest = PanelResources.LargestItem(current);
         Logo.Height = Math.Clamp(current.LogoSize, 4, largest);
         Logo.MaxWidth = Logo.Height * 3;
 
@@ -132,15 +139,6 @@ public partial class PanelWindow : Window
         NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
         BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
-
-        var resources = Application.Current.Resources;
-        resources["BarFontSize"] = Math.Clamp(current.FontSize, 6, largest);
-        resources["TextFont"] = PanelFonts.Get(current.FontFamily);
-        double round = Math.Clamp(current.ButtonRoundness, 0, 100) / 100;
-        resources["MenuIconVisibility"] = current.ShowMenuIcons ? Visibility.Visible : Visibility.Collapsed;
-        resources["ButtonCorner"] = new CornerRadius(8 * round);
-        resources["RowCorner"] = new CornerRadius(12 * round);
-        resources["PillCorner"] = new CornerRadius(22 * round);
 
         double dotSize = Math.Clamp(current.DesktopDotSize, 2, largest);
         if (dotSize == _dotSize) return;
@@ -160,12 +158,6 @@ public partial class PanelWindow : Window
         if (style == _shownStyle || _material is null) return;
 
         _shownStyle = style;
-        // What shows through is often bright, so gray text would be hard to read there.
-        bool isSeeThrough = style is PanelStyle.Acrylic or PanelStyle.LiquidGlass;
-        Application.Current.Resources["MutedTextBrush"] =
-            new SolidColorBrush(isSeeThrough ? Color.FromRgb(0xE8, 0xE8, 0xED) : Color.FromRgb(0xA9, 0xA9, 0xB2));
-        Application.Current.Resources["RedTextBrush"] =
-            new SolidColorBrush(isSeeThrough ? Color.FromRgb(0xFF, 0xB4, 0xAD) : Color.FromRgb(0xFF, 0x8A, 0x80));
         _shownDesktops = [];
         UpdateDesktops();
         _material.Set(style, radius: 0);
@@ -331,7 +323,6 @@ public partial class PanelWindow : Window
     {
         bool isShown = _settings.Current.ShowNotifications;
         NotificationButton.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
-        _notifications.IsRunning = isShown;
 
         int count = _notifications.NewCount;
         NewMark.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -342,7 +333,7 @@ public partial class PanelWindow : Window
         _flyouts.Toggle(NotificationButton, FlyoutAlignment.Right, () => new NotificationFlyout(_flyouts, _notifications));
 
     private void OnLogoClick(object sender, RoutedEventArgs e) =>
-        _flyouts.Toggle(LogoButton, FlyoutAlignment.Left, () => new LogoMenu(_flyouts, OpenSettings));
+        _flyouts.Toggle(LogoButton, FlyoutAlignment.Left, () => new LogoMenu(_flyouts, _services.OpenSettings));
 
     private void OnClockClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(ClockButton, FlyoutAlignment.Center, () => new CalendarFlyout());
@@ -351,16 +342,5 @@ public partial class PanelWindow : Window
         _flyouts.Toggle(StatusButton, FlyoutAlignment.Right, () => new StatusFlyout(_flyouts, UpdateStatus));
 
     private void OnRightClick(object sender, MouseButtonEventArgs e) =>
-        _flyouts.ShowAt(e.GetPosition(this).X, () => new PanelMenu(_flyouts, OpenSettings, Close));
-
-    private void OpenSettings()
-    {
-        if (_settingsWindow is null)
-        {
-            _settingsWindow = new SettingsWindow(_settings);
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-            _settingsWindow.Show();
-        }
-        _settingsWindow.Activate();
-    }
+        _flyouts.ShowAt(e.GetPosition(this).X, () => new PanelMenu(_flyouts, _services.OpenSettings, _services.Quit));
 }

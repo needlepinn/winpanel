@@ -8,12 +8,13 @@ using static WinPanel.Docking.DockingNative;
 namespace WinPanel.Docking;
 
 /// <summary>
-/// Docks a window to the top edge of the primary monitor as a Windows AppBar, so
+/// Docks a window to the top edge of a monitor as a Windows AppBar, so
 /// maximized windows stay below it. Drops behind fullscreen apps on that monitor.
 /// </summary>
 public sealed class TopAppBar : IDisposable
 {
     private readonly Window _window;
+    private readonly string _monitor;
     private double _height;
     private readonly HwndSource _source;
     private readonly IntPtr _hwnd;
@@ -23,10 +24,12 @@ public sealed class TopAppBar : IDisposable
     private bool _positioning;
 
     /// <param name="window">A borderless window whose handle already exists.</param>
+    /// <param name="monitor">Name of the monitor.</param>
     /// <param name="height">Bar height in device-independent units.</param>
-    public TopAppBar(Window window, double height)
+    public TopAppBar(Window window, string monitor, double height)
     {
         _window = window;
+        _monitor = monitor;
         _height = height;
         _hwnd = new WindowInteropHelper(window).Handle;
         if (_hwnd == IntPtr.Zero)
@@ -81,14 +84,12 @@ public sealed class TopAppBar : IDisposable
         _positioning = true;
         try
         {
-            IntPtr monitor = MonitorFromPoint(default, MONITOR_DEFAULTTOPRIMARY);
-            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-            if (!GetMonitorInfo(monitor, ref info)) return;
-            if (GetDpiForMonitor(monitor, 0, out _, out uint dpi) != 0) dpi = 96;
+            if (Monitors.Find(_monitor) is not { } monitor) return; // just unplugged
+            if (GetDpiForMonitor(monitor.Handle, 0, out _, out uint dpi) != 0) dpi = 96;
             int height = (int)Math.Round(_height * dpi / 96.0);
 
             var data = NewData();
-            data.rc = info.rcMonitor;
+            data.rc = monitor.Area;
             data.rc.Bottom = data.rc.Top + height;
             if (_registered)
             {
