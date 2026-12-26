@@ -3,34 +3,44 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
-## Unreleased
+## 0.3.0 (2026-12-27)
 
 ### New features
 
 - **Search:** press Alt + Space, or click the search icon on the bar, to find apps, open windows, files, Windows settings and
-  actions from one field. It also calculates, converts units and starts a web search.
-- **Search page in Panel Settings:** show or hide the search icon on the bar, choose the shortcut, what search finds and the search engine.
+  actions from one field in the middle of the screen.
+  - It answers sums and conversions, such as `15% of 80` or `10 km to miles`. Press Enter to copy the result.
+  - It opens websites and web searches in your browser. Nothing is sent while you type.
+  - What you open most comes first. Search counts that on your PC only, and never keeps what you type.
+- **Search page in Panel Settings:** choose the shortcut, the search engine and what search finds, or turn search off. You can
+  also hide the search icon on the bar, here or on the General page.
 - **Win + number:** press Win + 1 to 9 to go to that virtual desktop, and Win + 0 for the tenth.
-- **Slide between desktops:** Win + number and the desktop dots slide straight to the desktop you choose. Turn it off on the
-  General page in Panel Settings.
-- **Keymaps page in Panel Settings:** lists every shortcut.
-- **Windows key:** a switch on the Keymaps page stops it from opening Start. Shortcuts such as Win + E keep working.
-- **Open New Instance:** in the right-click menu of every app in the dock.
+- **Slide between desktops:** Win + number and the desktop dots slide straight to the desktop you choose, on every display. Turn
+  it off on the General page.
+- **Keymaps page in Panel Settings:** lists every shortcut. Two switches here give Win + number back to the Windows taskbar, and
+  stop the Windows key from opening Start. Shortcuts such as Win + E keep working.
+- **Open New Instance:** in the right-click menu of every app in the dock. It replaces Open and New Window.
 
 ### Bug fixes
 
 - Clicking the dot of a desktop goes straight there, instead of passing the desktops in between.
-- Clicking an app in the dock opens a new window when the app has none on the current desktop, instead of going to the desktop
-  where it has one.
+- Clicking an app in the dock opens a new window when the app has none on the current desktop. Before, File Explorer took you to
+  the desktop where it had one.
+
+These problems came up while the new features were being made. They were never in a release:
+
+- Typing in search is fast. The window no longer resizes for every letter, and search no longer completes words inside the field.
+- Win + number goes straight to the desktop you choose, and the slide starts right after you press the keys.
 
 ### Known limits
 
 - Alt + Space no longer opens the menu of a window while search uses it. Choose another shortcut to get that back.
-- Win + number no longer opens apps from the Windows taskbar. Turn that off on the Keymaps page to get it back. While an app that
-  runs as administrator is in front, Windows still opens the taskbar apps, and the Windows key still opens Start.
+- Win + number no longer opens apps from the Windows taskbar, unless you turn that off on the Keymaps page.
+- While an app that runs as administrator is in front, Win + number still opens taskbar apps, and the Windows key opens Start.
+- Files are found by name only, and only in the places that Windows Search indexes.
+- Windows have no shadow while desktops slide. Ctrl + Win + arrow still uses the slide of Windows itself.
 - Apps that allow only one instance, such as many chat apps, can't open another window from the dock. They show the one they have,
   even if it is on another desktop.
-- Files are found by name only, and only in the places that Windows Search indexes.
 
 ## 0.2.0 (2026-12-26)
 
