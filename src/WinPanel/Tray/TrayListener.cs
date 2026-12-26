@@ -19,6 +19,7 @@ public sealed class TrayListener : IDisposable
     private readonly WindowProcedure _procedure; // kept here, because Windows holds a pointer to it
     private readonly ManualResetEventSlim _ready = new();
     private readonly Thread _thread;
+    private readonly Dictionary<(IntPtr Window, uint Id), int> _refusals = [];
     private IntPtr _window;
     private IntPtr _taskbar;
 
@@ -113,7 +114,27 @@ public sealed class TrayListener : IDisposable
 
         IntPtr result = PassOn(message, wParam, lParam);
         // Asked to add its icon again, an app would hear that it failed, because the taskbar still has it.
-        return icon?.Action == TrayAction.Add ? new IntPtr(1) : result;
+        bool mustAddAgain = icon is not null && MustAddAgain(icon);
+        if (icon?.Action == TrayAction.Add) return new IntPtr(1);
+        return mustAddAgain ? IntPtr.Zero : result;
+    }
+
+    /// <summary>
+    /// Some apps, such as Windows Security, only add their icon again after a change to it fails. Without that, there is
+    /// no telling where their clicks go, because a change doesn't mention it.
+    /// </summary>
+    private bool MustAddAgain(TrayMessage icon)
+    {
+        const int maxRefusals = 3; // not every app adds its icon again
+        var key = (icon.Window, icon.Id);
+        if (icon.Action == TrayAction.Remove) _refusals.Remove(key);
+        else if (icon.Action == TrayAction.Add || icon.Callback is not null) _refusals[key] = maxRefusals;
+        if (icon.Action != TrayAction.Change) return false;
+
+        int refusals = _refusals.GetValueOrDefault(key);
+        if (refusals >= maxRefusals) return false;
+        _refusals[key] = refusals + 1;
+        return true;
     }
 
     private IntPtr PassOnAppBar(uint message, IntPtr wParam, COPYDATA data)

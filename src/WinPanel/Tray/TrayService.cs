@@ -69,7 +69,9 @@ public sealed class TrayService : IDisposable
             case TrayAction.Add or TrayAction.Change:
                 if (icon is null) _all.Add(icon = new TrayIcon(message.Window, message.Id));
                 icon.CallbackMessage = message.Callback ?? icon.CallbackMessage;
-                icon.Update(message.Tip, message.Image, message.IsHidden);
+                // Adding an icon again, some apps leave out the text that they already gave.
+                bool keepsTip = message is { Action: TrayAction.Add, Tip: "" };
+                icon.Update(keepsTip ? null : message.Tip, message.Image, message.IsHidden);
                 Sort(icon);
                 break;
         }
