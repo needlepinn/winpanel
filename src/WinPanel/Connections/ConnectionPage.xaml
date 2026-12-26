@@ -43,6 +43,8 @@
                     <StackPanel Margin="42,2,12,12" Visibility="{Binding DetailsVisibility}">
                         <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,0,0,8"
                                    Visibility="{Binding MessageVisibility}" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock Text="{Binding InputLabel}" FontSize="11" Margin="0,0,0,4"
+                                   Foreground="{DynamicResource MutedTextBrush}" Visibility="{Binding InputVisibility}"/>
                         <PasswordBox x:Name="Input" Style="{StaticResource FlatPassword}" Margin="0,0,0,8"
                                      Visibility="{Binding InputVisibility}" KeyDown="OnInputKeyDown"
                                      IsVisibleChanged="OnInputVisibleChanged"

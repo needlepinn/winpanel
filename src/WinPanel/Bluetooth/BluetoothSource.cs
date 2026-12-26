@@ -22,7 +22,7 @@ public sealed class BluetoothSource : IConnectionSource
     private DeviceWatcher? _watcher;
 
     public string Title => "Bluetooth";
-    public string SettingsText => "All Bluetooth settings";
+    public string SettingsText => "Bluetooth Settings…";
     public void OpenSettings() => WindowsSettings.Open("bluetooth");
 
     public async Task<ConnectionList> ReadAsync()
@@ -32,7 +32,7 @@ public sealed class BluetoothSource : IConnectionSource
             return new ConnectionList([], new ConnectionNotice("Bluetooth isn't available."));
         if (!isOn)
         {
-            return new ConnectionList([], new ConnectionNotice("Bluetooth is off.", "Turn on",
+            return new ConnectionList([], new ConnectionNotice("Bluetooth is off.", "Turn On",
                 () => RadioService.SetAsync(RadioKind.Bluetooth, true)));
         }
 

@@ -9,7 +9,7 @@ public sealed class WifiSource : IConnectionSource
     private IReadOnlyList<WifiNetwork> _networks = [];
 
     public string Title => "Wi-Fi";
-    public string SettingsText => "All Wi-Fi settings";
+    public string SettingsText => "Wi-Fi Settings…";
     public void OpenSettings() => WindowsSettings.Open("network-wifi");
 
     public async Task<ConnectionList> ReadAsync()
@@ -18,10 +18,10 @@ public sealed class WifiSource : IConnectionSource
         _networks = found.Items;
         return found.State switch
         {
-            WifiState.Off => Only(new("Wi-Fi is off.", "Turn on", () => RadioService.SetAsync(RadioKind.WiFi, true))),
+            WifiState.Off => Only(new("Wi-Fi is off.", "Turn On", () => RadioService.SetAsync(RadioKind.WiFi, true))),
             WifiState.NeedsLocation => Only(new(
                 "Windows only shows networks to apps that may use your location. Turn on location and \"Let desktop apps access your location\".",
-                "Open location settings", () =>
+                "Open Location Settings", () =>
                 {
                     WindowsSettings.Open("privacy-location");
                     return Task.CompletedTask;
@@ -71,7 +71,7 @@ public sealed class WifiSource : IConnectionSource
                 : network.Security == WifiSecurity.Open ? "Open" : "Secured",
             network.IsConnected,
             Rank: (network.IsConnected ? 0 : isSaved ? 10 : 20) - bars,
-            Action: network.IsConnected ? "Disconnect" : unsupported ? "Open settings" : "Connect",
+            Action: network.IsConnected ? "Disconnect" : unsupported ? "Open Settings" : "Connect",
             NeedsPassword: network.Security == WifiSecurity.Password && !isSaved,
             Note: network.IsConnected ? null
                 : unsupported ? "This network needs a sign-in that only Windows settings can do."
