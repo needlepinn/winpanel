@@ -18,6 +18,7 @@
     <!-- WPF0001: the built-in Fluent theme (ThemeMode) is still marked experimental. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <Version>0.1.0</Version>
+    <Copyright>Copyright (c) 2026 Edi Ruhiat. MIT License.</Copyright>
   </PropertyGroup>
 
   <!-- Examples, copied for the user when they first open their extensions folder. -->
