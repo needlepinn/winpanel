@@ -21,6 +21,10 @@ public sealed class PanelSettings
     [JsonIgnore]
     public bool HasDock => ShowDock ?? HideTaskbar;
 
+    /// <summary>The dock takes the place of the taskbar, so they are never there together.</summary>
+    [JsonIgnore]
+    public bool HasNoTaskbar => HideTaskbar || HasDock;
+
     /// <summary>The apps that stay in the dock, or null before it first opens.</summary>
     public List<string>? DockApps { get; set; }
     public bool DockOnAllMonitors { get; set; }

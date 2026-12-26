@@ -75,8 +75,14 @@ public sealed class PanelServices : IDisposable
         Media.IsRunning = Settings.Current.ShowMedia;
         Tray.IsRunning = Settings.Current.ShowTrayIcons;
         Extensions.Run(Settings.Current.Extensions);
-        _taskbar.IsHidden = Settings.Current.HideTaskbar;
+        if (Settings.Current.HasNoTaskbar) _taskbar.IsHidden = true; // before the dock appears
+        else Application.Current.Dispatcher.BeginInvoke(ShowTaskbar); // after the dock has closed
         Dock.IsRunning = Settings.Current.HasDock;
+    }
+
+    private void ShowTaskbar()
+    {
+        if (!Settings.Current.HasNoTaskbar) _taskbar.IsHidden = false;
     }
 
     // Windows switched between light and dark.
