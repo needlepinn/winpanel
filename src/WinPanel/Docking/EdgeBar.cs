@@ -8,14 +8,17 @@ using static WinPanel.Docking.DockingNative;
 namespace WinPanel.Docking;
 
 /// <summary>
-/// Docks a window to the top edge of a monitor as a Windows AppBar, so
-/// maximized windows stay below it. Drops behind fullscreen apps on that monitor.
+/// Docks a window to the top or bottom edge of a monitor as a Windows AppBar, so
+/// maximized windows leave room for it. Drops behind fullscreen apps on that monitor.
 /// </summary>
-public sealed class TopAppBar : IDisposable
+public sealed class EdgeBar : IDisposable
 {
     private readonly Window _window;
     private readonly string _monitor;
+    private readonly int _edge;
     private double _height;
+    private double _overflow;
+    private bool _reservesSpace = true;
     private readonly HwndSource _source;
     private readonly IntPtr _hwnd;
     private readonly int _callbackMessage;
@@ -25,9 +28,13 @@ public sealed class TopAppBar : IDisposable
 
     /// <param name="window">A borderless window whose handle already exists.</param>
     /// <param name="monitor">Name of the monitor.</param>
-    /// <param name="height">Bar height in device-independent units.</param>
-    public TopAppBar(Window window, string monitor, double height)
+    /// <param name="height">Height to reserve, in device-independent units.</param>
+    /// <param name="overflow">How far a bar at the bottom reaches over other windows.</param>
+    public EdgeBar(Window window, string monitor, double height, bool atBottom = false, double overflow = 0, bool reservesSpace = true)
     {
+        _edge = atBottom ? ABE_BOTTOM : ABE_TOP;
+        _overflow = overflow;
+        _reservesSpace = reservesSpace;
         _window = window;
         _monitor = monitor;
         _height = height;
@@ -58,6 +65,22 @@ public sealed class TopAppBar : IDisposable
         }
     }
 
+    public void Resize(double height, double overflow, bool reservesSpace)
+    {
+        if (_height == height && _overflow == overflow && _reservesSpace == reservesSpace) return;
+        bool mustRelease = _reservesSpace && !reservesSpace;
+        (_height, _overflow, _reservesSpace) = (height, overflow, reservesSpace);
+        if (!mustRelease || !_registered)
+        {
+            Reposition();
+            return;
+        }
+        // There is no way to give up only the space.
+        var data = NewData();
+        SHAppBarMessage(ABM_REMOVE, ref data);
+        Register();
+    }
+
     public bool IsBehindFullscreen { get; private set; }
 
     /// <summary>Raised with true when a fullscreen app covers the bar, false when it ends.</summary>
@@ -68,7 +91,7 @@ public sealed class TopAppBar : IDisposable
         cbSize = Marshal.SizeOf<APPBARDATA>(),
         hWnd = _hwnd,
         uCallbackMessage = _callbackMessage,
-        uEdge = ABE_TOP,
+        uEdge = _edge,
     };
 
     private void Register()
@@ -90,17 +113,24 @@ public sealed class TopAppBar : IDisposable
 
             var data = NewData();
             data.rc = monitor.Area;
-            data.rc.Bottom = data.rc.Top + height;
+            FitHeight();
             if (_registered)
             {
-                SHAppBarMessage(ABM_QUERYPOS, ref data);
-                data.rc.Bottom = data.rc.Top + height;
-                SHAppBarMessage(ABM_SETPOS, ref data);
+                SHAppBarMessage(ABM_QUERYPOS, ref data); // moves it off the taskbar
+                FitHeight();
+                if (_reservesSpace) SHAppBarMessage(ABM_SETPOS, ref data);
             }
+            if (_edge == ABE_BOTTOM) data.rc.Top -= (int)Math.Round(_overflow * dpi / 96.0);
 
             SetWindowPos(_hwnd, IsBehindFullscreen ? HWND_BOTTOM : HWND_TOPMOST,
                 data.rc.Left, data.rc.Top, data.rc.Right - data.rc.Left, data.rc.Bottom - data.rc.Top,
                 SWP_NOACTIVATE);
+
+            void FitHeight()
+            {
+                if (_edge == ABE_TOP) data.rc.Bottom = data.rc.Top + height;
+                else data.rc.Top = data.rc.Bottom - height;
+            }
         }
         finally { _positioning = false; }
     }

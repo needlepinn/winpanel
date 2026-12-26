@@ -211,6 +211,18 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem x:Name="DockPage" Header="Dock" Tag="&#xE90E;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Dock" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Keeps your favorite and open apps at the bottom of the screen." Style="{StaticResource Note}" Margin="0,4,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="DockOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                        <StackPanel x:Name="DockSizes"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Text" Tag="&#xE8D2;">
                 <ScrollViewer Style="{StaticResource Page}">
                     <StackPanel Style="{StaticResource PageContent}">

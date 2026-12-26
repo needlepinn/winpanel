@@ -31,6 +31,18 @@ Click a button again to close its popup. Right-click the bar for Task Manager, P
 | --- | --- |
 | ![The media popup with a song](docs/screenshots/media.png) | ![The menu under the logo button](docs/screenshots/logo-menu.png) |
 
+## The dock
+
+A dock at the bottom of the screen, inspired by the one in macOS. It appears when you hide the Windows taskbar, and a switch in
+Panel Settings shows it at any time.
+
+- **Apps:** the ones you keep, then the other open ones. A dot marks an open app and a wider one the app you are using.
+- **Click** to open an app or bring it to the front. Click the active app to minimize it, or to choose between its windows.
+  Middle-click for a new window.
+- **Right-click** an app to choose a window, keep it in the dock, or close it. Right-click between the icons for the dock's own menu.
+- **Drag** an icon to move it, or up and off the dock to remove it.
+- **Recycle Bin and Start** have their place too. Both can be turned off.
+
 ## Quick settings
 
 The status icons open GNOME-inspired quick settings:
@@ -49,6 +61,7 @@ The status icons open GNOME-inspired quick settings:
 - **General:** start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar shows, such as the date,
   seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
+- **Dock:** show it, hide it automatically, use every display, icon size and magnification.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,
@@ -160,6 +173,8 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   not press their buttons or open the exact message. Dismissing one also removes it from the Windows notification center.
 - Windows has no public API for night light. The panel edits the registry value where Windows keeps the state, and leaves it alone
   when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
+- The dock starts with the apps pinned to the taskbar, except Store apps, because Windows doesn't tell which of those are pinned.
+  It shows windows of the current desktop only.
 - Windows has no official way to hide its taskbar. The panel turns on "Automatically hide the taskbar" and hides the taskbar's
   windows, so a Windows update could break it. A second, windowless WinPanel process brings the taskbar back if the panel
   crashes or is ended.

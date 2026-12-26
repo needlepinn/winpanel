@@ -28,6 +28,12 @@ public partial class SettingsWindow
         new("Desktop dots", 4, 16, " px", s => s.DesktopDotSize, (s, v) => s.DesktopDotSize = v),
     ];
 
+    private static readonly Amount[] DockAmounts =
+    [
+        new("Icon size", 28, 80, " px", s => s.DockIconSize, (s, v) => s.DockIconSize = v, "Gets smaller by itself when there are too many apps."),
+        new("Magnification", 100, 200, "%", s => s.DockMagnification, (s, v) => s.DockMagnification = v, "Size of the icon under the pointer. 100% turns it off."),
+    ];
+
     private static readonly Amount[] TextAmounts =
     [
         new("Bar text size", 9, 28, " px", s => s.FontSize, (s, v) => s.FontSize = v, "Popup text follows the popup size."),
@@ -58,6 +64,7 @@ public partial class SettingsWindow
     ];
 
     private readonly DispatcherTimer _saveSoon = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private readonly List<Action> _switches = [];
     private GlassSheet? _previewGlass;
 
     private void ShowOptions()
@@ -66,7 +73,7 @@ public partial class SettingsWindow
         AddSwitch(PanelOptions, "Show on all displays", s => s.ShowOnAllMonitors, (s, on) => s.ShowOnAllMonitors = on,
             "Turn off to keep the panel on your main display.");
         AddSwitch(PanelOptions, "Hide Windows taskbar", s => s.HideTaskbar, (s, on) => s.HideTaskbar = on,
-            "It comes back when you quit the panel. Open apps with the Windows key. A Windows update could break this.");
+            "The dock takes its place. It comes back when you quit the panel. A Windows update could break this.");
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
@@ -78,7 +85,15 @@ public partial class SettingsWindow
             "The number inside the battery icon.");
         AddSwitch(MenuOptions, "Icons", s => s.ShowMenuIcons, (s, on) => s.ShowMenuIcons = on,
             "Before each item in the logo menu and the right-click menu.");
+        AddSwitch(DockOptions, "Show the dock", s => s.HasDock, (s, on) => s.ShowDock = on,
+            "Until you choose, it is there while the Windows taskbar is hidden.");
+        AddSwitch(DockOptions, "Hide automatically", s => s.DockAutoHide, (s, on) => s.DockAutoHide = on,
+            "Move the pointer to the bottom of the screen to see it.");
+        AddSwitch(DockOptions, "Show on all displays", s => s.DockOnAllMonitors, (s, on) => s.DockOnAllMonitors = on);
+        AddSwitch(DockOptions, "Start button", s => s.DockShowStart, (s, on) => s.DockShowStart = on);
+        AddSwitch(DockOptions, "Recycle Bin", s => s.DockShowBin, (s, on) => s.DockShowBin = on);
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
+        ShowAmounts(DockSizes, "Sizes", DockAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);
         ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
         ShowStyleOptions();
@@ -127,13 +142,21 @@ public partial class SettingsWindow
         var box = new CheckBox { Style = (Style)FindResource("Switch"), IsChecked = get(_settings.Current) };
         box.Checked += (_, _) => Change(true);
         box.Unchecked += (_, _) => Change(false);
+        _switches.Add(() => box.IsChecked = get(_settings.Current));
         panel.Children.Add(CreateRow(name, about, box));
 
         void Change(bool on)
         {
+            if (on == get(_settings.Current)) return;
             set(_settings.Current, on);
             Try(_settings.Save);
         }
+    }
+
+    // Some also change elsewhere, such as in the menu of the dock.
+    private void ShowSwitches()
+    {
+        foreach (var show in _switches) show();
     }
 
     private void AddChoice(Panel panel, string name, IReadOnlyList<string> choices, Func<PanelSettings, string> get,

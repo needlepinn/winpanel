@@ -71,6 +71,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         _open = null;
         _anchor = null;
         PlayClose(window);
+        if (window is not null) Closed?.Invoke();
     }
 
     private void PlayClose(Window? window)
@@ -81,7 +82,18 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         FlyoutAnimation.PlayClose(window, (FrameworkElement)window.Content);
     }
 
-    private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft)
+    /// <summary>Opens a flyout above something, such as an icon in the dock.</summary>
+    /// <param name="x">Where its middle goes, if there is room.</param>
+    /// <param name="bottom">Where it ends.</param>
+    public void ShowAbove(double x, double bottom, Func<FrameworkElement> create) =>
+        Show(create(), null, width => x - width / 2, bottom);
+
+    public bool IsOpen => _open is not null;
+
+    /// <summary>Raised after a flyout closed and no other one took its place.</summary>
+    public event Action? Closed;
+
+    private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft, double? bottom = null)
     {
         var style = settings.Style.OrOpaque();
         // Windows draws the rounded corners and the shadow of its own materials.
@@ -113,7 +125,8 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         double cardWidth = card.DesiredSize.Width - 2 * margin;
         double maxLeft = bar.ActualWidth - cardWidth - EdgeGap;
         double left = Math.Max(EdgeGap, Math.Min(cardLeft(cardWidth), maxLeft));
-        double top = bar.ActualHeight + Gap;
+        double cardHeight = card.DesiredSize.Height - 2 * margin;
+        double top = bottom is { } end ? end - cardHeight : bar.ActualHeight + Gap;
 
         // Window.Left and Top are scaled by whichever monitor Windows first puts the window on,
         // so with mixed scaling the flyout would land in the wrong place. Use pixels instead.
@@ -127,8 +140,8 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
             }
             MoveUnderBar(window, left - margin, top - margin);
         };
-        if (style == PanelStyle.LiquidGlass) AddGlass(card, left, top, cardWidth);
-        if (!isMaterial) FlyoutAnimation.PlayOpen(window, card);
+        if (style == PanelStyle.LiquidGlass) AddGlass(card, left, top, cardWidth, bottom is null ? null : cardHeight);
+        if (!isMaterial) FlyoutAnimation.PlayOpen(window, card, upward: bottom is not null);
 
         // Check a moment later: swapping flyouts moves focus around before it settles on the new one.
         window.Deactivated += (_, _) => window.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
@@ -199,10 +212,11 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     }
 
     /// <summary>Puts glass behind the content, over a picture of what is on the screen there now.</summary>
-    private void AddGlass(Border card, double left, double top, double width)
+    /// <param name="height">Null if the flyout can grow.</param>
+    private void AddGlass(Border card, double left, double top, double width, double? height)
     {
         // Lists make the flyout grow, so take more than it needs at first.
-        double tallest = 640 * Math.Max(settings.PopupSize / 100, 1);
+        double tallest = height ?? 640 * Math.Max(settings.PopupSize / 100, 1);
         if (_open is not null) ScreenPicture.Hide(_open);
         if (_closing is not null) ScreenPicture.Hide(_closing);
 
