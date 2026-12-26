@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace WinPanel.Docking;
 
 /// <summary>Win32 declarations used only for docking.</summary>
-internal static class DockingNative
+public static class DockingNative
 {
     public const int ABM_NEW = 0, ABM_REMOVE = 1, ABM_QUERYPOS = 2, ABM_SETPOS = 3,
         ABM_ACTIVATE = 6, ABM_WINDOWPOSCHANGED = 9;
@@ -20,13 +20,10 @@ internal static class DockingNative
 
     public static readonly IntPtr HWND_BOTTOM = new(1), HWND_TOPMOST = new(-1);
     public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
-    public const uint MONITOR_DEFAULTTOPRIMARY = 1, MONITOR_DEFAULTTONEAREST = 2;
+    public const uint MONITOR_DEFAULTTONEAREST = 2;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct POINT { public int X, Y; }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct APPBARDATA
@@ -37,15 +34,6 @@ internal static class DockingNative
         public int uEdge;
         public RECT rc;
         public IntPtr lParam;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct MONITORINFO
-    {
-        public int cbSize;
-        public RECT rcMonitor;
-        public RECT rcWork;
-        public uint dwFlags;
     }
 
     [DllImport("shell32.dll")]
@@ -64,13 +52,7 @@ internal static class DockingNative
     public static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);
 
     [DllImport("user32.dll")]
-    public static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
-
-    [DllImport("user32.dll")]
     public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    public static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
 
     [DllImport("shcore.dll")]
     public static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);

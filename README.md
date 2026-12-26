@@ -34,7 +34,7 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 ## Good to know
 
 - The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind fullscreen apps.
-- It shows on the main monitor only.
+- It shows a bar on every display, each with its own popups. A switch in Panel Settings keeps it on the main one.
 - Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
 - Windows has no liquid glass, so the panel draws its own: it takes a picture of the screen behind, then blurs and bends that.
   Pictures stay in memory and don't follow changes behind them. Popups take one as they open. The bar takes one at the start,

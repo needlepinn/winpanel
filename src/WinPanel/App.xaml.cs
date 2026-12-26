@@ -6,6 +6,8 @@ namespace WinPanel;
 public partial class App : Application
 {
     private Mutex? _singleInstance;
+    private PanelServices? _services;
+    private PanelBars? _bars;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -16,14 +18,17 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        MainWindow = new PanelWindow(new SettingsStore());
-        MainWindow.Closed += (_, _) => Shutdown();
-        MainWindow.Show();
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        _services = new PanelServices(new SettingsStore());
+        _services.QuitRequested += Shutdown;
+        _bars = new PanelBars(_services);
     }
 
-    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    // Also runs when Windows signs out.
+    protected override void OnExit(ExitEventArgs e)
     {
-        base.OnSessionEnding(e);
-        if (!e.Cancel) MainWindow?.Close();
+        _bars?.Dispose();
+        _services?.Dispose();
+        base.OnExit(e);
     }
 }

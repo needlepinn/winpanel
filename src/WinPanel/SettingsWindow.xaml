@@ -164,11 +164,13 @@
                         <TextBlock Text="General" Style="{StaticResource PageTitle}"/>
                         <TextBlock Text="Changes apply right away and are saved for you." Style="{StaticResource Note}" Margin="0,4,0,16"/>
                         <Border Style="{StaticResource Card}">
-                            <HeaderedContentControl Style="{StaticResource Row}" Header="Start with Windows" Margin="0,-1,0,0"
-                                                    Tag="Opens the panel when you sign in.">
-                                <CheckBox x:Name="Startup" Style="{StaticResource Switch}" AutomationProperties.Name="Start with Windows"
-                                          Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
-                            </HeaderedContentControl>
+                            <StackPanel x:Name="PanelOptions" Style="{StaticResource Rows}">
+                                <HeaderedContentControl Style="{StaticResource Row}" Header="Start with Windows"
+                                                        Tag="Opens the panel when you sign in.">
+                                    <CheckBox x:Name="Startup" Style="{StaticResource Switch}" AutomationProperties.Name="Start with Windows"
+                                              Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
+                                </HeaderedContentControl>
+                            </StackPanel>
                         </Border>
                         <TextBlock Text="Show on the bar" Style="{StaticResource GroupTitle}" Margin="0,24,0,8"/>
                         <Border Style="{StaticResource Card}">
