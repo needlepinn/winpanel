@@ -82,7 +82,7 @@ public sealed class NumberKeys : IDisposable
         if (key == _held) return true; // repeats while held
         if (!isOnlyWinHeld) return false;
         _held = key;
-        KeepStartClosed();
+        PressNothing(); // to Windows, Win now seems pressed by itself, which would open Start
         Pressed?.Invoke(key == Zero ? 10 : key - Zero);
         return true;
     }
@@ -95,8 +95,8 @@ public sealed class NumberKeys : IDisposable
         static bool IsHeld(int key) => GetAsyncKeyState(key) < 0;
     }
 
-    // To Windows, Win now seems pressed by itself, which opens Start. A key that does nothing prevents that.
-    private static void KeepStartClosed()
+    /// <summary>Presses a key that does nothing.</summary>
+    public static void PressNothing()
     {
         const byte unassigned = 0xE8;
         const uint up = 0x2;
