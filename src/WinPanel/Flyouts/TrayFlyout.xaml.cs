@@ -8,8 +8,11 @@ namespace WinPanel.Flyouts;
 /// <summary>Shows the icons that apps keep next to the taskbar clock. Clicks go to the apps.</summary>
 public partial class TrayFlyout : UserControl
 {
+    private readonly TrayService _tray;
+
     public TrayFlyout(TrayService tray)
     {
+        _tray = tray;
         InitializeComponent();
         Icons.ItemsSource = tray.Icons;
     }
@@ -29,5 +32,5 @@ public partial class TrayFlyout : UserControl
         e.Handled = true;
     }
 
-    private static void Send(object sender, TrayClick click) => ((TrayIcon)((FrameworkElement)sender).DataContext).Send(click);
+    private void Send(object sender, TrayClick click) => _tray.Click((TrayIcon)((FrameworkElement)sender).DataContext, click);
 }

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace WinPanel.Tray;
@@ -10,6 +11,7 @@ public sealed class TrayService : IDisposable
     private static readonly Guid[] LeftOut =
         [new("7820AE73-23E3-4229-82C1-E41CB67D5B9C"), new("7820AE75-23E3-4229-82C1-E41CB67D5B9C")];
 
+    private readonly WindowPlacer _placer = new();
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     // Apps that crash don't remove their icons.
     private readonly DispatcherTimer _cleanUp = new() { Interval = TimeSpan.FromSeconds(3) };
@@ -40,6 +42,14 @@ public sealed class TrayService : IDisposable
                 RemoveWhere(_ => true);
             }
         }
+    }
+
+    /// <summary>Passes a click on to the app, and keeps what it opens in sight.</summary>
+    /// <param name="popup">Where the panel's popup is, in pixels, if it stays open.</param>
+    public void Click(TrayIcon icon, TrayClick click, Int32Rect? popup = null)
+    {
+        _placer.Watch(icon.Process, popup);
+        icon.Send(click);
     }
 
     private void Receive(TrayMessage message)
@@ -78,5 +88,9 @@ public sealed class TrayService : IDisposable
         _all.RemoveAll(matches);
     }
 
-    public void Dispose() => IsRunning = false;
+    public void Dispose()
+    {
+        IsRunning = false;
+        _placer.Dispose();
+    }
 }
