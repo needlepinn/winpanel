@@ -101,7 +101,8 @@ Download `WinPanel-<version>-setup.exe` from [Releases](https://github.com/needl
 Windows 11 on a 64-bit PC, installs for your account only, and has .NET inside, so there is nothing else to install.
 
 - The installer isn't signed, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
-- To update, quit WinPanel and run the new installer.
+- To update, quit WinPanel and run the new installer. It finds the version you have, and its button says **Update**, or **Reinstall**
+  if you have the same one.
 - To remove it, quit WinPanel and uninstall it from Windows settings. Your settings stay in `%APPDATA%\WinPanel`.
 
 ## Build and run
