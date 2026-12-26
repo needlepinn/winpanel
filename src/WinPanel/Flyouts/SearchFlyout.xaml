@@ -97,7 +97,7 @@
                              AutomationProperties.Name="Search results">
                         <ListBox.Template>
                             <ControlTemplate TargetType="ListBox">
-                                <ScrollViewer Focusable="False" CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer x:Name="Scroller" Focusable="False" CanContentScroll="True" VerticalScrollBarVisibility="Auto">
                                     <ScrollViewer.Resources>
                                         <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}"/>
                                     </ScrollViewer.Resources>
