@@ -164,6 +164,8 @@ public partial class PanelWindow : Window
         bool isSeeThrough = style is PanelStyle.Acrylic or PanelStyle.LiquidGlass;
         Application.Current.Resources["MutedTextBrush"] =
             new SolidColorBrush(isSeeThrough ? Color.FromRgb(0xE8, 0xE8, 0xED) : Color.FromRgb(0xA9, 0xA9, 0xB2));
+        Application.Current.Resources["RedTextBrush"] =
+            new SolidColorBrush(isSeeThrough ? Color.FromRgb(0xFF, 0xB4, 0xAD) : Color.FromRgb(0xFF, 0x8A, 0x80));
         _shownDesktops = [];
         UpdateDesktops();
         _material.Set(style, radius: 0);

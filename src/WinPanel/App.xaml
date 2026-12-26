@@ -12,6 +12,8 @@
         <SolidColorBrush x:Key="MutedTextBrush" Color="#FFA9A9B2"/>
         <SolidColorBrush x:Key="HoverBrush" Color="#26FFFFFF"/>
         <SolidColorBrush x:Key="PressedBrush" Color="#38FFFFFF"/>
+        <SolidColorBrush x:Key="RedTextBrush" Color="#FFFF8A80"/>
+        <SolidColorBrush x:Key="RedHoverBrush" Color="#8C8C1D24"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#FF3584E4"/>
         <!-- For what is on or current, not for actions. Darker, so that white text has enough contrast (4.7:1). -->
         <SolidColorBrush x:Key="AccentFillBrush" Color="#FF1C6BD0"/>
@@ -65,13 +67,14 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource HoverBrush}"/> <!-- the hover color; there is no border -->
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
                             <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ButtonCorner}"/>
-                            <Border Background="{StaticResource HoverBrush}" CornerRadius="{DynamicResource ButtonCorner}"
+                            <Border Background="{TemplateBinding BorderBrush}" CornerRadius="{DynamicResource ButtonCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
                             <Border x:Name="Tint" CornerRadius="{DynamicResource ButtonCorner}" Padding="{TemplateBinding Padding}"
                                     Background="Transparent">
@@ -115,12 +118,19 @@
                     <DataTemplate>
                         <DockPanel>
                             <TextBlock Style="{StaticResource Icon}" FontSize="15" Width="26" Visibility="{DynamicResource MenuIconVisibility}"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                        Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                             <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
                         </DockPanel>
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- For items that end something. -->
+        <Style x:Key="RedMenuButton" TargetType="Button" BasedOn="{StaticResource IconMenuButton}">
+            <Setter Property="Foreground" Value="{DynamicResource RedTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource RedHoverBrush}"/>
         </Style>
 
         <Style x:Key="PillButton" TargetType="ButtonBase">

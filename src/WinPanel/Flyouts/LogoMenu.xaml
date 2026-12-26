@@ -14,7 +14,7 @@
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE72E;" Content="Lock Screen" Click="OnLock"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE708;" Content="Sleep" Click="OnSleep"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE72C;" Content="Restart…" Click="OnRestart"/>
-            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE7E8;" Content="Shut Down…" Click="OnShutDown"/>
+            <Button Style="{StaticResource RedMenuButton}" Tag="&#xE7E8;" Content="Shut Down…" Click="OnShutDown"/>
         </StackPanel>
 
         <StackPanel x:Name="Confirm" Visibility="Collapsed" Margin="8">

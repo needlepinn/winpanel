@@ -20,15 +20,15 @@ public sealed class PanelMenu : StackPanel
             Background = (Brush)Application.Current.FindResource("CardBorderBrush"),
             Margin = new Thickness(8, 4, 8, 4),
         });
-        Add("\uE711", "Quit WinPanel", quit);
+        Add("\uE711", "Quit WinPanel", quit, "RedMenuButton");
 
-        void Add(string icon, string text, Action action)
+        void Add(string icon, string text, Action action, string style = "IconMenuButton")
         {
             var button = new Button
             {
                 Tag = icon,
                 Content = text,
-                Style = (Style)Application.Current.FindResource("IconMenuButton"),
+                Style = (Style)Application.Current.FindResource(style),
             };
             button.Click += (_, _) => { host.Close(); action(); };
             Children.Add(button);
