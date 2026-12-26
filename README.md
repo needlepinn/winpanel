@@ -11,6 +11,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
   brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
   networks and pair Bluetooth devices.
   The hotspot switch shares your internet connection.
+  Night light warms the colors for the evening.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
 - **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, and the style. They are on five tabs.
 - Right-click the panel for settings and quit.
@@ -46,6 +47,8 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 - Windows can only connect and disconnect paired Bluetooth devices that play sound. Others connect by themselves.
 - Windows only tells packaged apps about new notifications, so the panel looks every 5 seconds. It can read and dismiss them, but
   not press their buttons or open the exact message. Dismissing one also removes it from the Windows notification center.
+- Windows has no public API for night light. The panel edits the registry value where Windows keeps the state, and leaves it alone
+  when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.

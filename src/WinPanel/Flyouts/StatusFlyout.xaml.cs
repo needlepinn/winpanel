@@ -92,6 +92,11 @@ public partial class StatusFlyout : UserControl
             };
             Describe(HotspotToggle, $"Hotspot: {HotspotState.Text}", status.Hotspot is { } shared
                 ? $"Shares your internet connection as \"{shared.Name}\"" : "Needs an internet connection to share");
+
+            ShowRadio(NightLightToggle, status.NightLightOn);
+            NightLightState.Text = status.NightLightOn switch { null => "Not Available", true => "On", _ => "Off" };
+            Describe(NightLightToggle, $"Night Light: {NightLightState.Text}", status.NightLightOn is null
+                ? "The panel can't read this in your version of Windows" : "Warmer colors for the evening");
         }
 
         BrightnessRow.Visibility = status.Brightness is null ? Visibility.Collapsed : Visibility.Visible;
@@ -138,6 +143,9 @@ public partial class StatusFlyout : UserControl
             HotspotState.Text = on ? "Turning On…" : "Turning Off…";
             _hotspotError = await HotspotService.SetAsync(on);
         }, HotspotToggle);
+
+    private void OnNightLightChanged(object sender, RoutedEventArgs e) =>
+        SetRadios(on => Task.Run(() => NightLightService.Set(on)), NightLightToggle);
 
     private async void SetRadios(Func<bool, Task> set, ToggleButton toggle)
     {
