@@ -18,7 +18,8 @@ public static class ShellIcon
         return icon is not null && IsMostlyEmpty(icon) ? Load(address, Small) ?? icon : icon;
     }
 
-    private static BitmapSource? Load(string address, int size)
+    /// <param name="size">In pixels.</param>
+    public static BitmapSource? Load(string address, int size)
     {
         IntPtr bitmap = IntPtr.Zero;
         try

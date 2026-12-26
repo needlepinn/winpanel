@@ -32,6 +32,21 @@ Click a button again to close its popup. Right-click the bar for Task Manager, P
 | --- | --- |
 | ![The media popup with a song](docs/screenshots/media.png) | ![The menu under the logo button](docs/screenshots/logo-menu.png) |
 
+## Search
+
+Press **Alt + Space** in any app, or click the search icon on the bar, to find things from one field in the middle of the screen.
+
+![Search with an app, a setting, files and a web search](docs/screenshots/search.png)
+
+- **Finds:** apps, open windows, files and folders by name, Windows settings, and actions such as Lock Screen or Restart.
+- **Answers:** type `15% of 80` or `10 km to miles`, and press Enter to copy the result.
+- **Web:** opens a website or a web search in your browser. Nothing is sent while you type.
+- **Keys:** the arrow keys choose, Enter opens, and Ctrl + Enter shows a file in its folder. Tab completes a name. Ctrl + 1, 2
+  and 3 show only apps, only files, or only settings and actions. Esc clears the field, then closes search.
+
+What you open most comes first. For that, search counts the apps, settings and actions you open on this PC. It never keeps what
+you type.
+
 ## The dock
 
 A dock at the bottom of the screen, inspired by the one in macOS. It takes the place of the Windows taskbar, which stays
@@ -66,6 +81,7 @@ The status icons open GNOME-inspired quick settings:
 - **Bar:** logo, bar height, sizes and spacing.
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
   margins, padding and corners.
+- **Search:** turn it on or off, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,

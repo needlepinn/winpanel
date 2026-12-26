@@ -9,12 +9,14 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using WinPanel.AppDock;
 using WinPanel.Appearance;
 using WinPanel.Docking;
 using WinPanel.Extensions;
 using WinPanel.Flyouts;
 using WinPanel.Media;
 using WinPanel.Notifications;
+using WinPanel.Search;
 using WinPanel.Services;
 
 namespace WinPanel;
@@ -39,6 +41,7 @@ public partial class PanelWindow : Window
     private double _dotSize;
     private NetworkStatus? _network;
     private DateTime _networkReadAt;
+    private IntPtr _beforeSearch;
 
     /// <param name="monitor">Name of the monitor to dock to.</param>
     public PanelWindow(PanelServices services, string monitor)
@@ -56,6 +59,7 @@ public partial class PanelWindow : Window
         UpdateSizes();
         UpdateDesktops();
         UpdateStatus();
+        UpdateSearch();
 
         _notifications.Changed += UpdateNotifications;
         UpdateNotifications();
@@ -96,7 +100,8 @@ public partial class PanelWindow : Window
         ContentRendered += (_, _) => _material.KeepMaterialAlive();
         _appBar.FullscreenChanged += _ =>
         {
-            _flyouts.Close();
+            // Opening search over a fullscreen app ends its turn, which is no reason to close search again.
+            if (!IsSearching) _flyouts.Close();
             RefreshGlassSoon();
         };
     }
@@ -146,6 +151,7 @@ public partial class PanelWindow : Window
         UpdateSizes();
         UpdateStatus();
         UpdateNotifications();
+        UpdateSearch();
         UpdateStyle();
     }
 
@@ -159,7 +165,7 @@ public partial class PanelWindow : Window
         double iconSize = Math.Clamp(current.IconSize, 4, largest);
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
         TrayIcon.FontSize = iconSize * 0.8; // the arrow looks larger than the others
-        MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = iconSize;
+        SearchIcon.FontSize = MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = iconSize;
         BatteryIcon.Size = iconSize * 0.9 - 2; // as tall as the other icons look
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
 
@@ -374,6 +380,35 @@ public partial class PanelWindow : Window
         MediaTitle.Text = track.Title;
         MediaButton.ToolTip = name;
         AutomationProperties.SetName(MediaButton, $"{(track.IsPlaying ? "Playing" : "Paused")}: {name}");
+    }
+
+    private void UpdateSearch()
+    {
+        var current = _settings.Current;
+        SearchButton.Visibility = current.HasSearch && current.ShowSearchButton ? Visibility.Visible : Visibility.Collapsed;
+        bool hasShortcut = current.SearchShortcut != GlobalShortcut.None && !_services.Search.IsShortcutTaken;
+        SearchButton.ToolTip = hasShortcut ? $"Search ({current.SearchShortcut})" : "Search";
+    }
+
+    private void OnSearchClick(object sender, RoutedEventArgs e) => ToggleSearch();
+
+    public bool IsSearching => _flyouts.IsOpenFor(SearchButton);
+
+    public void ToggleSearch()
+    {
+        const double fromTop = 0.2; // of the display
+        bool wasOpen = IsSearching;
+        if (!wasOpen) _beforeSearch = AppWindows.Foreground();
+        double height = Monitors.Find(_monitor) is { } monitor
+            ? (monitor.Area.Bottom - monitor.Area.Top) / VisualTreeHelper.GetDpi(this).DpiScaleY : 1000;
+        _flyouts.ToggleInMiddle(SearchButton, height * fromTop, () => new SearchFlyout(_services.Search, _flyouts, ToggleSearch,
+            _settings.Current.SearchFiles, _settings.Current.SearchSettings || _settings.Current.SearchActions));
+        if (wasOpen) ReturnFocus();
+    }
+
+    private void ReturnFocus()
+    {
+        if (_beforeSearch != IntPtr.Zero && !AppWindows.IsMinimized(_beforeSearch)) AppWindows.Activate(_beforeSearch);
     }
 
     private void OnMediaClick(object sender, RoutedEventArgs e) =>

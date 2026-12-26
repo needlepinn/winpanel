@@ -26,6 +26,13 @@ public static class Monitors
 
     public static MonitorDetails? Find(string name) => List().FirstOrDefault(m => m.Name == name);
 
+    /// <summary>The display that most of a window is on.</summary>
+    public static IntPtr Of(IntPtr window)
+    {
+        const uint nearest = 2;
+        return MonitorFromWindow(window, nearest);
+    }
+
     private delegate bool MonitorCallback(IntPtr monitor, IntPtr dc, IntPtr area, IntPtr data);
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -40,6 +47,9 @@ public static class Monitors
 
     [DllImport("user32.dll")]
     private static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonitorCallback callback, IntPtr data);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr window, uint otherwise);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFOEX info);

@@ -1,0 +1,70 @@
+namespace WinPanel.Search;
+
+/// <param name="Page">What follows "ms-settings:".</param>
+/// <param name="Words">Other words that find it.</param>
+public sealed record SettingsPage(string Name, string Page, string Glyph, string Words = "");
+
+/// <summary>The pages of Windows Settings that people look for most. Windows has no list of them.</summary>
+public static class SettingsPages
+{
+    public static readonly SettingsPage[] All =
+    [
+        new("Display", "display", "\uE7F4", "screen monitor resolution scale brightness hdr"),
+        new("Night Light", "nightlight", "\uE706", "blue warm eyes"),
+        new("Sound", "sound", "\uE767", "volume speaker microphone audio output input"),
+        new("Notifications", "notifications", "\uEA8F", "alerts do not disturb"),
+        new("Focus", "quiethours", "\uE708", "quiet do not disturb"),
+        new("Power & Battery", "powersleep", "\uE83F", "sleep energy saver screen timeout"),
+        new("Storage", "storagesense", "\uEDA2", "disk space clean free drive"),
+        new("Multitasking", "multitasking", "\uE7C4", "snap alt tab desktops"),
+        new("Clipboard", "clipboard", "\uE77F", "copy paste history"),
+        new("Remote Desktop", "remotedesktop", "\uE8AF"),
+        new("About This PC", "about", "\uE946", "system info name rename specifications ram processor version"),
+        new("Bluetooth & Devices", "bluetooth", "\uE702", "headphones pair"),
+        new("Printers & Scanners", "printers", "\uE749"),
+        new("Mouse", "mousetouchpad", "\uE962", "pointer cursor scroll"),
+        new("Touchpad", "devices-touchpad", "\uEFA5", "gestures"),
+        new("Typing", "typing", "\uE765", "keyboard autocorrect"),
+        new("Network & Internet", "network-status", "\uE774", "connection ip"),
+        new("Wi-Fi", "network-wifi", "\uE701", "wireless wlan internet"),
+        new("Ethernet", "network-ethernet", "\uE839", "cable lan"),
+        new("VPN", "network-vpn", "\uE705"),
+        new("Mobile Hotspot", "network-mobilehotspot", "\uE88A", "tethering share internet"),
+        new("Airplane Mode", "network-airplanemode", "\uE709", "flight"),
+        new("Data Usage", "datausage", "\uE9D2"),
+        new("Personalization", "personalization", "\uE771", "appearance look"),
+        new("Background", "personalization-background", "\uE91B", "wallpaper desktop picture"),
+        new("Colors", "colors", "\uE790", "dark light mode accent transparency"),
+        new("Themes", "themes", "\uE771"),
+        new("Lock Screen", "lockscreen", "\uE72E"),
+        new("Taskbar", "taskbar", "\uE90E"),
+        new("Fonts", "fonts", "\uE8D2", "typeface"),
+        new("Installed Apps", "appsfeatures", "\uE71D", "uninstall remove programs"),
+        new("Default Apps", "defaultapps", "\uE71D", "browser open with"),
+        new("Startup Apps", "startupapps", "\uE7B5", "autostart boot"),
+        new("Optional Features", "optionalfeatures", "\uE710"),
+        new("Your Info", "yourinfo", "\uE77B", "account profile picture"),
+        new("Sign-In Options", "signinoptions", "\uE8D7", "password pin fingerprint face hello"),
+        new("Email & Accounts", "emailandaccounts", "\uE715"),
+        new("Other Users", "otherusers", "\uE716", "family account"),
+        new("Date & Time", "dateandtime", "\uE823", "clock time zone"),
+        new("Language & Region", "regionlanguage", "\uE774", "keyboard layout country format"),
+        new("Game Bar", "gaming-gamebar", "\uE7FC"),
+        new("Game Mode", "gaming-gamemode", "\uE7FC"),
+        new("Text Size", "easeofaccess-display", "\uE8D2", "bigger font accessibility"),
+        new("Visual Effects", "easeofaccess-visualeffects", "\uE776", "animation transparency accessibility"),
+        new("Magnifier", "easeofaccess-magnifier", "\uE71E", "zoom accessibility"),
+        new("Narrator", "easeofaccess-narrator", "\uE776", "screen reader accessibility"),
+        new("Color Filters", "easeofaccess-colorfilter", "\uE790", "color blind accessibility"),
+        new("Privacy & Security", "privacy", "\uE72E", "permissions"),
+        new("Camera Privacy", "privacy-webcam", "\uE722", "webcam permission"),
+        new("Microphone Privacy", "privacy-microphone", "\uE720", "permission"),
+        new("Location", "privacy-location", "\uE81D", "gps"),
+        new("Windows Update", "windowsupdate", "\uE895", "updates patch"),
+        new("Windows Security", "windowsdefender", "\uEA18", "defender antivirus firewall virus"),
+        new("Troubleshoot", "troubleshoot", "\uE90F", "fix problem"),
+        new("Recovery", "recovery", "\uE777", "reset reinstall"),
+        new("Backup", "backup", "\uE753", "onedrive"),
+        new("For Developers", "developers", "\uE943", "developer mode"),
+    ];
+}
