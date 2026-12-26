@@ -9,6 +9,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **Clock:** opens a calendar.
 - **Notifications:** the bell lists what is in the Windows notification center, with a blue dot for new ones. Click one to open
   its app, dismiss it, or clear them all. You can hide the bell in Panel Settings.
+- **Tray icons:** the arrow opens the icons that apps keep next to the taskbar clock. Click, double-click or right-click them as usual.
 - **Media:** the title of what is playing, with a popup to pause, skip and move through it. It controls the same player as the
   media keys on your keyboard.
 - **System status:** network, volume and battery. It opens GNOME-style quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
@@ -55,6 +56,10 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 - Windows has no public API for night light. The panel edits the registry value where Windows keeps the state, and leaves it alone
   when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
 - The overview shows the windows of the current desktop. Minimized windows show their icon, because Windows has no live picture of them.
+- Windows has no API for the tray icons of other apps. Like other replacement bars, the panel puts an invisible window with the
+  taskbar's class name in front of the real one, reads what apps say about their icons, and passes every message on. At the start it
+  asks running apps to add their icons again. Apps that run as administrator don't hear that, so their icons appear after they
+  restart. Turning tray icons off in Panel Settings removes the window. That part is in the `Tray` folder.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.

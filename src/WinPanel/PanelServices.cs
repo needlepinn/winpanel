@@ -5,6 +5,7 @@ using WinPanel.Media;
 using WinPanel.Notifications;
 using WinPanel.Overview;
 using WinPanel.Services;
+using WinPanel.Tray;
 
 namespace WinPanel;
 
@@ -18,6 +19,7 @@ public sealed class PanelServices : IDisposable
     public VirtualDesktopService Desktops { get; } = new();
     public NotificationCenter Notifications { get; } = new();
     public MediaService Media { get; } = new();
+    public TrayService Tray { get; } = new();
     public AppCatalog Apps { get; } = new();
     public Hotkey OverviewKey { get; } = new();
 
@@ -73,6 +75,7 @@ public sealed class PanelServices : IDisposable
         PanelResources.Apply(Settings.Current);
         Notifications.IsRunning = Settings.Current.ShowNotifications;
         Media.IsRunning = Settings.Current.ShowMedia;
+        Tray.IsRunning = Settings.Current.ShowTrayIcons;
     }
 
     private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)
@@ -89,5 +92,6 @@ public sealed class PanelServices : IDisposable
         Desktops.Dispose();
         Notifications.Dispose();
         Media.Dispose();
+        Tray.Dispose();
     }
 }
