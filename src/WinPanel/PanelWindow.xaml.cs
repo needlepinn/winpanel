@@ -238,6 +238,25 @@ public partial class PanelWindow : Window
             BatteryIcon.Text = StatusIcons.Battery(battery);
             BatteryText.Text = $"{battery.Percent}%";
         }
+
+        // Screen readers would otherwise only hear what the buttons open.
+        SetName(ClockButton, $"{now:dddd d MMMM}, {now:t}, calendar");
+        string sound = volume is null ? "no sound output" : volume.IsMuted ? "muted" : $"volume {volume.Percent:0}%";
+        string power = battery is null ? "" : $", battery {battery.Percent}%{(battery.IsPluggedIn ? ", plugged in" : "")}";
+        SetName(StatusButton, $"System status: {NetworkName(_network.Kind)}, {sound}{power}");
+
+        static void SetName(UIElement element, string name)
+        {
+            if (AutomationProperties.GetName(element) != name) AutomationProperties.SetName(element, name);
+        }
+
+        static string NetworkName(NetworkKind kind) => kind switch
+        {
+            NetworkKind.Wifi => "Wi-Fi",
+            NetworkKind.Ethernet => "Ethernet",
+            NetworkKind.Other => "connected",
+            _ => "no network",
+        };
     }
 
     private void OnNetworkChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
@@ -278,6 +297,8 @@ public partial class PanelWindow : Window
         {
             Style = (Style)FindResource("BarButton"),
             Padding = new Thickness(6, 0, 6, 0),
+            MinWidth = 24, // small dots stay easy to click
+            HorizontalContentAlignment = HorizontalAlignment.Center,
             Content = new Border { Width = 0, Background = new SolidColorBrush(Colors.Transparent) },
         };
         button.Click += async (_, _) =>
@@ -287,6 +308,7 @@ public partial class PanelWindow : Window
         };
         return button;
     }
+
     private async void OnDesktopsWheel(object sender, MouseWheelEventArgs e)
     {
         int current = _shownDesktops.ToList().FindIndex(d => d.IsCurrent);
