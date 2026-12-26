@@ -5,6 +5,12 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 ## Unreleased
 
+### New features
+
+- **Crash reports:** if WinPanel closed unexpectedly, it asks at the next start whether you want to report it. GitHub opens in your
+  browser with a report that you can read and change first. Nothing is sent by itself. Turn this off on the About page.
+- **Logs:** WinPanel notes when it started, closed and crashed. Open the folder from the About page.
+
 ### Bug fixes
 
 - WinPanel no longer crashes when Windows has no details about the player anymore, such as when it closes.
