@@ -19,7 +19,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **Themes:** dark, light, Nord, Catppuccin Mocha, Solarized Light, or matching Windows, with a choice of accent colors.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
 - **Extensions (experimental):** small programs that add their own button and popup to the bar. They are off until you turn them on.
-- **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, themes, the style and extensions.
+- **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, themes, the style and extensions, and an About page.
 - Right-click the panel for Task Manager, settings and quit.
 
 ## Build and run

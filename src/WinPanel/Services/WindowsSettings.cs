@@ -14,6 +14,10 @@ public static class WindowsSettings
     public static void OpenApp(string link) =>
         Process.Start(new ProcessStartInfo(link) { UseShellExecute = true });
 
+    /// <summary>Opens a web page in the default browser.</summary>
+    public static void OpenLink(Uri link) =>
+        Process.Start(new ProcessStartInfo(link.OriginalString) { UseShellExecute = true });
+
     /// <summary>Opens the classic About Windows box.</summary>
     public static void OpenAbout() =>
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "winver.exe")) { UseShellExecute = true });
