@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using WinPanel.Appearance;
 
 namespace WinPanel.Flyouts;
 
@@ -16,7 +17,7 @@ public static class FlyoutAnimation
     /// <summary>Call before showing the window.</summary>
     public static void PlayOpen(Window window, FrameworkElement card)
     {
-        if (!SystemParameters.ClientAreaAnimation) return; // turned off in Windows' accessibility settings
+        if (!Motion.IsOn) return; // turned off in Windows' accessibility settings
 
         var scale = new ScaleTransform(SmallScale, SmallScale);
         var move = new TranslateTransform(0, Lift);
