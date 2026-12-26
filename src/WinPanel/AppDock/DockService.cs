@@ -111,7 +111,8 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         Refresh();
     }
 
-    private void Refresh()
+    /// <summary>Looks which windows are on the current desktop. Usually Windows tells when that changes, but a moment later.</summary>
+    public void Refresh()
     {
         if (_watcher is null) return;
         if (_catalog is null)
@@ -211,8 +212,7 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         var names = Directory.Exists(folder)
             ? Directory.GetFiles(folder, "*.lnk").Select(Path.GetFileNameWithoutExtension) : [];
         var pinned = names.Select(name => _catalog!.FindByName(name!)?.Id).OfType<string>().ToList();
-        const string explorer = "Microsoft.Windows.Explorer";
-        if (_catalog!.Find(explorer) is { } files) pinned.Insert(0, files.Id);
+        if (_catalog!.Find(AppCatalog.Explorer) is { } files) pinned.Insert(0, files.Id);
         Pin(pinned.Distinct());
     }
 
@@ -243,12 +243,30 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Opens the app, or another window of it.</summary>
-    public static void Open(DockApp app)
+    /// <summary>
+    /// Opens the app with a new window on the current desktop, even if it has one on another desktop.
+    /// Apps that allow only one instance decide for themselves, and most show the window they have.
+    /// </summary>
+    public void Open(DockApp app)
     {
-        try { WindowsSettings.OpenApp(app.Address); }
+        var installed = _catalog?.Find(app.Key);
+        try
+        {
+            // Its address would show a window that is already open.
+            if (app.Key == AppCatalog.Explorer)
+                WindowsSettings.OpenProgram(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"));
+            else if (installed is { Program: { } program } && CanAskForNewWindow(installed))
+                WindowsSettings.OpenProgram(program, $"{installed.Arguments} --new-window".Trim());
+            else WindowsSettings.OpenApp(app.Address);
+        }
         catch (Exception e) when (e is Win32Exception or FileNotFoundException) { } // Windows has told, or the user said no
     }
+
+    /// <summary>True for browsers and editors that otherwise may show a window they already have.</summary>
+    private static bool CanAskForNewWindow(InstalledApp app) =>
+        File.Exists(app.Program) && !app.Arguments.Contains("--app", StringComparison.OrdinalIgnoreCase) // a web app
+        && Path.GetFileNameWithoutExtension(app.Program).ToLowerInvariant() is ("chrome" or "msedge" or "brave" or "vivaldi" or "opera"
+            or "chromium" or "code" or "code - insiders" or "vscodium" or "cursor" or "windsurf");
 
     private void OnAttention(IntPtr window)
     {
