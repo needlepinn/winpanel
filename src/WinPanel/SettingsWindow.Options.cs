@@ -101,6 +101,7 @@ public partial class SettingsWindow
         AddSwitch(DockOptions, "Marks for open apps", s => s.DockShowMarks, (s, on) => s.DockShowMarks = on);
         AddSwitch(DockOptions, "Bouncing icons", s => s.DockBounces, (s, on) => s.DockBounces = on, "While an app opens, or when it wants your attention.");
         ShowSearchOptions();
+        ShowKeymaps();
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
         ShowAmounts(DockSizes, "Size and spacing", DockAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);
