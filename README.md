@@ -30,9 +30,11 @@ Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 - The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind fullscreen apps.
 - It shows on the main monitor only.
 - Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
-- Windows has no liquid glass, so the panel draws its own. A popup takes one picture of the screen behind it as it opens, then
-  bends and blurs that. The picture stays in memory and does not follow changes behind the popup. The bar itself is clear glass
-  that does not bend anything.
+- Windows has no liquid glass, so the panel draws its own: it takes a picture of the screen behind, then blurs and bends that.
+  Pictures stay in memory and don't follow changes behind them. Popups take one as they open. The bar takes one at the start,
+  when the wallpaper, desktop or screen changes, and when you click it.
+- Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and darkness. Windows fixes the blur of acrylic and mica,
+  so only their darkness can change.
 - After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.
 - Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
   so the taskbar's airplane icon does not follow it.
