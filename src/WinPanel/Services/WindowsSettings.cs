@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 
@@ -16,4 +17,11 @@ public static class WindowsSettings
     /// <summary>Opens the classic About Windows box.</summary>
     public static void OpenAbout() =>
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "winver.exe")) { UseShellExecute = true });
+
+    public static void OpenTaskManager()
+    {
+        const int cancelled = 1223;
+        try { Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "Taskmgr.exe")) { UseShellExecute = true }); }
+        catch (Win32Exception e) when (e.NativeErrorCode == cancelled) { } // the user said no to Windows' permission prompt
+    }
 }

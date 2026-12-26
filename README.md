@@ -2,7 +2,7 @@
 
 A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
 
-- **Logo button:** opens a menu with settings, lock, sleep, restart and shut down. Choose your own logo in Panel Settings.
+- **Logo button:** opens a menu with Task Manager, settings, lock, sleep, restart and shut down. Choose your own logo in Panel Settings.
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
 - **Clock:** opens a calendar.
 - **Notifications:** the bell lists what is in the Windows notification center, with a blue dot for new ones. Click one to open
@@ -15,7 +15,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
   Display opens the same choices as Windows + P for a second screen.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
 - **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, and the style. They are on five tabs.
-- Right-click the panel for settings and quit.
+- Right-click the panel for Task Manager, settings and quit.
 
 ## Build and run
 

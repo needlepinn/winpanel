@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using WinPanel.Services;
 
 namespace WinPanel.Flyouts;
 
@@ -12,6 +13,7 @@ public sealed class PanelMenu : StackPanel
     {
         Width = 180;
         KeyboardNavigation.SetDirectionalNavigation(this, KeyboardNavigationMode.Cycle);
+        Add("Task Manager", WindowsSettings.OpenTaskManager);
         Add("Panel Settings…", openSettings);
         Children.Add(new Separator
         {

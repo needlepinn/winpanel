@@ -7,6 +7,7 @@
         <StackPanel x:Name="Actions" KeyboardNavigation.DirectionalNavigation="Cycle">
             <Button Style="{StaticResource MenuButton}" Content="About This PC" Click="OnAbout"/>
             <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
+            <Button Style="{StaticResource MenuButton}" Content="Task Manager" Click="OnTaskManager"/>
             <Button Style="{StaticResource MenuButton}" Content="Windows Settings…" Click="OnWindowsSettings"/>
             <Button Style="{StaticResource MenuButton}" Content="Panel Settings…" Click="OnPanelSettings"/>
             <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>

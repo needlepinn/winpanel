@@ -26,6 +26,7 @@ public partial class LogoMenu : UserControl
     }
 
     private void OnAbout(object sender, RoutedEventArgs e) => Run(WindowsSettings.OpenAbout);
+    private void OnTaskManager(object sender, RoutedEventArgs e) => Run(WindowsSettings.OpenTaskManager);
     private void OnWindowsSettings(object sender, RoutedEventArgs e) => Run(() => WindowsSettings.Open(""));
     private void OnPanelSettings(object sender, RoutedEventArgs e) => Run(_openSettings);
     private void OnLock(object sender, RoutedEventArgs e) => Run(PowerService.Lock);
