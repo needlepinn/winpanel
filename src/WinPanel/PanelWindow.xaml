@@ -12,6 +12,10 @@
                 <Image x:Name="Logo" Stretch="Uniform"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
             </Button>
+            <Button x:Name="OverviewButton" Style="{StaticResource BarButton}" Click="OnOverviewClick"
+                    ToolTip="Overview" AutomationProperties.Name="Overview, windows and apps">
+                <TextBlock x:Name="OverviewIcon" Style="{StaticResource Icon}" Text="&#xE7C4;"/>
+            </Button>
             <StackPanel x:Name="Desktops" Orientation="Horizontal" Margin="8,0,0,0"
                         Background="Transparent" MouseWheel="OnDesktopsWheel"
                         AutomationProperties.Name="Virtual desktops"/>

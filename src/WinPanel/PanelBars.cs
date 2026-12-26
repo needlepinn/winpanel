@@ -17,6 +17,7 @@ public sealed class PanelBars : IDisposable
         _services = services;
         _settle.Tick += (_, _) => Update();
         services.Settings.Changed += Update;
+        services.OverviewKey.Pressed += OnOverviewKey;
         SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
         Update();
     }
@@ -42,6 +43,13 @@ public sealed class PanelBars : IDisposable
         }
     }
 
+    // The keys belong to no bar, so use the monitor with the pointer.
+    private void OnOverviewKey()
+    {
+        var bar = _bars.GetValueOrDefault(Monitors.AtPointer()?.Name ?? "") ?? _bars.Values.FirstOrDefault();
+        bar?.ToggleOverview();
+    }
+
     private void OnDisplaysChanged(object? sender, EventArgs e) => _settle.Dispatcher.BeginInvoke(() =>
     {
         _settle.Stop();
@@ -54,6 +62,7 @@ public sealed class PanelBars : IDisposable
         _settle.Stop();
         SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
         _services.Settings.Changed -= Update;
+        _services.OverviewKey.Pressed -= OnOverviewKey;
         foreach (var bar in _bars.Values) bar.Close();
         _bars.Clear();
     }

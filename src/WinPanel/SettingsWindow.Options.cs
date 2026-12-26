@@ -63,6 +63,9 @@ public partial class SettingsWindow
     {
         AddSwitch(PanelOptions, "Show on all displays", s => s.ShowOnAllMonitors, (s, on) => s.ShowOnAllMonitors = on,
             "Turn off to keep the panel on your main display.");
+        AddSwitch(PanelOptions, "Overview shortcut", s => s.UseOverviewKey, (s, on) => s.UseOverviewKey = on,
+            "Windows + Alt + O shows your windows and apps.");
+        AddSwitch(GeneralOptions, "Overview button", s => s.ShowOverviewButton, (s, on) => s.ShowOverviewButton = on);
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);

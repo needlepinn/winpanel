@@ -150,7 +150,8 @@ public partial class PanelWindow : Window
 
         double iconSize = Math.Clamp(current.IconSize, 4, largest);
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
-        MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
+        OverviewButton.Visibility = current.ShowOverviewButton ? Visibility.Visible : Visibility.Collapsed;
+        OverviewIcon.FontSize = MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
         BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
 
@@ -359,6 +360,18 @@ public partial class PanelWindow : Window
 
     private void OnNotificationClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(NotificationButton, FlyoutAlignment.Right, () => new NotificationFlyout(_flyouts, _notifications));
+
+    /// <summary>Covers this monitor below the bar.</summary>
+    public void ToggleOverview()
+    {
+        if (Monitors.Find(_monitor) is not { } monitor) return;
+        _flyouts.Close();
+        int top = (int)Math.Round(PointToScreen(new Point(0, ActualHeight)).Y);
+        _services.ToggleOverview(new Int32Rect(monitor.Area.Left, top,
+            monitor.Area.Right - monitor.Area.Left, monitor.Area.Bottom - top));
+    }
+
+    private void OnOverviewClick(object sender, RoutedEventArgs e) => ToggleOverview();
 
     private void OnLogoClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(LogoButton, FlyoutAlignment.Left, () => new LogoMenu(_flyouts, _services.OpenSettings));
