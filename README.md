@@ -1,6 +1,6 @@
 # WinPanel
 
-A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is, unless you choose to hide it.
+A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is, unless you turn on the dock or choose to hide it.
 
 It is made for Windows 11. You can [install it](#install) or [build it yourself](#build-and-run).
 
@@ -33,8 +33,8 @@ Click a button again to close its popup. Right-click the bar for Task Manager, P
 
 ## The dock
 
-A dock at the bottom of the screen, inspired by the one in macOS. It appears when you hide the Windows taskbar, and a switch in
-Panel Settings shows it at any time.
+A dock at the bottom of the screen, inspired by the one in macOS. It takes the place of the Windows taskbar, which stays
+hidden on every display while the dock is on. Turn the dock on in Panel Settings.
 
 - **Apps:** the ones you keep, then the other open ones. A dot marks an open app and a wider one the app you are using.
 - **Click** to open an app or bring it to the front. Click the active app to minimize it, or to choose between its windows.
