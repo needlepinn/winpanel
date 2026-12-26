@@ -37,6 +37,14 @@ public sealed class GlassSheet : Border
         }
     }
 
+    /// <summary>Keeps the picture in place while the sheet moves or changes size.</summary>
+    /// <param name="placement">Where the picture goes, relative to the sheet.</param>
+    public void Place(Rect placement)
+    {
+        placement.Offset(MaxBlur, MaxBlur);
+        if (_picture.Fill is ImageBrush brush && brush.Viewport != placement) brush.Viewport = placement;
+    }
+
     /// <param name="placement">Where the picture goes, relative to the sheet.</param>
     public void Show(ImageSource picture, Rect placement)
     {

@@ -29,7 +29,7 @@ public partial class PanelWindow : Window
     private readonly FlyoutHost _flyouts;
     private readonly NotificationCenter _notifications;
     private readonly MediaService _media;
-    private TopAppBar? _appBar;
+    private EdgeBar? _appBar;
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
     private PanelStyle? _shownStyle;
@@ -90,7 +90,7 @@ public partial class PanelWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        _appBar = new TopAppBar(this, _monitor, BarHeight);
+        _appBar = new EdgeBar(this, _monitor, BarHeight);
         _material = new WindowMaterial(this);
         UpdateStyle();
         ContentRendered += (_, _) => _material.KeepMaterialAlive();
@@ -123,7 +123,7 @@ public partial class PanelWindow : Window
 
     private double BarHeight => PanelResources.BarHeight(_settings.Current);
 
-    private void OnBarPressed(PanelWindow bar)
+    private void OnBarPressed(Window bar)
     {
         if (bar != this) _flyouts.Close();
     }

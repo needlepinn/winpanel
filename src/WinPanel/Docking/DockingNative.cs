@@ -9,7 +9,7 @@ public static class DockingNative
     public const int ABM_NEW = 0, ABM_REMOVE = 1, ABM_QUERYPOS = 2, ABM_SETPOS = 3,
         ABM_ACTIVATE = 6, ABM_WINDOWPOSCHANGED = 9;
     public const int ABN_POSCHANGED = 1, ABN_FULLSCREENAPP = 2;
-    public const int ABE_TOP = 1;
+    public const int ABE_TOP = 1, ABE_BOTTOM = 3;
 
     public const int WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3;
     public const int WM_ACTIVATE = 0x0006, WM_WINDOWPOSCHANGED = 0x0047,

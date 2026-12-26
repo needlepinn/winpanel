@@ -15,13 +15,14 @@ public static class FlyoutAnimation
     private const double SmallScale = 0.94, Lift = -10;
 
     /// <summary>Call before showing the window.</summary>
-    public static void PlayOpen(Window window, FrameworkElement card)
+    /// <param name="upward">True for a flyout above what opened it.</param>
+    public static void PlayOpen(Window window, FrameworkElement card, bool upward = false)
     {
         if (!Motion.IsOn) return; // turned off in Windows' accessibility settings
 
         var scale = new ScaleTransform(SmallScale, SmallScale);
-        var move = new TranslateTransform(0, Lift);
-        card.RenderTransformOrigin = new Point(0.5, 0);
+        var move = new TranslateTransform(0, upward ? -Lift : Lift);
+        card.RenderTransformOrigin = new Point(0.5, upward ? 1 : 0);
         card.RenderTransform = new TransformGroup { Children = { scale, move } };
         card.Opacity = 0;
 
@@ -38,7 +39,7 @@ public static class FlyoutAnimation
             return;
         }
         window.IsHitTestVisible = false;
-        Play(card, opacity: 0, SmallScale, Lift, milliseconds: 130, EasingMode.EaseIn, window.Close);
+        Play(card, opacity: 0, SmallScale, card.RenderTransformOrigin.Y == 0 ? Lift : -Lift, milliseconds: 130, EasingMode.EaseIn, window.Close);
     }
 
     // Each animation starts at the current value, so closing halfway through opening doesn't jump.
