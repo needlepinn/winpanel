@@ -1,6 +1,6 @@
 # WinPanel
 
-A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
+A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is, unless you choose to hide it.
 
 It is made for Windows 11. You can [install it](#install) or [build it yourself](#build-and-run).
 
@@ -46,7 +46,7 @@ The status icons open GNOME-inspired quick settings:
 
 ## Panel Settings
 
-- **General:** start with Windows, use every display or only the main one, and choose what the bar shows, such as the date,
+- **General:** start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar shows, such as the date,
   seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
 - **Text:** font and text size.
@@ -160,6 +160,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   not press their buttons or open the exact message. Dismissing one also removes it from the Windows notification center.
 - Windows has no public API for night light. The panel edits the registry value where Windows keeps the state, and leaves it alone
   when it looks unfamiliar. A Windows update can break this. That part is isolated in `Services/NightLightService.cs`.
+- Windows has no official way to hide its taskbar. The panel turns on "Automatically hide the taskbar" and hides the taskbar's
+  windows, so a Windows update could break it. A second, windowless WinPanel process brings the taskbar back if the panel
+  crashes or is ended.
 - Windows has no API for the tray icons of other apps. Like other replacement bars, the panel puts an invisible window with the
   taskbar's class name in front of the real one, reads what apps say about their icons, and passes every message on. At the start it
   asks running apps to add their icons again. Apps that run as administrator don't hear that, so their icons appear after they

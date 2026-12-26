@@ -65,6 +65,8 @@ public partial class SettingsWindow
         ShowThemes();
         AddSwitch(PanelOptions, "Show on all displays", s => s.ShowOnAllMonitors, (s, on) => s.ShowOnAllMonitors = on,
             "Turn off to keep the panel on your main display.");
+        AddSwitch(PanelOptions, "Hide Windows taskbar", s => s.HideTaskbar, (s, on) => s.HideTaskbar = on,
+            "It comes back when you quit the panel. Open apps with the Windows key. A Windows update could break this.");
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
