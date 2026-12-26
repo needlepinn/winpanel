@@ -90,7 +90,7 @@ public partial class PanelWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        _appBar = new EdgeBar(this, _monitor, BarHeight);
+        _appBar = new EdgeBar(this, _monitor, _services.Fullscreen, BarHeight);
         _material = new WindowMaterial(this);
         UpdateStyle();
         ContentRendered += (_, _) => _material.KeepMaterialAlive();

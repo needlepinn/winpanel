@@ -17,6 +17,7 @@ namespace WinPanel;
 public sealed class PanelServices : IDisposable
 {
     private readonly TaskbarHider _taskbar;
+    public FullscreenWatcher Fullscreen { get; } = new();
     private SettingsWindow? _settingsWindow;
 
     public SettingsStore Settings { get; }
@@ -102,5 +103,6 @@ public sealed class PanelServices : IDisposable
         Tray.Dispose();
         Extensions.Dispose();
         Dock.Dispose();
+        Fullscreen.Dispose();
     }
 }
