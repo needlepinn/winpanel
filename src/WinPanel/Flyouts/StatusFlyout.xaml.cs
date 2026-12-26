@@ -77,6 +77,7 @@ public partial class StatusFlyout : UserControl
             ShowRadio(WifiToggle, status.WifiOn);
             ShowRadio(BluetoothToggle, status.BluetoothOn);
             ShowRadio(AirplaneToggle, status.AirplaneMode);
+            AirplaneState.Text = status.AirplaneMode == true ? "On" : "Off";
             ShowName(WifiToggle, WifiName, "Wi-Fi", status.WifiName);
             ShowName(BluetoothToggle, BluetoothName, "Bluetooth", status.BluetoothName);
         }

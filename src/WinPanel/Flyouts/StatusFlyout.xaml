@@ -11,7 +11,10 @@
                                   HorizontalContentAlignment="Left" Checked="OnWifiChanged" Unchecked="OnWifiChanged">
                         <DockPanel>
                             <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE701;"/>
-                            <TextBlock x:Name="WifiName" Style="{StaticResource PillText}"/>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource PillTitle}" Text="Wi-Fi"/>
+                                <TextBlock x:Name="WifiName" Style="{StaticResource PillDetail}"/>
+                            </StackPanel>
                         </DockPanel>
                     </ToggleButton>
                     <Button Style="{StaticResource PillArrow}" Click="OnWifiNetworks"
@@ -22,7 +25,10 @@
                                   HorizontalContentAlignment="Left" Checked="OnBluetoothChanged" Unchecked="OnBluetoothChanged">
                         <DockPanel>
                             <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE702;"/>
-                            <TextBlock x:Name="BluetoothName" Style="{StaticResource PillText}"/>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource PillTitle}" Text="Bluetooth"/>
+                                <TextBlock x:Name="BluetoothName" Style="{StaticResource PillDetail}"/>
+                            </StackPanel>
                         </DockPanel>
                     </ToggleButton>
                     <Button Style="{StaticResource PillArrow}" Click="OnBluetoothDevices"
@@ -34,7 +40,10 @@
                               AutomationProperties.Name="Airplane Mode">
                     <DockPanel>
                         <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="&#xE709;"/>
-                        <TextBlock Style="{StaticResource PillText}" Text="Airplane Mode"/>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource PillTitle}" Text="Airplane Mode"/>
+                            <TextBlock x:Name="AirplaneState" Style="{StaticResource PillDetail}" Text="Off"/>
+                        </StackPanel>
                     </DockPanel>
                 </ToggleButton>
             </UniformGrid>
