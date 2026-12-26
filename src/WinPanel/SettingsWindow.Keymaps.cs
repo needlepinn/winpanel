@@ -49,6 +49,8 @@ public partial class SettingsWindow
     {
         AddSwitch(KeymapOptions, "Switch desktops with Win + number", s => s.SwitchDesktopsWithNumbers, (s, on) => s.SwitchDesktopsWithNumbers = on,
             "Instead of opening apps from the Windows taskbar. While an app that runs as administrator is in front, Windows keeps these keys.");
+        AddSwitch(KeymapOptions, "Windows key opens Start", s => s.WindowsKeyOpensStart, (s, on) => s.WindowsKeyOpensStart = on,
+            "Turn off so that pressing it by itself does nothing. Shortcuts such as Win + E keep working, and Ctrl + Esc still opens Start.");
         var everywhere = AddKeymapCard("In every app");
         ShowChosen();
         _switches.Add(ShowChosen); // someone chose other ones
@@ -64,8 +66,9 @@ public partial class SettingsWindow
             everywhere.Children.Clear();
             everywhere.Children.Add(CreateKeymap(
                 !current.SwitchDesktopsWithNumbers ? new Keymap("Go to a desktop", "Off")
-                : _numbers.IsBlocked ? new Keymap("Go to a desktop", "Off", "Windows didn't allow the panel to use these keys.")
+                : _keys.IsBlocked ? new Keymap("Go to a desktop", "Off", "Windows didn't allow the panel to use these keys.")
                 : new Keymap("Go to a desktop", "Win + 1 to 9", "The 0 key goes to the tenth one.")));
+            everywhere.Children.Add(CreateKeymap(new Keymap("Open or close Start", current.WindowsKeyOpensStart ? "Win" : "Ctrl + Esc")));
             bool hasSearch = current.HasSearch && current.SearchShortcut != GlobalShortcut.None;
             everywhere.Children.Add(CreateKeymap(new Keymap("Open or close search", hasSearch ? current.SearchShortcut : "Off",
                 hasSearch && _search.IsShortcutTaken ? "Another app already uses this shortcut. Choose a different one on the Search page."

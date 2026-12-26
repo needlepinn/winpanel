@@ -4,20 +4,22 @@ using System.Windows.Threading;
 namespace WinPanel.Services;
 
 /// <summary>
-/// Takes Win + number over from the Windows taskbar, which opens its apps with them. Windows doesn't let two
-/// programs register the same shortcut, so this filters the keys before the taskbar gets them.
-/// It only looks for the number keys, and keeps nothing. Windows doesn't show it the keys that
-/// go to a program running as administrator, so the taskbar still gets those.
+/// Takes Win + number over from the Windows taskbar, which opens its apps with them, and can stop the Windows key from opening
+/// Start. Windows has no setting for either, and doesn't let two programs register the same shortcut, so this filters the keys
+/// before Windows acts on them. It only looks for the number keys and the Windows key, and keeps nothing.
+/// Windows doesn't show it the keys that go to a program running as administrator, so those still do what they always did.
 /// </summary>
-public sealed class NumberKeys : IDisposable
+public sealed class WindowsKeys : IDisposable
 {
-    private const int Zero = 0x30, Nine = 0x39;
+    private const int Zero = 0x30, Nine = 0x39, LeftWin = 0x5B, RightWin = 0x5C;
+    private static readonly IntPtr FromPanel = 0x57504E4C; // tells the presses of the dock's Start button from those of people
 
     private readonly HookProc _onKey;
     private Dispatcher? _thread;
     private int _held;
+    private volatile bool _takesNumbers, _keepsStartClosed;
 
-    public NumberKeys() => _onKey = OnKey;
+    public WindowsKeys() => _onKey = OnKey;
 
     /// <summary>Raised on another thread, with 1 to 10. The 0 key is 10.</summary>
     public event Action<int>? Pressed;
@@ -25,15 +27,15 @@ public sealed class NumberKeys : IDisposable
     /// <summary>True when Windows refused.</summary>
     public bool IsBlocked { get; private set; }
 
-    public bool IsRunning
+    /// <param name="numbers">Take Win + number.</param>
+    /// <param name="start">Stop the Windows key from opening Start when it is pressed by itself.</param>
+    public void Take(bool numbers, bool start)
     {
-        get => _thread is not null;
-        set
-        {
-            if (value == IsRunning) return;
-            if (value) Start();
-            else Stop();
-        }
+        (_takesNumbers, _keepsStartClosed) = (numbers, start);
+        bool isNeeded = numbers || start;
+        if (isNeeded == _thread is not null) return;
+        if (isNeeded) Start();
+        else Stop();
     }
 
     // Every key press waits for this, so it has its own thread that nothing else keeps busy.
@@ -49,7 +51,7 @@ public sealed class NumberKeys : IDisposable
             isReady.Set();
             Dispatcher.Run();
             if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
-        }) { IsBackground = true, Name = "Number keys", Priority = ThreadPriority.AboveNormal }.Start();
+        }) { IsBackground = true, Name = "Windows keys", Priority = ThreadPriority.AboveNormal }.Start();
         isReady.Wait();
     }
 
@@ -65,6 +67,8 @@ public sealed class NumberKeys : IDisposable
     {
         const int keyDown = 0x100, altKeyDown = 0x104;
         bool isDown = message == keyDown || message == altKeyDown;
+        if (code == 0 && !isDown && _keepsStartClosed && key.Code is (LeftWin or RightWin) && key.Extra != FromPanel)
+            PressNothing(); // comes before the release, so to Windows this looks like a shortcut
         return code == 0 && key.Code is >= Zero and <= Nine && Takes((int)key.Code, isDown, isDown && IsOnlyWinHeld())
             ? 1 : CallNextHookEx(IntPtr.Zero, code, message, ref key);
     }
@@ -80,7 +84,7 @@ public sealed class NumberKeys : IDisposable
             return true;
         }
         if (key == _held) return true; // repeats while held
-        if (!isOnlyWinHeld) return false;
+        if (!isOnlyWinHeld || !_takesNumbers) return false;
         _held = key;
         PressNothing(); // to Windows, Win now seems pressed by itself, which would open Start
         Pressed?.Invoke(key == Zero ? 10 : key - Zero);
@@ -89,10 +93,18 @@ public sealed class NumberKeys : IDisposable
 
     private static bool IsOnlyWinHeld()
     {
-        const int shift = 0x10, control = 0x11, alt = 0x12, leftWin = 0x5B, rightWin = 0x5C;
-        return (IsHeld(leftWin) || IsHeld(rightWin)) && !IsHeld(shift) && !IsHeld(control) && !IsHeld(alt);
+        const int shift = 0x10, control = 0x11, alt = 0x12;
+        return (IsHeld(LeftWin) || IsHeld(RightWin)) && !IsHeld(shift) && !IsHeld(control) && !IsHeld(alt);
 
         static bool IsHeld(int key) => GetAsyncKeyState(key) < 0;
+    }
+
+    /// <summary>Opens or closes Start, also when the Windows key itself doesn't.</summary>
+    public static void PressStart()
+    {
+        const uint up = 0x2;
+        keybd_event(LeftWin, 0, 0, FromPanel);
+        keybd_event(LeftWin, 0, up, FromPanel);
     }
 
     /// <summary>Presses a key that does nothing.</summary>

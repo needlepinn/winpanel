@@ -638,7 +638,7 @@ public sealed class DockWindow : Window
         var item = (DockItem)sender;
         switch (item.Kind)
         {
-            case DockItemKind.Start: PressWindowsKey(); break;
+            case DockItemKind.Start: WindowsKeys.PressStart(); break;
             case DockItemKind.Bin: RecycleBin.Open(); break;
             case DockItemKind.App: OnAppClick(item, item.App!); break;
         }
@@ -696,18 +696,9 @@ public sealed class DockWindow : Window
         StartBounce(item, 3);
     }
 
-    private static void PressWindowsKey()
-    {
-        const byte windows = 0x5B;
-        const uint up = 0x2;
-        keybd_event(windows, 0, 0, IntPtr.Zero);
-        keybd_event(windows, 0, up, IntPtr.Zero);
-    }
-
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT { public int X, Y; }
 
-    [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT at);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out RECT area);
 
