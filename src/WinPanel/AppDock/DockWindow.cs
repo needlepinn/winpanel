@@ -76,14 +76,10 @@ public sealed class DockWindow : Window
         _label = new Border
         {
             Child = _labelText,
-            Padding = new Thickness(10, 4, 10, 5),
-            CornerRadius = new CornerRadius(8),
-            BorderThickness = new Thickness(1),
             IsHitTestVisible = false,
             Opacity = 0,
         };
-        _label.SetResourceReference(Border.BackgroundProperty, "CardBrush");
-        _label.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
+        _label.SetResourceReference(StyleProperty, "TipBox");
         _stage.RenderTransform = _slide;
         _stage.Children.Add(_platter);
         _stage.Children.Add(_label);
