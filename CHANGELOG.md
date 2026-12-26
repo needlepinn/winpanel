@@ -11,6 +11,8 @@ What changed in each version of WinPanel, newest first. Downloads are on the
   actions from one field. It also calculates, converts units and starts a web search.
 - **Search page in Panel Settings:** choose the shortcut, what search finds and the search engine.
 - **Win + number:** press Win + 1 to 9 to go to that virtual desktop, and Win + 0 for the tenth.
+- **Slide between desktops:** Win + number and the desktop dots slide straight to the desktop you choose. Turn it off on the
+  General page in Panel Settings.
 - **Keymaps page in Panel Settings:** lists every shortcut.
 
 ### Bug fixes
