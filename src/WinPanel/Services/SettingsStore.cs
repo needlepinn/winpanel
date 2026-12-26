@@ -12,6 +12,8 @@ public sealed class PanelSettings
     /// <summary>False shows the bar on the main monitor only.</summary>
     public bool ShowOnAllMonitors { get; set; } = true;
 
+    public bool HideTaskbar { get; set; }
+
     // Sizes are in WPF units, before display scaling.
     public double LogoSize { get; set; } = 16;
     public double BarHeight { get; set; } = 32;
@@ -70,6 +72,8 @@ public sealed class SettingsStore
 
     public PanelSettings Current { get; }
 
+    public string Folder => Path.GetDirectoryName(_path)!;
+
     public event Action? Changed;
 
     /// <summary>Raised for each step of a slider, before anything is saved.</summary>
@@ -99,7 +103,7 @@ public sealed class SettingsStore
 
     public void Save()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        Directory.CreateDirectory(Folder);
         File.WriteAllText(_path, JsonSerializer.Serialize(Current, Options));
         Changed?.Invoke();
     }

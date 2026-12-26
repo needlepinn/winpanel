@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using WinPanel.Appearance;
+using WinPanel.Docking;
 using WinPanel.Extensions;
 using WinPanel.Media;
 using WinPanel.Notifications;
@@ -13,6 +15,7 @@ namespace WinPanel;
 /// <summary>What the bars on all monitors share.</summary>
 public sealed class PanelServices : IDisposable
 {
+    private readonly TaskbarHider _taskbar;
     private SettingsWindow? _settingsWindow;
 
     public SettingsStore Settings { get; }
@@ -31,6 +34,7 @@ public sealed class PanelServices : IDisposable
     public PanelServices(SettingsStore settings)
     {
         Settings = settings;
+        _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
         ApplySettings();
         settings.Changed += ApplySettings;
         settings.Adjusted += ApplySettings;
@@ -61,6 +65,7 @@ public sealed class PanelServices : IDisposable
         Media.IsRunning = Settings.Current.ShowMedia;
         Tray.IsRunning = Settings.Current.ShowTrayIcons;
         Extensions.Run(Settings.Current.Extensions);
+        _taskbar.IsHidden = Settings.Current.HideTaskbar;
     }
 
     // Windows switched between light and dark.
@@ -79,6 +84,7 @@ public sealed class PanelServices : IDisposable
     {
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
+        _taskbar.Dispose();
         _settingsWindow?.Close();
         Desktops.Dispose();
         Notifications.Dispose();
