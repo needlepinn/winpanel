@@ -22,7 +22,7 @@ namespace WinPanel.AppDock;
 /// </summary>
 public sealed class DockWindow : Window
 {
-    private const double Gap = 8, PaddingTop = 8, PaddingBottom = 13, EdgeGap = 6, SpaceAbove = 4, LineWidth = 17, LabelRoom = 48;
+    private const double SpaceAbove = 4, LineWidth = 9, LabelRoom = 48;
     private const double DragStart = 6, BounceSeconds = 0.62;
 
     private readonly PanelServices _services;
@@ -117,19 +117,26 @@ public sealed class DockWindow : Window
     }
 
     // The sizes, in WPF units.
+    private double Gap => Math.Clamp(_settings.Current.DockItemMargin, 0, 40);
+    private double EdgeGap => Math.Clamp(_settings.Current.DockMargin, 0, 60);
+    private double Inset => Math.Clamp(_settings.Current.DockPadding, 0, 40);
+
+    // The marks need some room below the icons, even without padding.
+    private double PaddingBottom => _settings.Current.DockShowMarks ? Math.Max(Inset, 4) + 5 : Inset;
+
     private double Size
     {
         get
         {
             double wanted = Math.Clamp(_settings.Current.DockIconSize, 24, 96);
             int count = Math.Max(_items.Count(item => item.Kind != DockItemKind.Divider), 1);
-            double room = (ActualWidth > 200 ? ActualWidth : 1000) - 2 * EdgeGap - LineWidth;
+            double room = (ActualWidth > 200 ? ActualWidth : 1000) - 2 * (EdgeGap + Inset) - LineWidth;
             // Too many apps make it smaller, so that it fits while icons grow.
             return Math.Max(16, Math.Min(wanted, room / (count + DockLayout.Reach * Growth) - Gap));
         }
     }
 
-    private double StripHeight => Math.Clamp(_settings.Current.DockIconSize, 24, 96) + PaddingTop + PaddingBottom + EdgeGap + SpaceAbove;
+    private double StripHeight => Math.Clamp(_settings.Current.DockIconSize, 24, 96) + Inset + PaddingBottom + EdgeGap + SpaceAbove;
     private double Growth => Motion.IsOn ? Math.Clamp(_settings.Current.DockMagnification, 100, 200) / 100 - 1 : 0;
     private double Overflow => Math.Clamp(_settings.Current.DockIconSize, 24, 96) * Math.Max(Growth, 0.5) + LabelRoom;
     private bool AutoHide => _settings.Current.DockAutoHide;
@@ -196,7 +203,7 @@ public sealed class DockWindow : Window
     private void OnSettingsAdjusted()
     {
         UpdateStyle();
-        foreach (var item in _items) item.Update(_service.BinIcon, _service.BinHasItems);
+        foreach (var item in _items) item.Update(_service.BinIcon, _service.BinHasItems, _settings.Current.DockShowMarks);
         Move();
     }
 
@@ -236,7 +243,7 @@ public sealed class DockWindow : Window
                 _stage.Children.Add(item.Mark);
                 if (!_hasAppeared || !Motion.IsOn) item.Presence = 1;
             }
-            item.Update(_service.BinIcon, _service.BinHasItems);
+            item.Update(_service.BinIcon, _service.BinHasItems, _settings.Current.DockShowMarks);
             // The app has opened, so it can stop after this bounce.
             if (item is { BounceStart: not null, Bounces: > 1, App.Windows.Count: > 0 }) item.Bounces = 1;
         }
@@ -257,7 +264,7 @@ public sealed class DockWindow : Window
         };
     }
 
-    private double WidthOf(DockItem item) => (item.Kind == DockItemKind.Divider ? LineWidth : Size + Gap) * item.Presence;
+    private double WidthOf(DockItem item) => (item.Kind == DockItemKind.Divider ? LineWidth + Gap : Size + Gap) * item.Presence;
 
     /// <summary>Where the items are while none of them grows.</summary>
     private Dictionary<DockItem, double> Places()
@@ -321,8 +328,8 @@ public sealed class DockWindow : Window
             isMoving |= item.BounceStart is not null;
         }
 
-        const double side = 4;
-        PlacePlatter(new Rect(left - side, bottom - size - PaddingTop, Math.Max(right - left, 0) + 2 * side, size + PaddingTop + PaddingBottom));
+        double side = Inset - Gap / 2; // half of the margin of the first and last item is in there already
+        PlacePlatter(new Rect(left - side, bottom - size - Inset, Math.Max(right - left + 2 * side, 0), size + Inset + PaddingBottom));
         PlaceLabel(bottom - size);
         _slide.Y = _hidden * (StripHeight + 24);
         _stage.Visibility = _hidden == 1 || _items.Count == 0 ? Visibility.Hidden : Visibility.Visible;
@@ -358,7 +365,7 @@ public sealed class DockWindow : Window
 
     private void StartBounce(DockItem item, int times)
     {
-        if (!Motion.IsOn || item.BounceStart is not null) return;
+        if (!Motion.IsOn || !_settings.Current.DockBounces || item.BounceStart is not null) return;
         (item.Bounces, item.BounceStart) = (times, TimeSpan.Zero);
         Move();
     }
@@ -368,7 +375,7 @@ public sealed class DockWindow : Window
         (_platter.Width, _platter.Height) = (area.Width, area.Height);
         Canvas.SetLeft(_platter, area.X);
         Canvas.SetTop(_platter, area.Y);
-        double radius = Math.Clamp(_settings.Current.PopupRoundness, 0, area.Height / 2);
+        double radius = Math.Clamp(_settings.Current.DockRoundness, 0, area.Height / 2);
         _platter.CornerRadius = new CornerRadius(radius);
         if (_glass is null) return;
         _glass.Radius = radius;
@@ -377,7 +384,7 @@ public sealed class DockWindow : Window
 
     private void PlaceLabel(double iconTop)
     {
-        bool isShown = _hovered is not null && _isPointerOver && _dragged is null && !_flyouts.IsOpen && _isRevealed;
+        bool isShown = _settings.Current.DockShowNames && _hovered is not null && _isPointerOver && _dragged is null && !_flyouts.IsOpen && _isRevealed;
         _label.Opacity = isShown ? 1 : 0;
         if (!isShown) return;
         if (_labelText.Text != _hovered!.Label) _labelText.Text = _hovered.Label;
@@ -479,7 +486,7 @@ public sealed class DockWindow : Window
         if (!AutoHide || _isPointerOver || _flyouts.IsOpen || _dragged is not null) return;
         // The pointer can rest on the edge of the screen, just below the dock.
         if (GetCursorPos(out var at) && PointFromScreen(new Point(at.X, at.Y)) is var point
-            && point.X >= 0 && point.X <= ActualWidth && point.Y >= ActualHeight - EdgeGap && point.Y <= ActualHeight)
+            && point.X >= 0 && point.X <= ActualWidth && point.Y >= ActualHeight - Math.Max(EdgeGap, 2) && point.Y <= ActualHeight)
         {
             _hideSoon.Start();
             return;

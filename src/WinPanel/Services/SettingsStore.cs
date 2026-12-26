@@ -27,7 +27,20 @@ public sealed class PanelSettings
     public bool DockAutoHide { get; set; }
     public bool DockShowStart { get; set; } = true;
     public bool DockShowBin { get; set; } = true;
+    public bool DockShowNames { get; set; } = true;
+    public bool DockShowMarks { get; set; } = true;
+    public bool DockBounces { get; set; } = true;
     public double DockIconSize { get; set; } = 44;
+
+    /// <summary>Between the dock and the edge of the screen.</summary>
+    public double DockMargin { get; set; } = 6;
+
+    /// <summary>Between the icons.</summary>
+    public double DockItemMargin { get; set; } = 8;
+
+    /// <summary>Between the icons and the edge of the dock.</summary>
+    public double DockPadding { get; set; } = 8;
+    public double DockRoundness { get; set; } = 22;
 
     /// <summary>Size of the icon under the pointer, in percent. 100 turns magnification off.</summary>
     public double DockMagnification { get; set; } = 150;
