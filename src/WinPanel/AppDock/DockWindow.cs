@@ -650,7 +650,7 @@ public sealed class DockWindow : Window
 
     private void OnAppClick(DockItem item, DockApp app)
     {
-        IntPtr front = AppWindows.Foreground();
+        IntPtr front = _service.FindFront(app.Windows);
         if (app.Windows.Count == 0)
         {
             StartBounce(item, 8);

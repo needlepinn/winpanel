@@ -40,11 +40,18 @@ public static class AppWindows
 
     public static IntPtr Foreground() => GetForegroundWindow();
 
-    /// <summary>True for popups and windows of the panel itself.</summary>
-    public static bool IsOurs(IntPtr window)
+    /// <summary>The window that a dialog belongs to, or the window itself.</summary>
+    public static IntPtr Owner(IntPtr window)
     {
-        GetWindowThreadProcessId(window, out uint id);
-        return id == Environment.ProcessId;
+        const uint rootOwner = 3;
+        return GetAncestor(window, rootOwner);
+    }
+
+    public static bool IsDesktop(IntPtr window)
+    {
+        var name = new StringBuilder(64);
+        GetClassName(window, name, name.Capacity);
+        return name.ToString() is "Progman" or "WorkerW";
     }
 
     public static void Activate(IntPtr window)
@@ -131,6 +138,9 @@ public static class AppWindows
     private static extern int GetApplicationUserModelId(IntPtr process, ref int length, StringBuilder id);
     [DllImport("user32.dll")] private static extern bool EnumWindows(WindowCallback callback, IntPtr data);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr window, uint kind);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetClassNameW")]
+    private static extern int GetClassName(IntPtr window, StringBuilder name, int length);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr window, int command);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
