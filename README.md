@@ -82,7 +82,7 @@ The status icons open GNOME-inspired quick settings:
 - **Bar:** logo, bar height, sizes and spacing.
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
   margins, padding and corners.
-- **Search:** turn it on or off, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
+- **Search:** turn it on or off, show or hide its icon on the bar, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
 - **Keymaps:** every shortcut in one list, and a switch for Win + number.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
