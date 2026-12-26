@@ -1,0 +1,41 @@
+<UserControl x:Class="WinPanel.Flyouts.MediaFlyout"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="320">
+    <StackPanel Margin="6">
+        <DockPanel>
+            <Border Width="72" Height="72" CornerRadius="10" Background="{StaticResource HoverBrush}" Margin="0,0,12,0">
+                <Grid>
+                    <TextBlock Style="{StaticResource Icon}" FontSize="26" Text="&#xE8D6;" HorizontalAlignment="Center"/>
+                    <Border x:Name="Art" CornerRadius="10"/>
+                </Grid>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="Title" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                           TextWrapping="Wrap" MaxHeight="42" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="Artist" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <StackPanel x:Name="Timeline" Margin="0,12,0,0">
+            <Slider x:Name="Position" Style="{StaticResource FlatSlider}" IsMoveToPointEnabled="True"
+                    SmallChange="5" LargeChange="15" ValueChanged="OnPositionChanged" AutomationProperties.Name="Position"/>
+            <DockPanel Margin="0,2,0,0">
+                <TextBlock x:Name="Length" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+                <TextBlock x:Name="Elapsed" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+            </DockPanel>
+        </StackPanel>
+        <StackPanel x:Name="Controls" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+            <Button x:Name="BackButton" Style="{StaticResource FlatButton}" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center"
+                    Click="OnBack" ToolTip="Previous" AutomationProperties.Name="Previous">
+                <TextBlock Style="{StaticResource Icon}" FontSize="16" Text="&#xE892;"/>
+            </Button>
+            <Button x:Name="PlayButton" Style="{StaticResource FlatButton}" Width="48" Height="40" Padding="0" Margin="8,0" HorizontalContentAlignment="Center"
+                    Background="{StaticResource HoverBrush}" Click="OnToggle">
+                <TextBlock x:Name="PlayIcon" Style="{StaticResource Icon}" FontSize="18"/>
+            </Button>
+            <Button x:Name="NextButton" Style="{StaticResource FlatButton}" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center"
+                    Click="OnNext" ToolTip="Next" AutomationProperties.Name="Next">
+                <TextBlock Style="{StaticResource Icon}" FontSize="16" Text="&#xE893;"/>
+            </Button>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

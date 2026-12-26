@@ -66,6 +66,8 @@ public partial class SettingsWindow
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
+        AddSwitch(GeneralOptions, "Media controls", s => s.ShowMedia, (s, on) => s.ShowMedia = on,
+            "Appear while an app has something to play.");
         AddSwitch(GeneralOptions, "Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);
         AddSwitch(MenuOptions, "Icons", s => s.ShowMenuIcons, (s, on) => s.ShowMenuIcons = on,
             "Before each item in the logo menu and the right-click menu.");

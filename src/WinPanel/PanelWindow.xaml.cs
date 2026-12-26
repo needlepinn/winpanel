@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.Docking;
 using WinPanel.Flyouts;
+using WinPanel.Media;
 using WinPanel.Notifications;
 using WinPanel.Services;
 
@@ -25,6 +26,7 @@ public partial class PanelWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly FlyoutHost _flyouts;
     private readonly NotificationCenter _notifications;
+    private readonly MediaService _media;
     private TopAppBar? _appBar;
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
@@ -42,6 +44,7 @@ public partial class PanelWindow : Window
         _settings = services.Settings;
         _desktops = services.Desktops;
         _notifications = services.Notifications;
+        _media = services.Media;
         _monitor = monitor;
         InitializeComponent();
         _flyouts = new FlyoutHost(this, _settings.Current);
@@ -53,6 +56,8 @@ public partial class PanelWindow : Window
 
         _notifications.Changed += UpdateNotifications;
         UpdateNotifications();
+        _media.Changed += UpdateMedia;
+        UpdateMedia();
 
         _settings.Changed += OnSettingsChanged;
         _settings.Adjusted += OnSettingsAdjusted;
@@ -102,6 +107,7 @@ public partial class PanelWindow : Window
         _desktops.Changed -= OnDesktopsChanged;
         _services.BarPressed -= OnBarPressed;
         _notifications.Changed -= UpdateNotifications;
+        _media.Changed -= UpdateMedia;
         _flyouts.Close();
         _appBar?.Dispose();
         base.OnClosed(e);
@@ -144,7 +150,7 @@ public partial class PanelWindow : Window
 
         double iconSize = Math.Clamp(current.IconSize, 4, largest);
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
-        NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
+        MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
         BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
 
@@ -336,6 +342,20 @@ public partial class PanelWindow : Window
         NewMark.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(NotificationButton, count > 0 ? $"Notifications, {count} new" : "Notifications");
     }
+
+    private void UpdateMedia()
+    {
+        var track = _media.Track;
+        MediaButton.Visibility = track is null ? Visibility.Collapsed : Visibility.Visible;
+        if (track is null) return;
+        string name = string.IsNullOrWhiteSpace(track.Artist) ? track.Title : $"{track.Title}, {track.Artist}";
+        MediaTitle.Text = track.Title;
+        MediaButton.ToolTip = name;
+        AutomationProperties.SetName(MediaButton, $"{(track.IsPlaying ? "Playing" : "Paused")}: {name}");
+    }
+
+    private void OnMediaClick(object sender, RoutedEventArgs e) =>
+        _flyouts.Toggle(MediaButton, FlyoutAlignment.Right, () => new MediaFlyout(_media));
 
     private void OnNotificationClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(NotificationButton, FlyoutAlignment.Right, () => new NotificationFlyout(_flyouts, _notifications));

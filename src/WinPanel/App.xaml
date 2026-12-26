@@ -86,6 +86,9 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Tint" Property="Background" Value="{StaticResource PressedBrush}"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>

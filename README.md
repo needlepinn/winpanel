@@ -7,6 +7,8 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **Clock:** opens a calendar.
 - **Notifications:** the bell lists what is in the Windows notification center, with a blue dot for new ones. Click one to open
   its app, dismiss it, or clear them all. You can hide the bell in Panel Settings.
+- **Media:** the title of what is playing, with a popup to pause, skip and move through it. It controls the same player as the
+  media keys on your keyboard.
 - **System status:** network, volume and battery. It opens GNOME-style quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
   brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
   networks and pair Bluetooth devices.
