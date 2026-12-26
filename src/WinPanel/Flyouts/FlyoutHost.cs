@@ -14,6 +14,12 @@ namespace WinPanel.Flyouts;
 
 public enum FlyoutAlignment { Left, Center, Right }
 
+/// <summary>A flyout that doesn't always close when another window gets the focus.</summary>
+public interface IStaysOpen
+{
+    bool StaysOpenFor(IntPtr window);
+}
+
 /// <summary>
 /// Shows one flyout at a time under the bar. Each flyout is a real window that takes focus,
 /// because a WPF Popup owned by a window that never activates misses clicks elsewhere.
@@ -127,7 +133,9 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         // Check a moment later: swapping flyouts moves focus around before it settles on the new one.
         window.Deactivated += (_, _) => window.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
-            if (_open == window && !window.IsActive) Close();
+            if (_open != window || window.IsActive) return;
+            if (content is IStaysOpen flyout) CloseLater(window, flyout);
+            else Close();
         });
         window.PreviewKeyDown += (_, e) =>
         {
@@ -145,6 +153,24 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         material?.KeepMaterialAlive();
         PlayClose(previous); // Windows may pass focus to the bar here, so activate last
         window.Activate();
+    }
+
+    // No event tells when the focus moves on between the windows of other apps.
+    private void CloseLater(Window window, IStaysOpen flyout)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+        timer.Tick += (_, _) => Check();
+        timer.Start();
+        Check();
+
+        void Check()
+        {
+            IntPtr focused = GetForegroundWindow();
+            bool isDone = _open != window || window.IsActive;
+            if (!isDone && (focused == IntPtr.Zero || flyout.StaysOpenFor(focused))) return;
+            timer.Stop();
+            if (!isDone) Close();
+        }
     }
 
     private Border CreateCard(PanelStyle style, FrameworkElement content, double margin)
@@ -201,6 +227,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
             (int)Math.Round(target.X), (int)Math.Round(target.Y), 0, 0, noSize | noZOrder | noActivate);
     }
 
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 }

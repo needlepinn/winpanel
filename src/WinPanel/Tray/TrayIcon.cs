@@ -36,8 +36,7 @@ public sealed class TrayIcon(IntPtr window, uint id) : INotifyPropertyChanged
         const int contextMenu = 0x7B, select = 0x400;
 
         // Lets the app bring its window or menu to the front.
-        GetWindowThreadProcessId(Window, out uint process);
-        AllowSetForegroundWindow(process);
+        AllowSetForegroundWindow(Process);
         bool isNewer = Version >= 3;
         int[] messages = click switch
         {
@@ -53,6 +52,16 @@ public sealed class TrayIcon(IntPtr window, uint id) : INotifyPropertyChanged
                 ? (Pack(point.X, point.Y), Pack(message, (int)Id))
                 : (new IntPtr(Id), new IntPtr(message));
             PostMessage(Window, CallbackMessage, first, second);
+        }
+    }
+
+    /// <summary>The process that the icon belongs to.</summary>
+    public uint Process
+    {
+        get
+        {
+            GetWindowThreadProcessId(Window, out uint process);
+            return process;
         }
     }
 
