@@ -77,7 +77,7 @@ The status icons open GNOME-inspired quick settings:
 
 ## Panel Settings
 
-- **General:** start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar
+- **General:** slide between desktops, start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar
   shows, such as the date, seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
@@ -212,6 +212,8 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry, and activates an
   invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which
   passes the desktops in between. That part is isolated in `Services/VirtualDesktopService.cs`.
+- Windows only slides to the desktop beside the current one. For the others, `Appearance/DesktopSlide.cs` covers the screen with
+  a picture of the old desktop and slides one of the new desktop in. The pictures stay in memory only, until the slide ends.
 
 ## License
 

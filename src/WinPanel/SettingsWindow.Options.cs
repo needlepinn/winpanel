@@ -79,6 +79,8 @@ public partial class SettingsWindow
             "Turn off to keep the panel on your main display.");
         AddSwitch(PanelOptions, "Hide Windows taskbar", s => s.HasNoTaskbar, HideTaskbar,
             "Always hidden while the dock is on, so turning this off also turns off the dock. It comes back when you quit the panel. A Windows update could break this.");
+        AddSwitch(PanelOptions, "Slide between desktops", s => s.AnimateDesktops, (s, on) => s.AnimateDesktops = on,
+            "When you switch with Win + number or the desktop dots. Turn off to switch right away. Also off when animation effects are off in Windows.");
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
