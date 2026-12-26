@@ -69,6 +69,8 @@ public partial class SettingsWindow
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
+        AddSwitch(GeneralOptions, "Tray icons", s => s.ShowTrayIcons, (s, on) => s.ShowTrayIcons = on,
+            "From apps that keep running. The taskbar keeps showing them too.");
         AddSwitch(GeneralOptions, "Media controls", s => s.ShowMedia, (s, on) => s.ShowMedia = on,
             "Appear while an app has something to play.");
         AddSwitch(GeneralOptions, "Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);

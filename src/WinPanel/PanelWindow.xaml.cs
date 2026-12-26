@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Net.NetworkInformation;
 using System.Windows;
@@ -58,6 +59,8 @@ public partial class PanelWindow : Window
         UpdateNotifications();
         _media.Changed += UpdateMedia;
         UpdateMedia();
+        _services.Tray.Icons.CollectionChanged += OnTrayChanged;
+        UpdateTray();
 
         _settings.Changed += OnSettingsChanged;
         _settings.Adjusted += OnSettingsAdjusted;
@@ -108,6 +111,7 @@ public partial class PanelWindow : Window
         _services.BarPressed -= OnBarPressed;
         _notifications.Changed -= UpdateNotifications;
         _media.Changed -= UpdateMedia;
+        _services.Tray.Icons.CollectionChanged -= OnTrayChanged;
         _flyouts.Close();
         _appBar?.Dispose();
         base.OnClosed(e);
@@ -151,6 +155,7 @@ public partial class PanelWindow : Window
         double iconSize = Math.Clamp(current.IconSize, 4, largest);
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
         OverviewButton.Visibility = current.ShowOverviewButton ? Visibility.Visible : Visibility.Collapsed;
+        TrayIcon.FontSize = iconSize * 0.8; // the arrow looks larger than the others
         OverviewIcon.FontSize = MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = BatteryIcon.FontSize = iconSize;
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
         BatteryText.Margin = new Thickness(spacing / 2, 0, 0, 0);
@@ -343,6 +348,14 @@ public partial class PanelWindow : Window
         NewMark.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(NotificationButton, count > 0 ? $"Notifications, {count} new" : "Notifications");
     }
+
+    private void OnTrayChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateTray();
+
+    private void UpdateTray() =>
+        TrayButton.Visibility = _services.Tray.Icons.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnTrayClick(object sender, RoutedEventArgs e) =>
+        _flyouts.Toggle(TrayButton, FlyoutAlignment.Right, () => new TrayFlyout(_services.Tray));
 
     private void UpdateMedia()
     {
