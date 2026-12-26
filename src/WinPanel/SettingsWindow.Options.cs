@@ -61,6 +61,8 @@ public partial class SettingsWindow
 
     private void ShowOptions()
     {
+        AddSwitch(PanelOptions, "Show on all displays", s => s.ShowOnAllMonitors, (s, on) => s.ShowOnAllMonitors = on,
+            "Turn off to keep the panel on your main display.");
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);

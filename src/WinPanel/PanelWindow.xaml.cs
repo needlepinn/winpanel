@@ -61,6 +61,7 @@ public partial class PanelWindow : Window
         SizeChanged += (_, _) => RefreshGlassSoon();
         _glassTimer.Tick += (_, _) => RefreshGlass();
         _desktops.Changed += OnDesktopsChanged;
+        _services.BarPressed += OnBarPressed;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
         _timer.Tick += (_, _) => UpdateStatus();
         _timer.Start();
@@ -69,6 +70,7 @@ public partial class PanelWindow : Window
         PreviewMouseLeftButtonDown += (_, e) =>
         {
             _flyouts.CloseUnlessOnButton(e.OriginalSource as DependencyObject);
+            _services.PressBar(this);
             RefreshGlassSoon();
         };
         MouseRightButtonUp += OnRightClick;
@@ -98,6 +100,7 @@ public partial class PanelWindow : Window
         _settings.Changed -= OnSettingsChanged;
         _settings.Adjusted -= OnSettingsAdjusted;
         _desktops.Changed -= OnDesktopsChanged;
+        _services.BarPressed -= OnBarPressed;
         _notifications.Changed -= UpdateNotifications;
         _flyouts.Close();
         _appBar?.Dispose();
@@ -105,6 +108,11 @@ public partial class PanelWindow : Window
     }
 
     private double BarHeight => PanelResources.BarHeight(_settings.Current);
+
+    private void OnBarPressed(PanelWindow bar)
+    {
+        if (bar != this) _flyouts.Close();
+    }
 
     private void OnDesktopsChanged() => Dispatcher.BeginInvoke(() =>
     {

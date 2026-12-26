@@ -9,6 +9,9 @@ public sealed class PanelSettings
     /// <summary>Path of the logo image, or null for the built-in logo.</summary>
     public string? LogoPath { get; set; }
 
+    /// <summary>False shows the bar on the main monitor only.</summary>
+    public bool ShowOnAllMonitors { get; set; } = true;
+
     // Sizes are in WPF units, before display scaling.
     public double LogoSize { get; set; } = 16;
     public double BarHeight { get; set; } = 32;

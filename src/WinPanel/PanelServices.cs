@@ -17,6 +17,9 @@ public sealed class PanelServices : IDisposable
 
     public event Action? QuitRequested;
 
+    /// <summary>Raised with the bar that was pressed, so that the others can close their popups.</summary>
+    public event Action<PanelWindow>? BarPressed;
+
     // Listens before any bar does, so the resources are ready when the bars update.
     public PanelServices(SettingsStore settings)
     {
@@ -27,6 +30,8 @@ public sealed class PanelServices : IDisposable
         SystemParameters.StaticPropertyChanged += OnSystemChanged;
         _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
     }
+
+    public void PressBar(PanelWindow bar) => BarPressed?.Invoke(bar);
 
     public void Quit() => QuitRequested?.Invoke();
 
