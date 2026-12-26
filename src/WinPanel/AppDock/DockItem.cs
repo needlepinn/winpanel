@@ -23,7 +23,9 @@ internal sealed class DockItem : Button
     public DockApp? App { get; }
 
     /// <summary>Shows that the app is running. It is wide and in the accent color for the active one.</summary>
-    public Border Mark { get; } = new() { Height = 4, CornerRadius = new CornerRadius(2), Width = 4, IsHitTestVisible = false };
+    public Grid Mark { get; } = new() { Height = 4, Width = ActiveMark, IsHitTestVisible = false };
+    private readonly Border _bar = new() { CornerRadius = new CornerRadius(2), Width = RunningMark, HorizontalAlignment = HorizontalAlignment.Center };
+    private const double RunningMark = 4, ActiveMark = 14;
 
     /// <summary>From 0 to 1 as it joins the dock, and back as it leaves.</summary>
     public double Presence { get; set; }
@@ -47,7 +49,8 @@ internal sealed class DockItem : Button
         Template = CreateTemplate();
         RenderTransformOrigin = new Point(0.5, 1);
         RenderTransform = new TransformGroup { Children = { _scale, _move } };
-        Mark.Background = _markColor;
+        _bar.Background = _markColor;
+        Mark.Children.Add(_bar); // stays in the middle while it grows
         RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.HighQuality);
         Content = kind switch
         {
@@ -84,7 +87,7 @@ internal sealed class DockItem : Button
         Motion.To(Mark, OpacityProperty, isMarked ? 1 : 0, 180);
         var color = ((SolidColorBrush)Application.Current.FindResource(isActive ? "AccentBrush" : "TextBrush")).Color;
         if (_isShownActive != isActive || _markColor.Color != color) Motion.To(_markColor, color, 180);
-        if (_isShownActive != isActive) Motion.To(Mark, WidthProperty, isActive ? 14 : 4, 180);
+        if (_isShownActive != isActive) Motion.To(_bar, WidthProperty, isActive ? ActiveMark : RunningMark, 180);
         _isShownActive = isActive;
     }
 
@@ -98,7 +101,7 @@ internal sealed class DockItem : Button
         (_scale.ScaleX, _scale.ScaleY) = (scale, Kind == DockItemKind.Divider ? 1 : scale);
         (_move.X, _move.Y) = (Center - size / 2, bottom - size - lift);
         Opacity = Presence;
-        Canvas.SetLeft(Mark, Center - (double.IsNaN(Mark.Width) ? 4 : Mark.Width) / 2);
+        Canvas.SetLeft(Mark, Center - ActiveMark / 2);
         Canvas.SetTop(Mark, markTop);
     }
 

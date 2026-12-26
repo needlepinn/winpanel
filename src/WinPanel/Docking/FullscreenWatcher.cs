@@ -71,7 +71,7 @@ public sealed class FullscreenWatcher : IDisposable
         EnumWindows((window, _) =>
         {
             const int style = -16;
-            const long passive = 0x20 | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, topmost = 0x8; // overlays let clicks through
+            const long passive = 0x20 | WS_EX_NOACTIVATE, topmost = 0x8; // overlays let clicks through
             const long maximized = 0x01000000, frame = 0x00C40000;
             if (!IsWindowVisible(window) || IsIconic(window) || IsCloaked(window)) return true;
             long extended = GetWindowLongPtr(window, GWL_EXSTYLE).ToInt64();
@@ -81,6 +81,8 @@ public sealed class FullscreenWatcher : IDisposable
             if (at.Left <= all.Left && at.Top <= all.Top && at.Right >= all.Right && at.Bottom >= all.Bottom)
             {
                 if (IsDesktop(window)) return false;
+                // The Snipping Tool covers every monitor with such windows. Others are only there to draw something.
+                if ((extended & WS_EX_TOOLWINDOW) != 0 && !IsAppInFront(window)) return true;
                 // Without a docked bar, a maximized window is just as large.
                 bool isUsual = info.Work.Equals(all) && (GetWindowLongPtr(window, style).ToInt64() & maximized) != 0
                     && (GetWindowLongPtr(window, style).ToInt64() & frame) != 0;
@@ -88,7 +90,7 @@ public sealed class FullscreenWatcher : IDisposable
                 return false;
             }
             // A small window that always stays on top, such as a floating video, can be over a fullscreen app.
-            bool isInFront = (extended & topmost) == 0 && GetWindowTextLength(window) > 0
+            bool isInFront = (extended & (topmost | WS_EX_TOOLWINDOW)) == 0 && GetWindowTextLength(window) > 0
                 && MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST) == monitor;
             return !isInFront;
         }, IntPtr.Zero);
@@ -99,6 +101,13 @@ public sealed class FullscreenWatcher : IDisposable
     {
         const int cloaked = 14;
         return DwmGetWindowAttribute(window, cloaked, out int reason, sizeof(int)) == 0 && reason != 0;
+    }
+
+    private static bool IsAppInFront(IntPtr window)
+    {
+        GetWindowThreadProcessId(window, out uint process);
+        GetWindowThreadProcessId(GetForegroundWindow(), out uint front);
+        return process == front;
     }
 
     private static bool IsOurs(IntPtr window)

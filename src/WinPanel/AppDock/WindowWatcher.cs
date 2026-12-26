@@ -11,7 +11,8 @@ internal sealed class WindowWatcher : IDisposable
     private readonly List<IntPtr> _hooks = [];
     private readonly HwndSource _listener;
     private readonly uint _shellMessage;
-    private readonly DispatcherTimer _soon = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    private readonly DispatcherTimer _soon = new() { Interval = Normal };
+    private static readonly TimeSpan Normal = TimeSpan.FromMilliseconds(80), AtOnce = TimeSpan.FromMilliseconds(10);
 
     /// <summary>Raised once for changes that come right after each other.</summary>
     public event Action? Changed;
@@ -25,6 +26,7 @@ internal sealed class WindowWatcher : IDisposable
         _soon.Tick += (_, _) =>
         {
             _soon.Stop();
+            _soon.Interval = Normal;
             Changed?.Invoke();
         };
         const uint foreground = 0x3, moved = 0xB, minimized = 0x16, restored = 0x17, destroyed = 0x8001, hidden = 0x8003, cloaked = 0x8017, uncloaked = 0x8018;
@@ -48,7 +50,9 @@ internal sealed class WindowWatcher : IDisposable
         if (part != 0 || child != 0 || window == IntPtr.Zero) return;
         // Most of these are about controls inside windows. One that is gone can't be asked anymore.
         if (kind != destroyed && GetAncestor(window, rootWindow) != window) return;
-        if (!_soon.IsEnabled) _soon.Start();
+        const uint foreground = 0x3;
+        if (kind == foreground) _soon.Interval = AtOnce; // people see this one, so don't wait for more
+        if (kind == foreground || !_soon.IsEnabled) _soon.Start();
     }
 
     private IntPtr OnMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)

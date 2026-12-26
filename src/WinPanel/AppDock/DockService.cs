@@ -126,10 +126,7 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         var running = windows.GroupBy(FindOwner).Where(group => group.Key.Length > 0)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<IntPtr>)group.ToList());
 
-        // A menu of the panel has the focus only for a moment, so the app behind it still counts.
-        IntPtr front = AppWindows.Foreground();
-        if (AppWindows.IsOurs(front) && !windows.Contains(front)) front = _front;
-        _front = front;
+        IntPtr front = _front = FindFront(windows);
         var pinned = settings.Current.DockApps!;
         // Running apps keep their place while others come and go.
         var order = pinned.Concat(Apps.Select(app => app.Key).Where(running.ContainsKey)).Concat(running.Keys.Reverse()).Distinct();
@@ -147,6 +144,18 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         if (!isDifferent && apps.SequenceEqual(Apps)) return;
         Apps = apps;
         Changed?.Invoke();
+    }
+
+    /// <summary>The window that people are using.</summary>
+    /// <param name="windows">The ones it can be.</param>
+    public IntPtr FindFront(IReadOnlyCollection<IntPtr> windows)
+    {
+        IntPtr front = AppWindows.Foreground();
+        if (windows.Contains(front) || AppWindows.IsDesktop(front)) return front;
+        IntPtr owner = AppWindows.Owner(front); // a dialog
+        if (windows.Contains(owner)) return owner;
+        // Menus, Start and Alt+Tab have the focus only for a moment, so the app before them still counts.
+        return _front != IntPtr.Zero && !AppWindows.IsMinimized(_front) ? _front : IntPtr.Zero;
     }
 
     private DockApp? GetApp(string key)
