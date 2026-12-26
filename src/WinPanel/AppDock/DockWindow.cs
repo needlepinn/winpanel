@@ -4,7 +4,9 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
@@ -35,9 +37,8 @@ public sealed class DockWindow : Window
     private readonly Border _platter = new();
     private readonly Border _label;
     private readonly TextBlock _labelText = new();
-    private readonly Rectangle _edge = new() { Height = 1, Fill = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) };
     private readonly DispatcherTimer _hideSoon = new() { Interval = TimeSpan.FromMilliseconds(450) };
-    private readonly DispatcherTimer _revealSoon = new() { Interval = TimeSpan.FromMilliseconds(120) };
+    private readonly DispatcherTimer _edgeWatch = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(60) };
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly List<DockItem> _items = [];
     private readonly DockItem _start = new(DockItemKind.Start), _line = new(DockItemKind.Divider), _bin = new(DockItemKind.Bin);
@@ -45,9 +46,10 @@ public sealed class DockWindow : Window
     private EdgeBar? _appBar;
     private GlassSheet? _glass;
     private Rect _glassPicture;
-    private double _zoom, _hidden;
+    private double _zoom;
+    private int _slides, _waited;
     private double _pointer;
-    private bool _isPointerOver, _isRevealed = true, _isMoving, _hasAppeared;
+    private bool _isPointerOver, _isRevealed = true, _isAway, _isSliding, _isMoving, _hasAppeared;
     private DockItem? _hovered, _pressed, _dragged;
     private Point _pressedAt, _dragAt;
     private TimeSpan _lastFrame;
@@ -86,14 +88,11 @@ public sealed class DockWindow : Window
         _stage.Children.Add(_platter);
         _stage.Children.Add(_label);
         Panel.SetZIndex(_label, 2);
-        Content = new Grid { Children = { _stage, _edge } };
-        _edge.VerticalAlignment = VerticalAlignment.Bottom;
+        Content = _stage;
 
         _stage.PreviewMouseMove += OnPointerMove; // a pressed button keeps the other event to itself
         _stage.MouseLeave += (_, _) => OnPointerLeave();
-        _edge.MouseEnter += (_, _) => _revealSoon.Start();
-        _edge.MouseLeave += (_, _) => _revealSoon.Stop();
-        _revealSoon.Tick += (_, _) => Reveal();
+        _edgeWatch.Tick += (_, _) => WatchEdge();
         _hideSoon.Tick += (_, _) => HideNow();
         _glassTimer.Tick += (_, _) => RefreshGlass();
         PreviewMouseLeftButtonDown += OnPress;
@@ -151,7 +150,11 @@ public sealed class DockWindow : Window
             RefreshGlassSoon();
         };
         UpdateStyle();
-        if (AutoHide) (_isRevealed, _hidden) = (false, 1);
+        if (AutoHide)
+        {
+            (_isRevealed, _isAway, _slide.Y) = (false, true, SlideWay);
+            _edgeWatch.Start();
+        }
         Move();
     }
 
@@ -159,7 +162,7 @@ public sealed class DockWindow : Window
     {
         CompositionTarget.Rendering -= OnFrame;
         _hideSoon.Stop();
-        _revealSoon.Stop();
+        _edgeWatch.Stop();
         _glassTimer.Stop();
         _service.Changed -= UpdateItems;
         _service.AttentionWanted -= OnAttention;
@@ -294,9 +297,8 @@ public sealed class DockWindow : Window
         _lastFrame = now;
 
         bool isMoving = false;
-        bool zooms = _isPointerOver && _dragged is null && !_flyouts.IsOpen;
+        bool zooms = !_isSliding && _isPointerOver && _dragged is null && !_flyouts.IsOpen;
         _zoom = Step(_zoom, zooms ? 1 : 0, 0.055);
-        _hidden = Step(_hidden, _isRevealed ? 0 : 1, 0.07);
         foreach (var item in _items)
         {
             item.Presence = Step(item.Presence, item.IsLeaving ? 0 : 1, 0.07);
@@ -331,10 +333,7 @@ public sealed class DockWindow : Window
         double side = Inset - Gap / 2; // half of the margin of the first and last item is in there already
         PlacePlatter(new Rect(left - side, bottom - size - Inset, Math.Max(right - left + 2 * side, 0), size + Inset + PaddingBottom));
         PlaceLabel(bottom - size);
-        _slide.Y = _hidden * (StripHeight + 24);
-        _stage.Visibility = _hidden == 1 || _items.Count == 0 ? Visibility.Hidden : Visibility.Visible;
-        _edge.IsHitTestVisible = !_isRevealed;
-        _edge.Visibility = _isRevealed ? Visibility.Collapsed : Visibility.Visible;
+        _stage.Visibility = _isAway || _items.Count == 0 ? Visibility.Hidden : Visibility.Visible;
 
         if (isMoving || _dragged is not null) return;
         CompositionTarget.Rendering -= OnFrame;
@@ -384,7 +383,7 @@ public sealed class DockWindow : Window
 
     private void PlaceLabel(double iconTop)
     {
-        bool isShown = _settings.Current.DockShowNames && _hovered is not null && _isPointerOver && _dragged is null && !_flyouts.IsOpen && _isRevealed;
+        bool isShown = _settings.Current.DockShowNames && _hovered is not null && _isPointerOver && _dragged is null && !_flyouts.IsOpen && _isRevealed && !_isSliding;
         _label.Opacity = isShown ? 1 : 0;
         if (!isShown) return;
         if (_labelText.Text != _hovered!.Label) _labelText.Text = _hovered.Label;
@@ -464,12 +463,12 @@ public sealed class DockWindow : Window
 
     private void Reveal()
     {
-        _revealSoon.Stop();
+        _edgeWatch.Stop();
         _hideSoon.Stop();
         if (_isRevealed) return;
         RefreshGlass(); // of what is there now
         _isRevealed = true;
-        Move();
+        Slide();
         HideLater(); // in case the pointer never reaches the dock
     }
 
@@ -492,7 +491,58 @@ public sealed class DockWindow : Window
             return;
         }
         _isRevealed = false;
+        _waited = 0;
+        _edgeWatch.Start();
+        Slide();
+    }
+
+    // Asking where the pointer is works even if another window covers the edge.
+    private void WatchEdge()
+    {
+        const int patience = 2; // passing by isn't enough
+        bool isAtEdge = GetCursorPos(out var at) && GetWindowRect(new WindowInteropHelper(this).Handle, out var area)
+            && at.X >= area.Left && at.X < area.Right && at.Y == area.Bottom - 1;
+        _waited = isAtEdge ? _waited + 1 : 0;
+        if (_waited < patience) return;
+        if (_appBar is { IsBehindFullscreen: true }) _services.Fullscreen.CheckSoon(); // perhaps it just ended
+        else Reveal();
+    }
+
+    private double SlideWay => StripHeight + 16; // with its shadow
+
+    private void Slide()
+    {
+        int slide = ++_slides; // turning around makes the one before it end too
+        _isAway = false;
+        _isSliding = true; // icons that grow as the dock slides past the pointer would make it jerk
         Move();
+        if (!Motion.IsOn)
+        {
+            _slide.BeginAnimation(TranslateTransform.YProperty, null);
+            _slide.Y = _isRevealed ? 0 : SlideWay;
+            End();
+            return;
+        }
+        // Drawing the dock again for every step, with its glass and icons, would make it stutter.
+        _stage.CacheMode = new BitmapCache(VisualTreeHelper.GetDpi(this).DpiScaleX);
+        var animation = new DoubleAnimation(_isRevealed ? 0 : SlideWay, TimeSpan.FromMilliseconds(_isRevealed ? 280 : 320))
+        {
+            EasingFunction = new CubicEase { EasingMode = _isRevealed ? EasingMode.EaseOut : EasingMode.EaseInOut },
+        };
+        animation.Completed += (_, _) => { if (slide == _slides) End(); };
+        // After the first picture is ready, so that the slide doesn't start with a jump.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (slide == _slides) _slide.BeginAnimation(TranslateTransform.YProperty, animation);
+        });
+
+        void End()
+        {
+            _stage.CacheMode = null;
+            _isAway = !_isRevealed;
+            _isSliding = false;
+            Move();
+        }
     }
 
     // ---- Pointer
@@ -661,4 +711,8 @@ public sealed class DockWindow : Window
 
     [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT at);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out RECT area);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
 }
