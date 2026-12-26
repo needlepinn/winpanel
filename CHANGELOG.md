@@ -3,6 +3,12 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
+## Unreleased
+
+### Bug fixes
+
+- WinPanel no longer crashes when Windows has no details about the player anymore, such as when it closes.
+
 ## 0.3.0 (2026-12-27)
 
 ### New features
