@@ -107,13 +107,14 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- A menu item with an icon before its text. The Tag is the icon. -->
+        <!-- A menu item with an icon before its text. The Tag is the icon. Panel Settings can hide the icons. -->
+        <Visibility x:Key="MenuIconVisibility">Visible</Visibility>
         <Style x:Key="IconMenuButton" TargetType="Button" BasedOn="{StaticResource MenuButton}">
             <Setter Property="ContentTemplate">
                 <Setter.Value>
                     <DataTemplate>
                         <DockPanel>
-                            <TextBlock Style="{StaticResource Icon}" FontSize="15" Width="26"
+                            <TextBlock Style="{StaticResource Icon}" FontSize="15" Width="26" Visibility="{DynamicResource MenuIconVisibility}"
                                        Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
                             <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
                         </DockPanel>

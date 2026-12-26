@@ -137,6 +137,7 @@ public partial class PanelWindow : Window
         resources["BarFontSize"] = Math.Clamp(current.FontSize, 6, largest);
         resources["TextFont"] = PanelFonts.Get(current.FontFamily);
         double round = Math.Clamp(current.ButtonRoundness, 0, 100) / 100;
+        resources["MenuIconVisibility"] = current.ShowMenuIcons ? Visibility.Visible : Visibility.Collapsed;
         resources["ButtonCorner"] = new CornerRadius(8 * round);
         resources["RowCorner"] = new CornerRadius(12 * round);
         resources["PillCorner"] = new CornerRadius(22 * round);

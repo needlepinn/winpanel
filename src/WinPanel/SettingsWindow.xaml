@@ -226,6 +226,10 @@
                         <TextBlock Text="Popups" Style="{StaticResource PageTitle}"/>
                         <TextBlock Text="Open a popup from the bar to see your changes." Style="{StaticResource Note}" Margin="0,4,0,0"/>
                         <StackPanel x:Name="PopupOptions"/>
+                        <TextBlock Text="Menus" Style="{StaticResource GroupTitle}" Margin="0,24,0,8"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="MenuOptions" Style="{StaticResource Rows}"/>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

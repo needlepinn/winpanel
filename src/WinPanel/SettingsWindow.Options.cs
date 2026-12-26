@@ -61,10 +61,12 @@ public partial class SettingsWindow
 
     private void ShowOptions()
     {
-        AddSwitch("Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
-        AddSwitch("Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
-        AddSwitch("Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
-        AddSwitch("Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);
+        AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
+        AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
+        AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
+        AddSwitch(GeneralOptions, "Battery percentage", s => s.ShowBatteryPercent, (s, on) => s.ShowBatteryPercent = on);
+        AddSwitch(MenuOptions, "Icons", s => s.ShowMenuIcons, (s, on) => s.ShowMenuIcons = on,
+            "Before each item in the logo menu and the right-click menu.");
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);
         ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
@@ -91,12 +93,13 @@ public partial class SettingsWindow
         return new HeaderedContentControl { Style = (Style)FindResource("Row"), Header = name, Tag = about, Content = control };
     }
 
-    private void AddSwitch(string name, Func<PanelSettings, bool> get, Action<PanelSettings, bool> set)
+    private void AddSwitch(Panel panel, string name, Func<PanelSettings, bool> get, Action<PanelSettings, bool> set,
+        string? about = null)
     {
         var box = new CheckBox { Style = (Style)FindResource("Switch"), IsChecked = get(_settings.Current) };
         box.Checked += (_, _) => Change(true);
         box.Unchecked += (_, _) => Change(false);
-        GeneralOptions.Children.Add(CreateRow(name, null, box));
+        panel.Children.Add(CreateRow(name, about, box));
 
         void Change(bool on)
         {
