@@ -260,6 +260,18 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="Extensions" Tag="&#xEA86;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Extensions" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Small programs that add their own button to the bar. They can do anything you can do on this PC, so only turn on ones you trust."
+                                   Style="{StaticResource Note}" Margin="0,4,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="ExtensionOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

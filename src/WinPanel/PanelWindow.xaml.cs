@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.Docking;
+using WinPanel.Extensions;
 using WinPanel.Flyouts;
 using WinPanel.Media;
 using WinPanel.Notifications;
@@ -62,6 +63,7 @@ public partial class PanelWindow : Window
         UpdateMedia();
         _services.Tray.Icons.CollectionChanged += OnTrayChanged;
         UpdateTray();
+        Extensions.ItemsSource = _services.Extensions.Running;
 
         _settings.Changed += OnSettingsChanged;
         _settings.Adjusted += OnSettingsAdjusted;
@@ -113,6 +115,7 @@ public partial class PanelWindow : Window
         _notifications.Changed -= UpdateNotifications;
         _media.Changed -= UpdateMedia;
         _services.Tray.Icons.CollectionChanged -= OnTrayChanged;
+        Extensions.ItemsSource = null;
         _flyouts.Close();
         _appBar?.Dispose();
         base.OnClosed(e);
@@ -357,6 +360,12 @@ public partial class PanelWindow : Window
 
     private void UpdateTray() =>
         TrayButton.Visibility = _services.Tray.Icons.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnExtensionClick(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        _flyouts.Toggle(button, FlyoutAlignment.Right, () => new ExtensionFlyout(_flyouts, (RunningExtension)button.DataContext));
+    }
 
     private void OnTrayClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(TrayButton, FlyoutAlignment.Right, () => new TrayFlyout(_services.Tray));

@@ -18,6 +18,11 @@
     <Version>0.1.0</Version>
   </PropertyGroup>
 
+  <!-- Examples, copied for the user when they first open their extensions folder. -->
+  <ItemGroup>
+    <None Include="..\..\extensions\**" LinkBase="Extensions" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Appearance\LiquidGlass.ps" />
     <Resource Include="Appearance\PreviewBackground.jpg" />

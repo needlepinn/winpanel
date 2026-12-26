@@ -33,6 +33,11 @@ public sealed class PanelSettings
     public bool ShowMedia { get; set; } = true;
     public bool ShowMenuIcons { get; set; } = true;
 
+    private List<string> _extensions = [];
+
+    /// <summary>Folder names of the extensions that may run.</summary>
+    public List<string> Extensions { get => _extensions; set => _extensions = value ?? []; }
+
     /// <summary>Size of everything in popups, in percent.</summary>
     public double PopupSize { get; set; } = 100;
     public double PopupRoundness { get; set; } = 22;

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using Microsoft.Win32;
 using WinPanel.Appearance;
+using WinPanel.Extensions;
 using WinPanel.Media;
 using WinPanel.Notifications;
 using WinPanel.Overview;
@@ -21,6 +22,7 @@ public sealed class PanelServices : IDisposable
     public NotificationCenter Notifications { get; } = new();
     public MediaService Media { get; } = new();
     public TrayService Tray { get; } = new();
+    public ExtensionService Extensions { get; } = new();
     public AppCatalog Apps { get; } = new();
     public Hotkey OverviewKey { get; } = new();
 
@@ -78,6 +80,7 @@ public sealed class PanelServices : IDisposable
         Notifications.IsRunning = Settings.Current.ShowNotifications;
         Media.IsRunning = Settings.Current.ShowMedia;
         Tray.IsRunning = Settings.Current.ShowTrayIcons;
+        Extensions.Run(Settings.Current.Extensions);
     }
 
     // Windows switched between light and dark.
@@ -103,5 +106,6 @@ public sealed class PanelServices : IDisposable
         Notifications.Dispose();
         Media.Dispose();
         Tray.Dispose();
+        Extensions.Dispose();
     }
 }

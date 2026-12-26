@@ -20,7 +20,8 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
   Display opens the same choices as Windows + P for a second screen.
 - **Themes:** dark, light, Nord, Catppuccin Mocha, Solarized Light, or matching Windows, with a choice of accent colors.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
-- **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, and the style. They are on five tabs.
+- **Extensions:** small programs that add their own button and popup to the bar. They are off until you turn them on.
+- **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, themes, the style and extensions.
 - Right-click the panel for Task Manager, settings and quit.
 
 ## Build and run
@@ -54,6 +55,42 @@ Put a JSON file in `%APPDATA%\WinPanel\Themes` (Panel Settings, Style, Open Fold
 The bar uses `background`, popups use `card`, and `accent` marks what is on. The panel works out the other colors, and corrects
 text that would be too hard to read (below 4.5:1).
 
+## Your own extensions
+
+An extension is a folder in `%APPDATA%\WinPanel\Extensions` with an `extension.json`. Panel Settings, Extensions, Open Folder
+opens it, and puts the Disk Space example from [extensions/disk-space](extensions/disk-space) there when it is empty.
+
+```json
+{
+  "name": "Disk Space",
+  "description": "Free space on your drives.",
+  "command": "powershell.exe",
+  "arguments": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "disk-space.ps1"],
+  "interval": 300
+}
+```
+
+The panel runs the command in that folder every `interval` seconds (at least 5), and reads UTF-8 JSON from its output:
+
+```json
+{
+  "text": "147 GB",
+  "icon": "\uEDA2",
+  "tooltip": "Free space on C:",
+  "items": [
+    { "text": "C: 147 GB free of 276 GB", "icon": "\uEDA2", "open": "C:\\" },
+    { "text": "Storage Settings", "icon": "\uE713", "run": ["settings"] }
+  ]
+}
+```
+
+- Everything is optional. Without `text` and `icon`, the button hides.
+- Icons are characters from the Segoe Fluent Icons font.
+- `open` takes a web address or a folder. `run` runs the command again with those arguments added. Rows with neither are plain text.
+- A run may take 30 seconds. Errors show as a warning on the bar, with the error output in the popup. Batch files aren't supported.
+- Turn an extension off and on again after changing its `extension.json`.
+- **Extensions are not sandboxed.** They run as you and can read and change your files, so only turn on ones you trust.
+
 ## Good to know
 
 - The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind fullscreen apps.
@@ -62,8 +99,8 @@ text that would be too hard to read (below 4.5:1).
 - Windows has no liquid glass, so the panel draws its own: it takes a picture of the screen behind, then blurs and bends that.
   Pictures stay in memory and don't follow changes behind them. Popups take one as they open. The bar takes one at the start,
   when the wallpaper, desktop or screen changes, and when you click it.
-- Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and darkness. Windows fixes the blur of acrylic and mica,
-  so only their darkness can change.
+- Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and tint. Windows fixes the blur of acrylic and mica,
+  so only their tint can change.
 - After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.
 - Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
   so the taskbar's airplane icon does not follow it.
