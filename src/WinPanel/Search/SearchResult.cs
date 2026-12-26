@@ -13,6 +13,7 @@ public sealed class SearchResult(string title, string verb, Action run) : INotif
 {
     public const string TopHit = "Top Hit";
 
+    private string? _header;
     private ImageSource? _icon;
     private bool _isIconWanted;
 
@@ -44,7 +45,17 @@ public sealed class SearchResult(string title, string verb, Action run) : INotif
     public bool IsRed { get; init; }
 
     /// <summary>The title above it, for the first one of a section.</summary>
-    public string? Header { get; set; }
+    public string? Header
+    {
+        get => _header;
+        set
+        {
+            if (_header == value) return;
+            _header = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Header)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Note)));
+        }
+    }
 
     public string FullName => (Detail ?? Kind) is { Length: > 0 } note ? $"{Title}, {note}" : Title;
 

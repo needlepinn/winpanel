@@ -27,9 +27,4 @@ public static class SearchMatch
         if (typed.Length > 1 && compare.IsPrefix(initials, typed, Loose)) return 3;
         return typed.Length > 2 && compare.IndexOf(name, typed, Loose) >= 0 ? 4 : null;
     }
-
-    /// <summary>What is left of a name after the typed start of it, or null if it starts with something else.</summary>
-    public static string? Rest(string name, string typed) =>
-        typed.Length > 0 && name.Length > typed.Length && name.StartsWith(typed, StringComparison.CurrentCultureIgnoreCase)
-            ? name[typed.Length..] : null;
 }

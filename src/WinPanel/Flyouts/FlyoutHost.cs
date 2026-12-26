@@ -139,6 +139,15 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         };
 
         card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        if (top is not null && !isMaterial)
+        {
+            // Sizing the window again on every frame while the list grows makes typed letters wait.
+            // The part below the card lets clicks through.
+            window.SizeToContent = SizeToContent.Manual;
+            window.Width = card.DesiredSize.Width;
+            window.Height = Tallest + 2 * margin;
+            card.VerticalAlignment = VerticalAlignment.Top;
+        }
         double cardWidth = card.DesiredSize.Width - 2 * margin;
         double maxLeft = bar.ActualWidth - cardWidth - EdgeGap;
         double left = Math.Max(EdgeGap, Math.Min(cardLeft(cardWidth), maxLeft));
@@ -229,12 +238,14 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         return card;
     }
 
+    /// <summary>Room for flyouts that grow, such as lists.</summary>
+    private double Tallest => 640 * Math.Max(settings.PopupSize / 100, 1);
+
     /// <summary>Puts glass behind the content, over a picture of what is on the screen there now.</summary>
     /// <param name="height">Null if the flyout can grow.</param>
     private void AddGlass(Border card, double left, double top, double width, double? height)
     {
-        // Lists make the flyout grow, so take more than it needs at first.
-        double tallest = height ?? 640 * Math.Max(settings.PopupSize / 100, 1);
+        double tallest = height ?? Tallest;
         if (_open is not null) ScreenPicture.Hide(_open);
         if (_closing is not null) ScreenPicture.Hide(_closing);
 

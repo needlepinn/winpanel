@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -23,6 +24,9 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
     private readonly FlyoutHost _host;
     private readonly Action _leave;
     private readonly DispatcherTimer _pause = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    private readonly ObservableCollection<SearchResult> _rows = [];
+    private DispatcherOperation? _nextShow;
+    private bool _isChangingRows;
     private SearchScope _scope;
     private List<SearchResult> _files = [];
     private bool _hasNoIndex, _isFindingFiles, _hasChosen, _opensWhenFound, _isSettingScope;
@@ -36,12 +40,15 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         _search = search;
         _host = host;
         InitializeComponent();
+        List.ItemsSource = _rows;
         FilesScope.Visibility = hasFiles ? Visibility.Visible : Visibility.Collapsed;
         SettingsScope.Visibility = hasSettings ? Visibility.Visible : Visibility.Collapsed;
         _pause.Tick += (_, _) => _ = FindFilesAsync();
         Loaded += (_, _) =>
         {
             Field.Focus();
+            // The windows of acrylic and mica grow with the list. Doing that on every frame makes typed letters wait.
+            Body.IsSmooth = Window.GetWindow(this) is { AllowsTransparency: true };
             _search.AppsChanged += Show;
             _ = _search.ReadAppsAsync();
         };
@@ -69,7 +76,8 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         _hasChosen = _opensWhenFound = false;
         ShowHint();
         FindFilesSoon();
-        Show();
+        // The letter comes first. Fast typing skips the results in between.
+        _nextShow ??= Dispatcher.BeginInvoke(DispatcherPriority.Background, Show);
     }
 
     // Click would miss screen readers.
@@ -132,8 +140,15 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         _opensWhenFound = false;
     }
 
+    private void ShowNow()
+    {
+        if (_nextShow is not null) Show();
+    }
+
     private void Show()
     {
+        _nextShow?.Abort();
+        _nextShow = null;
         _asked = null;
         string typed = Field.Text.Trim();
         var chosen = _hasChosen ? List.SelectedItem as SearchResult : null;
@@ -144,12 +159,12 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         isOnlyWeb &= list.Count == 0;
         if (_scope == SearchScope.All) list.AddRange(_search.FindWeb(typed));
 
-        List.ItemsSource = list;
+        int kept = chosen is null ? -1 : list.FindIndex(result => result.Title == chosen.Title && result.Detail == chosen.Detail);
         // Something better than the web can still turn up while the files load.
-        List.SelectedItem = list.FirstOrDefault(result => chosen is not null && result.Title == chosen.Title && result.Detail == chosen.Detail)
-            ?? (typed.Length == 0 || (isOnlyWeb && _isFindingFiles) ? null : list.FirstOrDefault());
-        if (list.Count > 0) List.ScrollIntoView(List.SelectedItem ?? list[0]);
-        ShowCompletion();
+        bool hasBest = list.Count > 0 && typed.Length > 0 && !(isOnlyWeb && _isFindingFiles);
+        ShowRows(list, kept >= 0 ? kept : hasBest ? 0 : -1);
+        if (kept > 0) List.ScrollIntoView(List.SelectedItem);
+        else (List.Template.FindName("Scroller", List) as ScrollViewer)?.ScrollToTop();
 
         Message.Text = list.Count > 0 || _isFindingFiles ? ""
             : _scope == SearchScope.Files && _hasNoIndex ? "Files can't be found while the Windows Search service is off."
@@ -162,35 +177,47 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
             ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Replaces only the rows that are different. Drawing all of them again takes too long to do for every letter.</summary>
+    private void ShowRows(IReadOnlyList<SearchResult> list, int selected)
+    {
+        _isChangingRows = true;
+        List.SelectedIndex = -1;
+        while (_rows.Count > list.Count) _rows.RemoveAt(_rows.Count - 1);
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (i == _rows.Count) _rows.Add(list[i]);
+            else if (IsSame(_rows[i], list[i])) _rows[i].Header = list[i].Header;
+            else _rows[i] = list[i];
+        }
+        List.SelectedIndex = selected;
+        _isChangingRows = false;
+        ShowSelected();
+
+        static bool IsSame(SearchResult a, SearchResult b) =>
+            a == b || (a.Title == b.Title && a.Id == b.Id && a.Path == b.Path && (a.Id ?? a.Path) is not null);
+    }
+
     private void OnSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isChangingRows) ShowSelected();
+    }
+
+    private void ShowSelected()
     {
         var result = List.SelectedItem as SearchResult;
         Keys.Visibility = result is null ? Visibility.Collapsed : Visibility.Visible;
         if (result is null) return;
         Keys.Text = _asked is not null ? $"Press Enter to {_asked.Title.ToLower()}, or Esc to go back"
             : $"Enter to {result.Verb}" + (result.Path is null ? "" : "     Ctrl + Enter to show it in its folder");
-        ShowCompletion();
         // The field keeps the focus, so screen readers don't notice the selection by themselves.
         UIElementAutomationPeer.FromElement(Field)?.RaiseNotificationEvent(AutomationNotificationKind.Other,
             AutomationNotificationProcessing.MostRecent, result.FullName, "search-selection");
     }
 
-    /// <summary>Shows the rest of the selected name after what was typed.</summary>
-    private void ShowCompletion()
-    {
-        string typed = Field.Text;
-        string? rest = _asked is null && Field.CaretIndex == typed.Length && List.SelectedItem is SearchResult result
-            ? SearchMatch.Rest(result.Title, typed) : null;
-        // A long text scrolls inside the field, and then they would not line up.
-        if (typed.Length > 30) rest = null;
-        (Typed.Text, Rest.Text) = rest is null ? ("", "") : (typed, rest);
-    }
-
-    private void OnCaretMoved(object sender, RoutedEventArgs e) => ShowCompletion();
-
     private void OnKey(object sender, KeyEventArgs e)
     {
         bool isCtrl = Keyboard.Modifiers == ModifierKeys.Control, isInField = Field.IsKeyboardFocused;
+        if (e.Key is Key.Down or Key.Up or Key.PageDown or Key.PageUp or Key.Enter) ShowNow();
         switch (e.Key)
         {
             case Key.Down: Move(1); break;
@@ -202,10 +229,6 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
             case Key.Enter when List.SelectedItem is SearchResult { Path: { } path } && isCtrl: ShowInFolder(path); break;
             case Key.Enter when List.SelectedItem is SearchResult result: Open(result); break;
             case Key.Enter: _opensWhenFound = _isFindingFiles; break;
-            case Key.Tab or Key.Right when isInField && Rest.Text.Length > 0 && Keyboard.Modifiers == ModifierKeys.None:
-                Field.Text = ((SearchResult)List.SelectedItem).Title;
-                Field.CaretIndex = Field.Text.Length;
-                break;
             case Key.D1 when isCtrl: Toggle(AppsScope, SearchScope.Apps); break;
             case Key.D2 when isCtrl: Toggle(FilesScope, SearchScope.Files); break;
             case Key.D3 when isCtrl: Toggle(SettingsScope, SearchScope.Settings); break;
@@ -265,9 +288,7 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         {
             Glyph = result.Glyph, IsRed = true, Detail = "Open apps will close. Save your work first.",
         };
-        List.ItemsSource = new[] { question };
-        List.SelectedIndex = 0;
-        ShowCompletion();
+        ShowRows([question], 0);
     }
 
     private void ShowInFolder(string path)
