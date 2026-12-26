@@ -4,6 +4,7 @@ using System.Windows;
 using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.AppDock;
+using WinPanel.Crashes;
 using WinPanel.Docking;
 using WinPanel.Extensions;
 using WinPanel.Media;
@@ -22,6 +23,7 @@ public sealed class PanelServices : IDisposable
     private SettingsWindow? _settingsWindow;
 
     public SettingsStore Settings { get; }
+    public CrashLog Log { get; }
     public VirtualDesktopService Desktops { get; } = new();
     public NotificationCenter Notifications { get; } = new();
     public MediaService Media { get; } = new();
@@ -37,9 +39,10 @@ public sealed class PanelServices : IDisposable
     public event Action<Window>? BarPressed;
 
     // Listens before any bar does, so the resources are ready when the bars update.
-    public PanelServices(SettingsStore settings)
+    public PanelServices(SettingsStore settings, CrashLog log)
     {
         Settings = settings;
+        Log = log;
         Dock = new DockService(settings);
         Search = new SearchService(settings, OpenSettings);
         Keys.Pressed += number => Application.Current?.Dispatcher.BeginInvoke(() => ShowDesktop(number));
@@ -60,7 +63,7 @@ public sealed class PanelServices : IDisposable
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(Settings, Search, Keys);
+            _settingsWindow = new SettingsWindow(Settings, Search, Keys, Log);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }

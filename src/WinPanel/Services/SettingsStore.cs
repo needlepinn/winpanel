@@ -83,6 +83,17 @@ public sealed class PanelSettings
     public bool ShowMedia { get; set; } = true;
     public bool ShowMenuIcons { get; set; } = true;
 
+    /// <summary>Asks to report it if the panel didn't close normally last time.</summary>
+    public bool AskAfterCrash { get; set; } = true;
+
+    /// <summary>For crash reports: what was turned on, without anything personal.</summary>
+    public string DescribeFeatures()
+    {
+        (string Name, bool IsOn)[] features = [("dock", HasDock), ("hidden taskbar", HasNoTaskbar), ("search", HasSearch),
+            ("notifications", ShowNotifications), ("tray icons", ShowTrayIcons), ("media", ShowMedia), ("extensions", Extensions.Count > 0)];
+        return $"{Style}, with {string.Join(", ", features.Where(feature => feature.IsOn).Select(feature => feature.Name))}";
+    }
+
     private List<string> _extensions = [];
 
     /// <summary>Folder names of the extensions that may run.</summary>

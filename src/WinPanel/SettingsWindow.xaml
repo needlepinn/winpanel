@@ -374,6 +374,15 @@
                                 </HeaderedContentControl>
                             </StackPanel>
                         </Border>
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <StackPanel x:Name="CrashOptions" Style="{StaticResource Rows}"/>
+                                <HeaderedContentControl Style="{StaticResource Row}" Header="Logs"
+                                                        Tag="When WinPanel started, closed and crashed. They stay on this PC.">
+                                    <Button Content="Open Folder" Click="OnOpenLogs"/>
+                                </HeaderedContentControl>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
