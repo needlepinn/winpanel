@@ -89,7 +89,7 @@ The status icons open GNOME-inspired quick settings:
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,
   Solarized Light, or matching Windows, with a choice of accent colors.
 - **Extensions (experimental):** turn extensions on or off.
-- **About:** the version, author and license.
+- **About:** the version, author and license, the logs, and whether WinPanel asks to report crashes.
 
 ![The Style page of Panel Settings](docs/screenshots/panel-settings.png)
 
@@ -205,6 +205,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   taskbar's class name in front of the real one, reads what apps say about their icons, and passes every message on. At the start it
   asks running apps to add their icons again. Apps that run as administrator don't hear that, so their icons appear after they
   restart. Turning tray icons off in Panel Settings removes the window. That part is in the `Tray` folder.
+- If WinPanel closed unexpectedly, it asks at the next start whether you want to report it. GitHub then opens in your browser with a
+  report that you can read and change, and nothing is sent until you submit it. File paths, your user name and the PC's name are left
+  out. The log is in `%APPDATA%\WinPanel\Logs` and stays on your PC. This also happens after you end WinPanel in Task Manager.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Win + number normally opens apps from the Windows taskbar. To take it over, `Services/WindowsKeys.cs` filters the keyboard. It
   only looks for the number keys and the Windows key, and keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so

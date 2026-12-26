@@ -1,7 +1,9 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
+using WinPanel.Crashes;
 
 namespace WinPanel.Docking;
 
@@ -80,13 +82,17 @@ public sealed class TaskbarHider : IDisposable
     /// <summary>What the second process does.</summary>
     public static void Guard(int panel, string stateFile)
     {
+        int? exitCode = null;
         try
         {
             using var process = Process.GetProcessById(panel);
+            _ = process.SafeHandle; // without it, Windows forgets the exit code
             process.WaitForExit();
+            exitCode = process.ExitCode;
         }
-        catch (ArgumentException) { } // it has ended already
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception) { } // it has ended already
         WindowsTaskbar.Show(stateFile);
+        CrashLog.RecordExit(Path.GetDirectoryName(stateFile)!, panel, exitCode);
     }
 
     private delegate void WinEventCallback(IntPtr hook, uint type, IntPtr window, int item, int child, uint thread, uint time);
