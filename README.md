@@ -213,7 +213,8 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which
   passes the desktops in between. That part is isolated in `Services/VirtualDesktopService.cs`.
 - Windows only slides to the desktop beside the current one. For the others, `Appearance/DesktopSlide.cs` covers the screen with
-  a picture of the old desktop and slides one of the new desktop in. The pictures stay in memory only, until the slide ends.
+  live previews of the windows on both desktops, like the ones in Alt+Tab, and moves those while Windows switches behind them.
+  The wallpaper under them is prepared in advance by `Appearance/Wallpapers.cs` and stays in memory only.
 
 ## License
 
