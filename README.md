@@ -9,6 +9,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
   brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
   networks and pair Bluetooth devices.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
+- **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, and the style. They are on five tabs.
 - Right-click the panel for settings and quit.
 
 ## Build and run
