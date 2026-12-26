@@ -4,7 +4,7 @@
              xmlns:appearance="clr-namespace:WinPanel.Appearance" Width="220">
     <appearance:SmoothHeight>
     <Grid VerticalAlignment="Top">
-        <StackPanel x:Name="Actions">
+        <StackPanel x:Name="Actions" KeyboardNavigation.DirectionalNavigation="Cycle">
             <Button Style="{StaticResource MenuButton}" Content="About This PC" Click="OnAbout"/>
             <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
             <Button Style="{StaticResource MenuButton}" Content="Windows Settings…" Click="OnWindowsSettings"/>

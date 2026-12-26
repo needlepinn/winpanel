@@ -39,13 +39,33 @@
             </DrawingImage.Drawing>
         </DrawingImage>
 
+        <!-- WPF only shows these when the keyboard moved the focus. -->
+        <Style x:Key="FocusRing" TargetType="Control">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="{StaticResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource ButtonCorner}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PillFocusRing" TargetType="Control">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="{StaticResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource PillCorner}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="FlatButton" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="FontFamily" Value="{DynamicResource TextFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -60,9 +80,6 @@
                             </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Tint" Property="Background" Value="{StaticResource HoverBrush}"/>
-                            </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Tint" Property="Background" Value="{StaticResource PressedBrush}"/>
                             </Trigger>
@@ -97,7 +114,7 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ButtonBase">
@@ -112,9 +129,6 @@
                             </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Tint" Property="Background" Value="{StaticResource HoverBrush}"/>
-                            </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Tint" Property="Background" Value="{StaticResource HoverBrush}"/>
                             </Trigger>
@@ -162,7 +176,7 @@
             <Setter Property="LargeChange" Value="10"/>
             <Setter Property="IsMoveToPointEnabled" Value="True"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">

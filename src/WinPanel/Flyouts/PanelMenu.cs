@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace WinPanel.Flyouts;
 
@@ -9,7 +11,13 @@ public sealed class PanelMenu : StackPanel
     public PanelMenu(FlyoutHost host, Action openSettings, Action quit)
     {
         Width = 180;
+        KeyboardNavigation.SetDirectionalNavigation(this, KeyboardNavigationMode.Cycle);
         Add("Panel Settings…", openSettings);
+        Children.Add(new Separator
+        {
+            Background = (Brush)Application.Current.FindResource("CardBorderBrush"),
+            Margin = new Thickness(8, 4, 8, 4),
+        });
         Add("Quit WinPanel", quit);
 
         void Add(string text, Action action)

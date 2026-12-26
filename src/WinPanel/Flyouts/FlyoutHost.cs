@@ -129,7 +129,14 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         {
             if (_open == window && !window.IsActive) Close();
         });
-        window.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
+        window.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) Close();
+            // Nothing has the focus at first, so the arrow keys need a place to start.
+            else if (e.Key is Key.Down or Key.Up && Keyboard.FocusedElement == window)
+                e.Handled = content.MoveFocus(new TraversalRequest(
+                    e.Key == Key.Down ? FocusNavigationDirection.First : FocusNavigationDirection.Last));
+        };
 
         var previous = _open;
         _open = window;
