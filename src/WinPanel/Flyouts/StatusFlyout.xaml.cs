@@ -98,6 +98,8 @@ public partial class StatusFlyout : UserControl
             Describe(NightLightToggle, $"Night Light: {NightLightState.Text}", status.NightLightOn is null
                 ? "The panel can't read this in your version of Windows" : "Warmer colors for the evening");
         }
+        DisplayName.Text = status.Display is { } mode ? DisplayService.NameOf(mode) : "Choose a Mode";
+        Describe(DisplayButton, $"Display: {DisplayName.Text}", "Choose how to use a second screen");
 
         BrightnessRow.Visibility = status.Brightness is null ? Visibility.Collapsed : Visibility.Visible;
         // A reading that started before the last change would make the slider jump back.
@@ -196,6 +198,13 @@ public partial class StatusFlyout : UserControl
 
     private void OnWifiNetworks(object sender, RoutedEventArgs e) => OpenPage(new WifiSource());
     private void OnBluetoothDevices(object sender, RoutedEventArgs e) => OpenPage(new BluetoothSource());
+    private void OnDisplay(object sender, RoutedEventArgs e)
+    {
+        var page = new DisplayPage(_host.Close);
+        page.BackRequested += ShowMain;
+        ShowPage(page);
+    }
+
     private void OnAccount(object sender, RoutedEventArgs e) => Open(() => WindowsSettings.Open("yourinfo"));
     private void OnSettings(object sender, RoutedEventArgs e) => Open(() => WindowsSettings.Open(""));
 
