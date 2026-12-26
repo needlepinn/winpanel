@@ -69,12 +69,23 @@
         </Style>
 
         <Style x:Key="Switch" TargetType="CheckBox">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style TargetType="Control">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Border BorderBrush="White" BorderThickness="2" CornerRadius="14"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Focus" Padding="2" CornerRadius="13" BorderThickness="2" BorderBrush="Transparent"
-                                Background="Transparent">
+                        <Border Padding="4" Background="Transparent">
                             <Grid Width="40" Height="20">
                                 <Border CornerRadius="10" BorderThickness="1" BorderBrush="#99FFFFFF" Background="#19000000"/>
                                 <Border CornerRadius="10" Background="{DynamicResource AccentFillColorDefaultBrush}"
@@ -90,9 +101,6 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Knob" Property="Width" Value="14"/>
                                 <Setter TargetName="Knob" Property="Height" Value="14"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Focus" Property="BorderBrush" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -121,7 +129,7 @@
         <!-- Tag is the icon. -->
         <Style TargetType="TabItem">
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
@@ -133,18 +141,12 @@
                             <Border Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsSelected}"/>
-                            <Border x:Name="Focus" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent"/>
                             <StackPanel Orientation="Horizontal" Margin="14,0">
                                 <TextBlock Style="{StaticResource Icon}" FontSize="16" Width="30"
                                            Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
                                 <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Focus" Property="BorderBrush" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -185,8 +187,8 @@
                                     <Image x:Name="Preview" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Border>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                                    <Button x:Name="ResetButton" Content="Use built-in" Margin="0,0,8,0" Click="OnResetLogo"/>
-                                    <Button Content="Choose image…" Click="OnChooseLogo"/>
+                                    <Button x:Name="ResetButton" Content="Use Built-In" Margin="0,0,8,0" Click="OnResetLogo"/>
+                                    <Button Content="Choose Image…" Click="OnChooseLogo"/>
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
                                     <TextBlock Text="Logo" FontSize="14"/>

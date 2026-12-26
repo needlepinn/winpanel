@@ -12,6 +12,7 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsStore _settings;
     private bool _showingStartup;
+    private static int _lastPage; // opens again where it was left
 
     public SettingsWindow(SettingsStore settings)
     {
@@ -22,9 +23,14 @@ public partial class SettingsWindow : Window
         ShowStyle();
         ShowOptions();
         ShowFonts();
+        Tabs.SelectedIndex = _lastPage;
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _saveSoon.Tick += (_, _) => SaveNow();
-        Closed += (_, _) => { if (_saveSoon.IsEnabled) SaveNow(); };
+        Closed += (_, _) => 
+        {
+            _lastPage = Tabs.SelectedIndex;
+            if (_saveSoon.IsEnabled) SaveNow();
+        };
     }
 
     private void ShowLogo()
