@@ -246,32 +246,41 @@ public partial class PanelWindow : Window
         if (desktops.SequenceEqual(_shownDesktops)) return;
         _shownDesktops = desktops;
 
-        Desktops.Children.Clear();
-        foreach (var desktop in desktops)
+        // Reuse the dots, so that they can grow, shrink and change color.
+        while (Desktops.Children.Count > desktops.Count) Desktops.Children.RemoveAt(desktops.Count);
+        for (int i = 0; i < desktops.Count; i++)
         {
-            var button = new Button
-            {
-                Style = (Style)FindResource("BarButton"),
-                Padding = new Thickness(6, 0, 6, 0),
-                ToolTip = desktop.Name,
-                Content = new Border
-                {
-                    Width = desktop.IsCurrent ? _dotSize * 3.5 : _dotSize,
-                    Height = _dotSize,
-                    CornerRadius = new CornerRadius(_dotSize / 2),
-                    Background = (Brush)FindResource(desktop.IsCurrent ? "TextBrush" : "MutedTextBrush"),
-                },
-            };
+            var desktop = desktops[i];
+            if (i == Desktops.Children.Count) Desktops.Children.Add(CreateDesktopButton());
+            var button = (Button)Desktops.Children[i];
+            button.Tag = desktop.Id;
+            button.ToolTip = desktop.Name;
             AutomationProperties.SetName(button, desktop.IsCurrent ? $"{desktop.Name}, current" : desktop.Name);
-            button.Click += async (_, _) =>
-            {
-                _flyouts.Close();
-                await _desktops.SwitchToAsync(desktop.Id);
-            };
-            Desktops.Children.Add(button);
+
+            var dot = (Border)button.Content;
+            dot.Height = _dotSize;
+            dot.CornerRadius = new CornerRadius(_dotSize / 2);
+            Motion.To(dot, WidthProperty, desktop.IsCurrent ? _dotSize * 3.5 : _dotSize, 220);
+            var color = (SolidColorBrush)FindResource(desktop.IsCurrent ? "TextBrush" : "MutedTextBrush");
+            Motion.To((SolidColorBrush)dot.Background, color.Color, 220);
         }
     }
 
+    private Button CreateDesktopButton()
+    {
+        var button = new Button
+        {
+            Style = (Style)FindResource("BarButton"),
+            Padding = new Thickness(6, 0, 6, 0),
+            Content = new Border { Width = 0, Background = new SolidColorBrush(Colors.Transparent) },
+        };
+        button.Click += async (_, _) =>
+        {
+            _flyouts.Close();
+            await _desktops.SwitchToAsync((Guid)button.Tag);
+        };
+        return button;
+    }
     private async void OnDesktopsWheel(object sender, MouseWheelEventArgs e)
     {
         int current = _shownDesktops.ToList().FindIndex(d => d.IsCurrent);
