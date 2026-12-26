@@ -11,7 +11,8 @@ lists what is new in each version.
 
 - **Logo button:** opens a menu with About This PC, Task Manager, settings, lock, sleep, restart and shut down. Choose your own
   logo in Panel Settings.
-- **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
+- **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot, scroll over them, or
+  press Win + the number of a desktop to switch.
 - **Clock:** opens a calendar.
 - **Media:** the title of what is playing, with a popup to pause, skip and move through it. It controls the same player as the
   media keys on your keyboard.
@@ -82,6 +83,7 @@ The status icons open GNOME-inspired quick settings:
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
   margins, padding and corners.
 - **Search:** turn it on or off, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
+- **Keymaps:** every shortcut in one list, and a switch for Win + number.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,
@@ -204,6 +206,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   asks running apps to add their icons again. Apps that run as administrator don't hear that, so their icons appear after they
   restart. Turning tray icons off in Panel Settings removes the window. That part is in the `Tray` folder.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
+- Win + number normally opens apps from the Windows taskbar. To take it over, `Services/NumberKeys.cs` filters the keyboard. It
+  only looks for the number keys and keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
+  there they still open taskbar apps.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.
 

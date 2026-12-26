@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:appearance="clr-namespace:WinPanel.Appearance"
-        Title="Panel Settings" Icon="winpanel.ico" Width="824" Height="640" MinWidth="824" MinHeight="360"
+        Title="Panel Settings" Icon="winpanel.ico" Width="824" Height="640" MinWidth="824" MinHeight="480"
         WindowStartupLocation="CenterScreen" ThemeMode="Dark" Foreground="{DynamicResource SettingsText}">
     <Window.Resources>
         <!-- The code replaces these for a light theme. -->
@@ -30,6 +30,17 @@
             <Setter Property="Padding" Value="9,2"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Background" Value="{DynamicResource CardLine}"/>
+        </Style>
+
+        <Style x:Key="KeyCap" TargetType="Border">
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="MinWidth" Value="26"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="7,0"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="Background" Value="{DynamicResource CardLine}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardLine}"/>
+            <Setter Property="BorderThickness" Value="1,1,1,2"/>
         </Style>
 
         <Style x:Key="Page" TargetType="ScrollViewer">
@@ -235,6 +246,18 @@
                         <Border Style="{StaticResource Card}">
                             <StackPanel x:Name="ResultOptions" Style="{StaticResource Rows}"/>
                         </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Keymaps" Tag="&#xE765;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Keymaps" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Every shortcut that works with the panel." Style="{StaticResource Note}" Margin="0,4,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="KeymapOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                        <StackPanel x:Name="KeymapLists"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

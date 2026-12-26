@@ -10,10 +10,14 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Search:** press Alt + Space, or click the search icon on the bar, to find apps, open windows, files, Windows settings and
   actions from one field. It also calculates, converts units and starts a web search.
 - **Search page in Panel Settings:** choose the shortcut, what search finds and the search engine.
+- **Win + number:** press Win + 1 to 9 to go to that virtual desktop, and Win + 0 for the tenth.
+- **Keymaps page in Panel Settings:** lists every shortcut.
 
 ### Known limits
 
 - Alt + Space no longer opens the menu of a window while search uses it. Choose another shortcut to get that back.
+- Win + number no longer opens apps from the Windows taskbar. Turn that off on the Keymaps page to get it back. While an app that
+  runs as administrator is in front, Windows still opens the taskbar apps.
 - Files are found by name only, and only in the places that Windows Search indexes.
 
 ## 0.2.0 (2026-12-26)
