@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="320">
     <StackPanel Margin="6">
         <DockPanel>
-            <Border Width="72" Height="72" CornerRadius="10" Background="{StaticResource HoverBrush}" Margin="0,0,12,0">
+            <Border Width="72" Height="72" CornerRadius="10" Background="{DynamicResource HoverBrush}" Margin="0,0,12,0">
                 <Grid>
                     <TextBlock Style="{StaticResource Icon}" FontSize="26" Text="&#xE8D6;" HorizontalAlignment="Center"/>
                     <Border x:Name="Art" CornerRadius="10"/>
@@ -29,7 +29,7 @@
                 <TextBlock Style="{StaticResource Icon}" FontSize="16" Text="&#xE892;"/>
             </Button>
             <Button x:Name="PlayButton" Style="{StaticResource FlatButton}" Width="48" Height="40" Padding="0" Margin="8,0" HorizontalContentAlignment="Center"
-                    Background="{StaticResource HoverBrush}" Click="OnToggle">
+                    Background="{DynamicResource HoverBrush}" Click="OnToggle">
                 <TextBlock x:Name="PlayIcon" Style="{StaticResource Icon}" FontSize="18"/>
             </Button>
             <Button x:Name="NextButton" Style="{StaticResource FlatButton}" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center"

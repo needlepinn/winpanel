@@ -8,7 +8,17 @@ namespace WinPanel;
 /// <summary>Loads the user's logo, or the built-in one when none is set or it can't be read.</summary>
 public static class LogoImage
 {
-    public static ImageSource BuiltIn => (ImageSource)Application.Current.FindResource("BuiltInLogo");
+    /// <summary>In the text color of the theme.</summary>
+    public static ImageSource BuiltIn
+    {
+        get
+        {
+            var shape = (Geometry)Application.Current.FindResource("BuiltInLogo");
+            var image = new DrawingImage(new GeometryDrawing((Brush)Application.Current.FindResource("TextBrush"), null, shape));
+            image.Freeze();
+            return image;
+        }
+    }
 
     public static ImageSource Load(string? path) => TryLoad(path) ?? BuiltIn;
 

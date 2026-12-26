@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.Services;
@@ -12,12 +13,14 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsStore _settings;
     private bool _showingStartup;
+    private ThemeMode? _shownMode;
     private static int _lastPage; // opens again where it was left
 
     public SettingsWindow(SettingsStore settings)
     {
         _settings = settings;
         InitializeComponent();
+        Themes.Reload(); // files may have changed
         ShowStartup();
         ShowLogo();
         ShowStyle();
@@ -26,11 +29,31 @@ public partial class SettingsWindow : Window
         Tabs.SelectedIndex = _lastPage;
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         _saveSoon.Tick += (_, _) => SaveNow();
-        Closed += (_, _) => 
+        SourceInitialized += (_, _) => FollowTheme(); // WPF ignores a change of mode before this
+        _settings.Changed += FollowTheme;
+        _settings.Adjusted += FollowTheme;
+        Closed += (_, _) =>
         {
+            _settings.Changed -= FollowTheme;
+            _settings.Adjusted -= FollowTheme;
             _lastPage = Tabs.SelectedIndex;
             if (_saveSoon.IsEnabled) SaveNow();
         };
+    }
+
+    // Light or dark like the panel. The rest of the look is Windows' own, so that it always works to repair a theme.
+    private void FollowTheme()
+    {
+        ShowPreview();
+        var mode = PanelStyles.IsLight ? ThemeMode.Light : ThemeMode.Dark;
+        if (_shownMode == mode) return;
+        _shownMode = mode;
+        ThemeMode = mode;
+        bool isLight = mode == ThemeMode.Light;
+        Resources["SettingsText"] = new SolidColorBrush(isLight ? Contrast.NearBlack : Colors.White);
+        Resources["CardFill"] = new SolidColorBrush(isLight ? Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF));
+        Resources["CardLine"] = new SolidColorBrush(isLight ? Color.FromArgb(0x14, 0, 0, 0) : Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF));
+        ShowLogo();
     }
 
     private void ShowLogo()
@@ -68,7 +91,7 @@ public partial class SettingsWindow : Window
 
     private static readonly StyleOption[] StyleOptionList =
     [
-        new(PanelStyle.Opaque, "Opaque", "A solid dark color."),
+        new(PanelStyle.Opaque, "Opaque", "A solid color."),
         new(PanelStyle.Acrylic, "Acrylic", "Frosted, and shows what is behind it. Windows fixes how strong the blur is."),
         new(PanelStyle.Mica, "Mica", "Solid, with a tint from your wallpaper."),
         new(PanelStyle.LiquidGlass, "Liquid glass", "Blurred, with edges that bend light. You can adjust all of it."),

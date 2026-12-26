@@ -43,7 +43,7 @@ public sealed class WindowMaterial
         DwmExtendFrameIntoClientArea(_hwnd, ref margins);
 
         const int none = 1, mica = 2, acrylic = 3, square = 1, large = 2, small = 3, noBorder = unchecked((int)0xFFFFFFFE);
-        SetAttribute(DarkMode, 1);
+        SetAttribute(DarkMode, PanelStyles.IsLight ? 0 : 1);
         SetAttribute(BackdropType, style switch
         {
             PanelStyle.Mica => mica,

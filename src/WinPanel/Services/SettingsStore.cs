@@ -42,6 +42,12 @@ public sealed class PanelSettings
 
     public PanelStyle Style { get; set; }
 
+    /// <summary>Name of a theme, or "Match Windows".</summary>
+    public string Theme { get; set; } = Themes.Default;
+
+    /// <summary>Name of an accent color, or null for the theme's own.</summary>
+    public string? Accent { get; set; }
+
     /// <summary>How dark the tint over the material is, in percent.</summary>
     public double AcrylicTint { get; set; } = 45;
     public double MicaTint { get; set; } = 15;

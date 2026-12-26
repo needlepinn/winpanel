@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using Microsoft.Win32;
 using WinPanel.Appearance;
 using WinPanel.Media;
 using WinPanel.Notifications;
@@ -36,6 +37,7 @@ public sealed class PanelServices : IDisposable
         settings.Changed += ApplySettings;
         settings.Adjusted += ApplySettings;
         SystemParameters.StaticPropertyChanged += OnSystemChanged;
+        SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         _ = DeviceStatus.ReadAsync(); // ready before the status flyout first opens
         _ = Apps.RefreshAsync(); // and this before the overview does
     }
@@ -78,6 +80,13 @@ public sealed class PanelServices : IDisposable
         Tray.IsRunning = Settings.Current.ShowTrayIcons;
     }
 
+    // Windows switched between light and dark.
+    private void OnPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category == UserPreferenceCategory.General && Settings.Current.Theme == Themes.MatchWindows)
+            Application.Current.Dispatcher.BeginInvoke(Settings.ShowAdjustment);
+    }
+
     private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SystemParameters.HighContrast)) ApplySettings();
@@ -86,6 +95,7 @@ public sealed class PanelServices : IDisposable
     public void Dispose()
     {
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
+        SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         _settingsWindow?.Close();
         _overview?.Close();
         OverviewKey.Dispose();

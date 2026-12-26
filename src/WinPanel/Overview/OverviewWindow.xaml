@@ -5,7 +5,7 @@
         xmlns:appearance="clr-namespace:WinPanel.Appearance"
         Title="Overview" WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"
         ShowInTaskbar="False" Topmost="True" Background="Transparent" UseLayoutRounding="True"
-        Foreground="{StaticResource TextBrush}" FontFamily="{DynamicResource TextFont}" FontSize="13">
+        Foreground="{DynamicResource TextBrush}" FontFamily="{DynamicResource TextFont}" FontSize="13">
     <Window.Resources>
         <!-- The code sets these to fit the windows on the screen. -->
         <sys:Double x:Key="TileWidth">320</sys:Double>
@@ -18,9 +18,9 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Grid Background="Transparent">
-                            <Border Background="{StaticResource HoverBrush}" CornerRadius="{DynamicResource RowCorner}"
+                            <Border Background="{DynamicResource HoverBrush}" CornerRadius="{DynamicResource RowCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
-                            <Border Background="{StaticResource PressedBrush}" CornerRadius="{DynamicResource RowCorner}"
+                            <Border Background="{DynamicResource PressedBrush}" CornerRadius="{DynamicResource RowCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsSelected}"/>
                             <ContentPresenter/>
                         </Grid>
@@ -32,7 +32,7 @@
         <Style x:Key="ItemList" TargetType="ListBox">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="ItemContainerStyle" Value="{StaticResource Item}"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
             <Setter Property="Template">
@@ -67,15 +67,15 @@
             </Grid.RowDefinitions>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Border Width="420" Height="44" CornerRadius="{DynamicResource PillCorner}" Background="{StaticResource HoverBrush}">
+                <Border Width="420" Height="44" CornerRadius="{DynamicResource PillCorner}" Background="{DynamicResource HoverBrush}">
                     <DockPanel Margin="16,0">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="0,0,12,0"/>
                         <Grid>
                             <TextBlock x:Name="Hint" Text="Search apps and windows" FontSize="15" VerticalAlignment="Center" Margin="2,0,0,0"
                                        Foreground="{DynamicResource MutedTextBrush}"/>
                             <TextBox x:Name="Search" FontSize="15" VerticalAlignment="Center" BorderThickness="0" Background="Transparent"
-                                     Foreground="{StaticResource TextBrush}" CaretBrush="{StaticResource TextBrush}"
-                                     SelectionBrush="{StaticResource AccentBrush}" TextChanged="OnSearchChanged"
+                                     Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
+                                     SelectionBrush="{DynamicResource AccentBrush}" TextChanged="OnSearchChanged"
                                      AutomationProperties.Name="Search apps and windows">
                                 <TextBox.Template>
                                     <ControlTemplate TargetType="TextBox">

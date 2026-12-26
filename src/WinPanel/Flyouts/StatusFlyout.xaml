@@ -17,7 +17,7 @@
                             </StackPanel>
                         </DockPanel>
                     </ToggleButton>
-                    <Button Style="{StaticResource PillArrow}" Click="OnWifiNetworks"
+                    <Button Style="{StaticResource PillArrow}" Click="OnWifiNetworks" Foreground="{Binding Foreground, ElementName=WifiToggle}"
                             ToolTip="Choose a network" AutomationProperties.Name="Choose a Wi-Fi network"/>
                 </Grid>
                 <Grid Margin="4">
@@ -31,7 +31,7 @@
                             </StackPanel>
                         </DockPanel>
                     </ToggleButton>
-                    <Button Style="{StaticResource PillArrow}" Click="OnBluetoothDevices"
+                    <Button Style="{StaticResource PillArrow}" Click="OnBluetoothDevices" Foreground="{Binding Foreground, ElementName=BluetoothToggle}"
                             ToolTip="Choose a device" AutomationProperties.Name="Choose a Bluetooth device"/>
                 </Grid>
                 <ToggleButton x:Name="AirplaneToggle" Style="{StaticResource PillToggle}" Padding="16,0" Margin="4"

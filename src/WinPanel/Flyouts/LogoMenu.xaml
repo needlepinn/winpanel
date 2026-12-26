@@ -6,11 +6,11 @@
     <Grid VerticalAlignment="Top">
         <StackPanel x:Name="Actions" KeyboardNavigation.DirectionalNavigation="Cycle">
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE946;" Content="About This PC" Click="OnAbout"/>
-            <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
+            <Separator Background="{DynamicResource CardBorderBrush}" Margin="8,4"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE9D9;" Content="Task Manager" Click="OnTaskManager"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE713;" Content="Windows Settings…" Click="OnWindowsSettings"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE771;" Content="Panel Settings…" Click="OnPanelSettings"/>
-            <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
+            <Separator Background="{DynamicResource CardBorderBrush}" Margin="8,4"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE72E;" Content="Lock Screen" Click="OnLock"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE708;" Content="Sleep" Click="OnSleep"/>
             <Button Style="{StaticResource IconMenuButton}" Tag="&#xE72C;" Content="Restart…" Click="OnRestart"/>
@@ -23,9 +23,9 @@
                        Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,12"/>
             <UniformGrid Columns="2">
                 <Button x:Name="CancelButton" Style="{StaticResource FlatButton}" Height="32" Margin="0,0,4,0"
-                        Background="{StaticResource HoverBrush}" Content="Cancel" Click="OnCancel"/>
+                        Background="{DynamicResource HoverBrush}" Content="Cancel" Click="OnCancel"/>
                 <Button x:Name="ConfirmButton" Style="{StaticResource FlatButton}" Height="32" Margin="4,0,0,0"
-                        Background="{StaticResource PressedBrush}" Click="OnConfirm"/>
+                        Background="{DynamicResource PressedBrush}" Click="OnConfirm"/>
             </UniformGrid>
         </StackPanel>
     </Grid>

@@ -18,6 +18,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
   The hotspot switch shares your internet connection.
   Night light warms the colors for the evening.
   Display opens the same choices as Windows + P for a second screen.
+- **Themes:** dark, light, Nord, Catppuccin Mocha, Solarized Light, or matching Windows, with a choice of accent colors.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
 - **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, and the style. They are on five tabs.
 - Right-click the panel for Task Manager, settings and quit.
@@ -35,6 +36,23 @@ dotnet build src\WinPanel -c Release
 ```
 
 Settings are stored in `%APPDATA%\WinPanel\settings.json`.
+
+## Your own themes
+
+Put a JSON file in `%APPDATA%\WinPanel\Themes` (Panel Settings, Style, Open Folder) and reopen Panel Settings:
+
+```json
+{
+  "name": "Ocean",
+  "background": "#0B1D2A",
+  "card": "#12293A",
+  "text": "#EAF4FA",
+  "accent": "#2FA8CC"
+}
+```
+
+The bar uses `background`, popups use `card`, and `accent` marks what is on. The panel works out the other colors, and corrects
+text that would be too hard to read (below 4.5:1).
 
 ## Good to know
 
