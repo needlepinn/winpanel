@@ -116,7 +116,8 @@ public sealed class MediaService : IDisposable
             var details = await session.TryGetMediaPropertiesAsync();
             var art = details?.Thumbnail is { } picture ? await LoadAsync(picture) : null;
             if (reading != _reading || details is null) return;
-            Show(string.IsNullOrWhiteSpace(details.Title) ? null : Describe(session, details.Title, details.Artist), art);
+            if (string.IsNullOrWhiteSpace(details.Title)) Show(null, art);
+            else if (Describe(session, details.Title, details.Artist) is { } track) Show(track, art);
         }
         catch (Exception e) when (IsExpected(e)) { }
     }
@@ -124,15 +125,18 @@ public sealed class MediaService : IDisposable
     private void ReadPlayback()
     {
         if (_session is null || Track is null) return;
-        try { Show(Describe(_session, Track.Title, Track.Artist), Art); }
+        try
+        {
+            if (Describe(_session, Track.Title, Track.Artist) is { } track) Show(track, Art);
+        }
         catch (Exception e) when (IsExpected(e)) { }
     }
 
-    private static MediaTrack Describe(GlobalSystemMediaTransportControlsSession session, string title, string artist)
+    /// <summary>Returns null while the player closes. Windows then has no details anymore, although it doesn't say that they can be missing.</summary>
+    private static MediaTrack? Describe(GlobalSystemMediaTransportControlsSession session, string title, string artist)
     {
         var playback = session.GetPlaybackInfo();
-        var can = playback.Controls;
-        var times = session.GetTimelineProperties();
+        if (playback?.Controls is not { } can || session.GetTimelineProperties() is not { } times) return null;
         return new MediaTrack(title, artist,
             playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
             can.IsPlayPauseToggleEnabled || can.IsPlayEnabled || can.IsPauseEnabled,
