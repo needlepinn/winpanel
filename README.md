@@ -4,6 +4,8 @@ A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskba
 
 It is made for Windows 11, and has no installer yet: you [build it yourself](#build-and-run).
 
+![The panel at the top of the screen, with quick settings open](docs/screenshots/panel.jpg)
+
 ## What is on the bar
 
 - **Logo button:** opens a menu with About This PC, Task Manager, settings, lock, sleep, restart and shut down. Choose your own
@@ -21,6 +23,14 @@ It is made for Windows 11, and has no installer yet: you [build it yourself](#bu
 
 Click a button again to close its popup. Right-click the bar for Task Manager, Panel Settings and Quit.
 
+| Notifications | Calendar |
+| --- | --- |
+| ![The list of notifications](docs/screenshots/notifications.png) | ![The calendar under the clock](docs/screenshots/calendar.png) |
+
+| Media | Logo menu |
+| --- | --- |
+| ![The media popup with a song](docs/screenshots/media.png) | ![The menu under the logo button](docs/screenshots/logo-menu.png) |
+
 ## Quick settings
 
 The status icons open GNOME-inspired quick settings:
@@ -31,6 +41,8 @@ The status icons open GNOME-inspired quick settings:
 - **Night Light:** warms the colors for the evening.
 - **Display:** opens the same choices as Windows + P for a second screen.
 - Brightness and volume sliders, dark mode, your account and Windows settings.
+
+![Quick settings with switches and sliders](docs/screenshots/quick-settings.png)
 
 ## Panel Settings
 
@@ -43,6 +55,8 @@ The status icons open GNOME-inspired quick settings:
   Solarized Light, or matching Windows, with a choice of accent colors.
 - **Extensions (experimental):** turn extensions on or off.
 - **About:** the version, author and license.
+
+![The Style page of Panel Settings](docs/screenshots/panel-settings.png)
 
 Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 
