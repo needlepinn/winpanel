@@ -23,6 +23,8 @@ public sealed class AppCatalog
         _byName = _byId.Values.ToLookup(app => app.Name, StringComparer.CurrentCultureIgnoreCase);
     }
 
+    public IReadOnlyCollection<InstalledApp> Apps => _byId.Values;
+
     public InstalledApp? Find(string id) => _byId.GetValueOrDefault(id);
 
     public InstalledApp? FindByName(string name) => _byName[name].FirstOrDefault();

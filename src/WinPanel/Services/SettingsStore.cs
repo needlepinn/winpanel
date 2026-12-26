@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using WinPanel.Appearance;
+using WinPanel.Search;
 
 namespace WinPanel.Services;
 
@@ -48,6 +49,17 @@ public sealed class PanelSettings
 
     /// <summary>Size of the icon under the pointer, in percent. 100 turns magnification off.</summary>
     public double DockMagnification { get; set; } = 150;
+
+    public bool HasSearch { get; set; } = true;
+    public bool ShowSearchButton { get; set; } = true;
+    public string SearchShortcut { get; set; } = GlobalShortcut.Default;
+    public bool SearchWindows { get; set; } = true;
+    public bool SearchFiles { get; set; } = true;
+    public bool SearchSettings { get; set; } = true;
+    public bool SearchActions { get; set; } = true;
+    public bool SearchAnswers { get; set; } = true;
+    public bool SearchWeb { get; set; } = true;
+    public string SearchEngine { get; set; } = SearchService.DefaultEngine;
 
     // Sizes are in WPF units, before display scaling.
     public double LogoSize { get; set; } = 16;
