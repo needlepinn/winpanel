@@ -1,6 +1,6 @@
 # WinPanel
 
-A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
+A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
 
 - **Logo button:** opens a menu with Task Manager, settings, lock, sleep, restart and shut down. Choose your own logo in Panel Settings.
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
@@ -10,7 +10,7 @@ A GNOME-like panel for the top of the Windows 11 desktop. The Windows taskbar st
 - **Tray icons:** the arrow opens the icons that apps keep next to the taskbar clock. Click, double-click or right-click them as usual.
 - **Media:** the title of what is playing, with a popup to pause, skip and move through it. It controls the same player as the
   media keys on your keyboard.
-- **System status:** network, volume and battery. The battery shows its charge inside: red at 20% or less, green when plugged in. It opens GNOME-style quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
+- **System status:** network, volume and battery. The battery shows its charge inside: red at 20% or less, green when plugged in. It opens GNOME-inspired quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
   brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
   networks and pair Bluetooth devices.
   The hotspot switch shares your internet connection.
