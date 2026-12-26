@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using WinPanel.AppDock;
 
 namespace WinPanel.Appearance;
 
@@ -12,9 +13,27 @@ public static class ScreenPicture
     /// <summary>Leaves a window out of pictures of the screen, or puts it back.</summary>
     public static void Hide(Window window, bool hide = true)
     {
-        const uint normal = 0, excludeFromCapture = 0x11;
-        SetWindowDisplayAffinity(new WindowInteropHelper(window).Handle, hide ? excludeFromCapture : normal);
+        SetHidden(window, hide);
         if (hide) DwmFlush();
+    }
+
+    public static void WaitForScreen() => DwmFlush();
+
+    /// <summary>Takes pictures without the bars and docks.</summary>
+    /// <param name="areas">In pixels.</param>
+    public static List<BitmapSource> TakeBehindPanel(IEnumerable<Int32Rect> areas)
+    {
+        var bars = Application.Current.Windows.OfType<Window>().Where(window => window is PanelWindow or DockWindow).ToList();
+        try
+        {
+            foreach (var bar in bars) SetHidden(bar, true);
+            DwmFlush();
+            return areas.Select(Take).ToList();
+        }
+        finally
+        {
+            foreach (var bar in bars) SetHidden(bar, false);
+        }
     }
 
     /// <param name="area">In pixels.</param>
@@ -38,6 +57,12 @@ public static class ScreenPicture
             DeleteDC(memory);
             ReleaseDC(IntPtr.Zero, screen);
         }
+    }
+
+    private static void SetHidden(Window window, bool hide)
+    {
+        const uint normal = 0, excludeFromCapture = 0x11;
+        SetWindowDisplayAffinity(new WindowInteropHelper(window).Handle, hide ? excludeFromCapture : normal);
     }
 
     [DllImport("user32.dll")]

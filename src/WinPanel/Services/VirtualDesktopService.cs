@@ -1,8 +1,11 @@
 using System.Runtime.InteropServices;
+using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 using WinPanel.AppDock;
+using WinPanel.Appearance;
 
 namespace WinPanel.Services;
 
@@ -22,9 +25,26 @@ public sealed class VirtualDesktopService : IDisposable
     private static readonly TimeSpan StepTimeout = TimeSpan.FromMilliseconds(1500), JumpTimeout = TimeSpan.FromMilliseconds(500);
 
     private readonly RegistryKey? _watchedKey = Registry.CurrentUser.OpenSubKey(KeyPath);
-    private bool _switching;
+    private bool _switching, _isAnimated;
     private Guid _target;
+    private readonly DesktopSlide _slide = new();
+    private TaskCompletionSource _retargeted = new();
     private volatile bool _disposed;
+
+    /// <summary>Slides to the other desktop. Without it, the switch is immediate.</summary>
+    public bool IsAnimated
+    {
+        get => _isAnimated;
+        set
+        {
+            if (_isAnimated == value) return;
+            _isAnimated = value;
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                if (_isAnimated && !_switching && !_disposed) _slide.Warm();
+            });
+        }
+    }
 
     /// <summary>Raised on a background thread when desktops are added, removed, renamed or switched.</summary>
     public event Action? Changed;
@@ -61,6 +81,7 @@ public sealed class VirtualDesktopService : IDisposable
     public async Task SwitchToAsync(Guid target)
     {
         _target = target; // also changes where a switch that is still going on ends
+        _retargeted.TrySetResult();
         if (_switching) return;
         _switching = true;
         try
@@ -72,7 +93,7 @@ public sealed class VirtualDesktopService : IDisposable
                 if (from < 0 || to < 0 || from == to) return;
                 if (canJump)
                 {
-                    canJump = await JumpAsync(_target, from);
+                    canJump = IsAnimated && Motion.IsOn ? await SlideAsync() : await JumpAsync(_target, from);
                     continue;
                 }
                 SendDesktopShortcut(right: to > from);
@@ -80,6 +101,21 @@ public sealed class VirtualDesktopService : IDisposable
             }
         }
         finally { _switching = false; }
+    }
+
+    private async Task<bool> SlideAsync()
+    {
+        try
+        {
+            await _slide.CoverAsync();
+            _retargeted = new TaskCompletionSource();
+            var (from, to) = Locate(_target); // may have changed meanwhile
+            if (from < 0 || to < 0 || from == to) return true;
+            if (!await JumpAsync(_target, from)) return false;
+            await _slide.SlideAsync(toRight: to > from, _retargeted.Task);
+            return true;
+        }
+        finally { _slide.End(); }
     }
 
     private async Task<bool> JumpAsync(Guid target, int from)
@@ -103,7 +139,8 @@ public sealed class VirtualDesktopService : IDisposable
 
         NumberKeys.PressNothing(); // Windows only lets the program with the latest input activate a window
         if (!SetForegroundWindow(window.Handle) || !await LeavesAsync(from, JumpTimeout)) return false;
-        await Task.Delay(50); // until Windows shows the windows there
+        await Task.Delay(20); // until Windows shows the windows there
+        ScreenPicture.WaitForScreen();
 
         // Closing this one would activate the bar, so go to the window that was used last, or to the desktop itself.
         if (GetForegroundWindow() == window.Handle)
@@ -121,7 +158,7 @@ public sealed class VirtualDesktopService : IDisposable
         while (Locate(_target).From == from)
         {
             if (DateTime.UtcNow > deadline) return false;
-            await Task.Delay(15);
+            await Task.Delay(5);
         }
         return true;
     }
@@ -173,6 +210,7 @@ public sealed class VirtualDesktopService : IDisposable
     public void Dispose()
     {
         _disposed = true;
+        _slide.Close();
         _watchedKey?.Dispose();
     }
 

@@ -85,6 +85,7 @@ public sealed class PanelServices : IDisposable
         Dock.IsRunning = Settings.Current.HasDock;
         Search.ApplySettings();
         Numbers.IsRunning = Settings.Current.SwitchDesktopsWithNumbers;
+        Desktops.IsAnimated = Settings.Current.AnimateDesktops;
     }
 
     private void ShowDesktop(int number)
