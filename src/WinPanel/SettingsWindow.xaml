@@ -25,6 +25,13 @@
             <Setter Property="Opacity" Value="0.65"/>
         </Style>
 
+        <Style x:Key="Badge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource CardLine}"/>
+        </Style>
+
         <Style x:Key="Page" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="Focusable" Value="False"/>
@@ -263,8 +270,13 @@
             <TabItem Header="Extensions" Tag="&#xEA86;">
                 <ScrollViewer Style="{StaticResource Page}">
                     <StackPanel Style="{StaticResource PageContent}">
-                        <TextBlock Text="Extensions" Style="{StaticResource PageTitle}"/>
-                        <TextBlock Text="Small programs that add their own button to the bar. They can do anything you can do on this PC, so only turn on ones you trust."
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Extensions" Style="{StaticResource PageTitle}"/>
+                            <Border Style="{StaticResource Badge}" Margin="12,3,0,0">
+                                <TextBlock Text="Experimental" FontSize="12" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Small programs that add their own button to the bar. This feature is still being tried out and may change. Extensions can do anything you can do on this PC, so only turn on ones you trust."
                                    Style="{StaticResource Note}" Margin="0,4,0,16"/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel x:Name="ExtensionOptions" Style="{StaticResource Rows}"/>
