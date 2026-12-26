@@ -57,6 +57,80 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\WinPanel.exe"
 Filename: "{app}\WinPanel.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+var
+  // What the buttons and texts say. It depends on the version that is there already.
+  Action, Doing, Done, Explanation: String;
+
+function InstalledVersion: String;
+var
+  Key: String;
+begin
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + ExpandConstant('{#SetupSetting("AppId")}') + '_is1';
+  if not RegQueryStringValue(HKCU, Key, 'DisplayVersion', Result) then
+    Result := '';
+end;
+
+function InitializeSetup: Boolean;
+var
+  Installed: String;
+  InstalledNumber, NewNumber: Int64;
+begin
+  Result := True;
+  Installed := InstalledVersion;
+  if (Installed = '') or not StrToVersion(Installed, InstalledNumber) or not StrToVersion('{#AppVersion}', NewNumber) then
+    Exit;
+  case ComparePackedVersion(InstalledNumber, NewNumber) of
+    0:
+      begin
+        Action := 'Reinstall';
+        Doing := 'Reinstalling';
+        Done := '{#AppName} {#AppVersion} was reinstalled.';
+        Explanation := '{#AppName} {#AppVersion} is already installed. You can reinstall it to repair it.';
+      end;
+    1:
+      begin
+        Action := 'Downgrade';
+        Doing := 'Downgrading';
+        Done := '{#AppName} was changed from ' + Installed + ' to the older version {#AppVersion}.';
+        Explanation := 'A newer version, {#AppName} ' + Installed + ', is installed. This replaces it with the older version {#AppVersion}.';
+      end;
+  else
+    begin
+      Action := 'Update';
+      Doing := 'Updating';
+      Done := '{#AppName} was updated from ' + Installed + ' to {#AppVersion}.';
+      Explanation := '{#AppName} ' + Installed + ' is installed. This updates it to {#AppVersion}.';
+    end;
+  end;
+end;
+
+// Someone who has it already accepted the license, so the first page is the one that says what will happen.
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (Action <> '') and (PageID = wpLicense);
+end;
+
+procedure CurPageChanged(PageID: Integer);
+begin
+  if Action = '' then
+    Exit;
+  case PageID of
+    wpReady:
+      begin
+        WizardForm.PageNameLabel.Caption := Action + ' {#AppName}';
+        WizardForm.PageDescriptionLabel.Caption := 'Your settings stay as they are.';
+        WizardForm.ReadyLabel.Caption := Explanation;
+        WizardForm.NextButton.Caption := '&' + Action;
+      end;
+    wpInstalling:
+      begin
+        WizardForm.PageNameLabel.Caption := Doing + ' {#AppName}';
+        WizardForm.PageDescriptionLabel.Caption := 'This takes a moment.';
+      end;
+    wpFinished:
+      WizardForm.FinishedLabel.Caption := Done + #13#10#13#10 + SetupMessage(msgClickFinish);
+  end;
+end;
 // "Start with Windows" is a switch in Panel Settings. Remove it only when it starts this copy.
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
