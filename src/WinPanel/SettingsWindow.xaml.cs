@@ -14,14 +14,16 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsStore _settings;
     private readonly SearchService _search;
+    private readonly NumberKeys _numbers;
     private bool _showingStartup;
     private ThemeMode? _shownMode;
     private static int _lastPage; // opens again where it was left
 
-    public SettingsWindow(SettingsStore settings, SearchService search)
+    public SettingsWindow(SettingsStore settings, SearchService search, NumberKeys numbers)
     {
         _settings = settings;
         _search = search;
+        _numbers = numbers;
         InitializeComponent();
         Themes.Reload(); // files may have changed
         ShowStartup();

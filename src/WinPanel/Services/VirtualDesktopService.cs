@@ -19,6 +19,7 @@ public sealed class VirtualDesktopService : IDisposable
 
     private readonly RegistryKey? _watchedKey = Registry.CurrentUser.OpenSubKey(KeyPath);
     private bool _switching;
+    private Guid _target;
     private volatile bool _disposed;
 
     /// <summary>Raised on a background thread when desktops are added, removed, renamed or switched.</summary>
@@ -55,18 +56,19 @@ public sealed class VirtualDesktopService : IDisposable
     /// <summary>Moves one desktop at a time, waiting for Windows to confirm each step.</summary>
     public async Task SwitchToAsync(Guid target)
     {
+        _target = target; // also changes where a switch that is still going on ends
         if (_switching) return;
         _switching = true;
         try
         {
             while (true)
             {
-                var (from, to) = Locate(target);
+                var (from, to) = Locate(_target);
                 if (from < 0 || to < 0 || from == to) return;
                 SendDesktopShortcut(right: to > from);
 
                 var deadline = DateTime.UtcNow + StepTimeout;
-                while (Locate(target).From == from)
+                while (Locate(_target).From == from)
                 {
                     if (DateTime.UtcNow > deadline) return;
                     await Task.Delay(30);
@@ -99,13 +101,17 @@ public sealed class VirtualDesktopService : IDisposable
 
     private static void SendDesktopShortcut(bool right)
     {
-        const ushort control = 0x11, win = 0x5B, leftArrow = 0x25, rightArrow = 0x27;
+        const ushort control = 0x11, win = 0x5B, rightWin = 0x5C, leftArrow = 0x25, rightArrow = 0x27;
         ushort arrow = right ? rightArrow : leftArrow;
-        INPUT[] inputs =
-        [
-            Key(control, false), Key(win, false), Key(arrow, false),
-            Key(arrow, true), Key(win, true), Key(control, true),
-        ];
+        // Releasing a Win key that someone holds would turn their next number into typed text.
+        bool isWinHeld = GetAsyncKeyState(win) < 0 || GetAsyncKeyState(rightWin) < 0;
+        INPUT[] inputs = isWinHeld
+            ? [Key(control, false), Key(arrow, false), Key(arrow, true), Key(control, true)]
+            :
+            [
+                Key(control, false), Key(win, false), Key(arrow, false),
+                Key(arrow, true), Key(win, true), Key(control, true),
+            ];
         SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
 
         static INPUT Key(ushort vk, bool up)
@@ -140,6 +146,8 @@ public sealed class VirtualDesktopService : IDisposable
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, INPUT[] inputs, int size);
+
+    [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
 
     [DllImport("advapi32.dll")]
     private static extern int RegNotifyChangeKeyValue(

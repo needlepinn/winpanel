@@ -60,6 +60,7 @@ public sealed class PanelSettings
     public bool SearchAnswers { get; set; } = true;
     public bool SearchWeb { get; set; } = true;
     public string SearchEngine { get; set; } = SearchService.DefaultEngine;
+    public bool SwitchDesktopsWithNumbers { get; set; } = true;
 
     // Sizes are in WPF units, before display scaling.
     public double LogoSize { get; set; } = 16;

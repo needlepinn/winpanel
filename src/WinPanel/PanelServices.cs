@@ -29,6 +29,7 @@ public sealed class PanelServices : IDisposable
     public ExtensionService Extensions { get; } = new();
     public DockService Dock { get; }
     public SearchService Search { get; }
+    public NumberKeys Numbers { get; } = new();
 
     public event Action? QuitRequested;
 
@@ -41,6 +42,7 @@ public sealed class PanelServices : IDisposable
         Settings = settings;
         Dock = new DockService(settings);
         Search = new SearchService(settings, OpenSettings);
+        Numbers.Pressed += number => Application.Current?.Dispatcher.BeginInvoke(() => ShowDesktop(number));
         _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
         ApplySettings();
         settings.Changed += ApplySettings;
@@ -58,7 +60,7 @@ public sealed class PanelServices : IDisposable
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(Settings, Search);
+            _settingsWindow = new SettingsWindow(Settings, Search, Numbers);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }
@@ -82,6 +84,13 @@ public sealed class PanelServices : IDisposable
         else Application.Current.Dispatcher.BeginInvoke(ShowTaskbar); // after the dock has closed
         Dock.IsRunning = Settings.Current.HasDock;
         Search.ApplySettings();
+        Numbers.IsRunning = Settings.Current.SwitchDesktopsWithNumbers;
+    }
+
+    private void ShowDesktop(int number)
+    {
+        var desktops = Desktops.GetDesktops();
+        if (number <= desktops.Count) _ = Desktops.SwitchToAsync(desktops[number - 1].Id);
     }
 
     private void ShowTaskbar()
@@ -105,6 +114,7 @@ public sealed class PanelServices : IDisposable
     {
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
+        Numbers.Dispose();
         _taskbar.Dispose();
         _settingsWindow?.Close();
         Desktops.Dispose();
