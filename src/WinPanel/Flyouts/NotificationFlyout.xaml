@@ -53,7 +53,7 @@
             <ItemsControl x:Name="Rows" ItemTemplate="{StaticResource Row}" Focusable="False"/>
         </ScrollViewer>
 
-        <Separator Background="{StaticResource CardBorderBrush}" Margin="8,6"/>
+        <Separator Background="{DynamicResource CardBorderBrush}" Margin="8,6"/>
         <Button Style="{StaticResource MenuButton}" Content="Notification Settings…" Click="OnSettings"/>
     </StackPanel>
     </appearance:SmoothHeight>

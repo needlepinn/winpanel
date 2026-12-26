@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="WinPanel" WindowStyle="None" ResizeMode="NoResize"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
-        Background="Transparent" UseLayoutRounding="True">
+        Background="Transparent" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True">
     <!-- The code sets the background for the chosen style. -->
     <Grid x:Name="Root">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="6,0,0,0">
@@ -41,7 +41,7 @@
                     ToolTip="Notifications" AutomationProperties.Name="Notifications">
                 <Grid>
                     <TextBlock x:Name="NotificationIcon" Style="{StaticResource Icon}" Text="&#xEA8F;"/>
-                    <Ellipse x:Name="NewMark" Width="7" Height="7" Fill="{StaticResource AccentBrush}" Margin="0,-1,-3,0"
+                    <Ellipse x:Name="NewMark" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Margin="0,-1,-3,0"
                              HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed"/>
                 </Grid>
             </Button>

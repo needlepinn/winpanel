@@ -8,8 +8,8 @@
                     AutomationProperties.HelpText="{Binding State}">
                 <DockPanel>
                     <Grid Width="28" Height="16" Margin="0,0,14,0">
-                        <Path Data="{Binding Unused}" Stroke="{StaticResource TextBrush}" StrokeThickness="1.2" Opacity="0.55"/>
-                        <Path Data="{Binding Used}" Fill="{StaticResource TextBrush}"/>
+                        <Path Data="{Binding Unused}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.2" Opacity="0.55"/>
+                        <Path Data="{Binding Used}" Fill="{DynamicResource TextBrush}"/>
                     </Grid>
                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" FontSize="13" Text="&#xE73E;"
                                Visibility="{Binding CheckVisibility}"/>
@@ -30,7 +30,7 @@
         <ItemsControl x:Name="Rows" ItemTemplate="{StaticResource Row}" Focusable="False"/>
         <TextBlock x:Name="Note" Margin="12,8" TextWrapping="Wrap" Visibility="Collapsed"
                    Foreground="{DynamicResource MutedTextBrush}" AutomationProperties.LiveSetting="Polite"/>
-        <Separator Background="{StaticResource CardBorderBrush}" Margin="8,6"/>
+        <Separator Background="{DynamicResource CardBorderBrush}" Margin="8,6"/>
         <Button Style="{StaticResource MenuButton}" Content="Display Settings…" Click="OnSettings"/>
     </StackPanel>
 </UserControl>

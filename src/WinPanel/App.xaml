@@ -5,6 +5,8 @@
              xmlns:appearance="clr-namespace:WinPanel.Appearance"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
+        <!-- The colors come from the theme. These are only there until it loads. -->
+        <SolidColorBrush x:Key="PillHoverBrush" Color="#14FFFFFF"/>
         <SolidColorBrush x:Key="BarBrush" Color="#FF131316"/>
         <SolidColorBrush x:Key="CardBrush" Color="#FF29292E"/>
         <SolidColorBrush x:Key="CardBorderBrush" Color="#22FFFFFF"/>
@@ -25,28 +27,20 @@
         <CornerRadius x:Key="PillCorner">22</CornerRadius>
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-        <!-- Built-in logo: the Windows 11 logo in white. -->
-        <DrawingImage x:Key="BuiltInLogo">
-            <DrawingImage.Drawing>
-                <GeometryDrawing Brush="White">
-                    <GeometryDrawing.Geometry>
-                        <GeometryGroup FillRule="Nonzero">
-                            <RectangleGeometry Rect="0,0,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
-                            <RectangleGeometry Rect="10.5,0,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
-                            <RectangleGeometry Rect="0,10.5,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
-                            <RectangleGeometry Rect="10.5,10.5,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
-                        </GeometryGroup>
-                    </GeometryDrawing.Geometry>
-                </GeometryDrawing>
-            </DrawingImage.Drawing>
-        </DrawingImage>
+        <!-- Built-in logo: the shape of the Windows 11 logo. -->
+        <GeometryGroup x:Key="BuiltInLogo" FillRule="Nonzero">
+            <RectangleGeometry Rect="0,0,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
+            <RectangleGeometry Rect="10.5,0,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
+            <RectangleGeometry Rect="0,10.5,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
+            <RectangleGeometry Rect="10.5,10.5,9.5,9.5" RadiusX="0.6" RadiusY="0.6"/>
+        </GeometryGroup>
 
         <!-- WPF only shows these when the keyboard moved the focus. -->
         <Style x:Key="FocusRing" TargetType="Control">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border BorderBrush="{StaticResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource ButtonCorner}"/>
+                        <Border BorderBrush="{DynamicResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource ButtonCorner}"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -55,19 +49,19 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border BorderBrush="{StaticResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource PillCorner}"/>
+                        <Border BorderBrush="{DynamicResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource PillCorner}"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
         <Style x:Key="FlatButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="FontFamily" Value="{DynamicResource TextFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="BorderBrush" Value="{StaticResource HoverBrush}"/> <!-- the hover color; there is no border -->
+            <Setter Property="BorderBrush" Value="{DynamicResource HoverBrush}"/> <!-- the hover color; there is no border -->
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -84,7 +78,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Tint" Property="Background" Value="{StaticResource PressedBrush}"/>
+                                <Setter TargetName="Tint" Property="Background" Value="{DynamicResource PressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
@@ -109,7 +103,6 @@
         <Style x:Key="Icon" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
             <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
@@ -133,15 +126,15 @@
         <!-- For items that end something. -->
         <Style x:Key="RedMenuButton" TargetType="Button" BasedOn="{StaticResource IconMenuButton}">
             <Setter Property="Foreground" Value="{DynamicResource RedTextBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource RedHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource RedHoverBrush}"/>
         </Style>
 
         <Style x:Key="PillButton" TargetType="ButtonBase">
             <Setter Property="Height" Value="44"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="FontFamily" Value="{DynamicResource TextFont}"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Background" Value="{StaticResource HoverBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocusRing}"/>
             <Setter Property="Template">
@@ -149,7 +142,7 @@
                     <ControlTemplate TargetType="ButtonBase">
                         <Grid>
                             <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource PillCorner}"/>
-                            <Border Background="#14FFFFFF" CornerRadius="{DynamicResource PillCorner}"
+                            <Border Background="{DynamicResource PillHoverBrush}" CornerRadius="{DynamicResource PillCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
                             <Border x:Name="Tint" CornerRadius="{DynamicResource PillCorner}" Padding="{TemplateBinding Padding}"
                                     Background="Transparent">
@@ -159,7 +152,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Tint" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                <Setter TargetName="Tint" Property="Background" Value="{DynamicResource HoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
@@ -173,7 +166,8 @@
         <Style x:Key="PillToggle" TargetType="ToggleButton" BasedOn="{StaticResource PillButton}">
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="{StaticResource AccentFillBrush}"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentFillBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -198,7 +192,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate>
-                                    <Border Width="28" Height="28" BorderBrush="{StaticResource TextBrush}" BorderThickness="2"
+                                    <Border Width="28" Height="28" BorderBrush="{DynamicResource TextBrush}" BorderThickness="2"
                                             CornerRadius="{DynamicResource PillCorner}"/>
                                 </ControlTemplate>
                             </Setter.Value>
@@ -210,14 +204,14 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid Background="Transparent">
-                            <Border Width="28" Height="28" Background="{StaticResource HoverBrush}" CornerRadius="{DynamicResource PillCorner}"
+                            <Border Width="28" Height="28" Background="{DynamicResource HoverBrush}" CornerRadius="{DynamicResource PillCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
                             <Border x:Name="Tint" Width="28" Height="28" CornerRadius="{DynamicResource PillCorner}"/>
                             <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE76C;" HorizontalAlignment="Center"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Tint" Property="Background" Value="{StaticResource HoverBrush}"/>
+                                <Setter TargetName="Tint" Property="Background" Value="{DynamicResource HoverBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -243,7 +237,7 @@
                                             <ControlTemplate TargetType="RepeatButton">
                                                 <Grid Background="Transparent">
                                                     <Border Height="6" CornerRadius="3" Margin="0,0,-4,0"
-                                                            Background="{StaticResource AccentBrush}"/>
+                                                            Background="{DynamicResource AccentBrush}"/>
                                                 </Grid>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
@@ -255,7 +249,7 @@
                                             <ControlTemplate TargetType="RepeatButton">
                                                 <Grid Background="Transparent">
                                                     <Border Height="6" CornerRadius="3" Margin="-4,0,0,0"
-                                                            Background="{StaticResource PressedBrush}"/>
+                                                            Background="{DynamicResource PressedBrush}"/>
                                                 </Grid>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
@@ -265,7 +259,7 @@
                                     <Thumb Width="18" Height="18">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Ellipse Fill="White"/>
+                                                <Ellipse Fill="White" Stroke="{DynamicResource CardBorderBrush}"/>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
@@ -280,19 +274,19 @@
         <Style x:Key="FlatPassword" TargetType="PasswordBox">
             <Setter Property="Height" Value="34"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
-            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
-                        <Border x:Name="Frame" CornerRadius="{DynamicResource ButtonCorner}" Background="{StaticResource BarBrush}" BorderThickness="1"
-                                BorderBrush="{StaticResource CardBorderBrush}" Padding="8,0">
+                        <Border x:Name="Frame" CornerRadius="{DynamicResource ButtonCorner}" Background="{DynamicResource BarBrush}" BorderThickness="1"
+                                BorderBrush="{DynamicResource CardBorderBrush}" Padding="8,0">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -312,7 +306,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border CornerRadius="3" Background="{StaticResource PressedBrush}"/>
+                                            <Border CornerRadius="3" Background="{DynamicResource PressedBrush}"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>

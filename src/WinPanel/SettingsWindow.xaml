@@ -3,8 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:appearance="clr-namespace:WinPanel.Appearance"
         Title="Panel Settings" Width="800" Height="640" MinWidth="800" MinHeight="360"
-        WindowStartupLocation="CenterScreen" ThemeMode="Dark" Foreground="White">
+        WindowStartupLocation="CenterScreen" ThemeMode="Dark" Foreground="{DynamicResource SettingsText}">
     <Window.Resources>
+        <!-- The code replaces these for a light theme. -->
+        <SolidColorBrush x:Key="SettingsText" Color="White"/>
         <SolidColorBrush x:Key="CardFill" Color="#0DFFFFFF"/>
         <SolidColorBrush x:Key="CardLine" Color="#14FFFFFF"/>
 
@@ -36,7 +38,7 @@
         <!-- Rows sit in a card, with a thin line between them. -->
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Background" Value="{StaticResource CardFill}"/>
+            <Setter Property="Background" Value="{DynamicResource CardFill}"/>
             <Setter Property="ClipToBounds" Value="True"/>
         </Style>
         <Style x:Key="Rows" TargetType="StackPanel">
@@ -48,7 +50,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="HeaderedContentControl">
-                        <Border BorderBrush="{StaticResource CardLine}" BorderThickness="0,1,0,0" Padding="16,10" MinHeight="56">
+                        <Border BorderBrush="{DynamicResource CardLine}" BorderThickness="0,1,0,0" Padding="16,10" MinHeight="56">
                             <DockPanel>
                                 <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0"/>
                                 <StackPanel VerticalAlignment="Center">
@@ -75,7 +77,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate>
-                                    <Border BorderBrush="White" BorderThickness="2" CornerRadius="14"/>
+                                    <Border BorderBrush="{DynamicResource SettingsText}" BorderThickness="2" CornerRadius="14"/>
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
@@ -87,10 +89,10 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Border Padding="4" Background="Transparent">
                             <Grid Width="40" Height="20">
-                                <Border CornerRadius="10" BorderThickness="1" BorderBrush="#99FFFFFF" Background="#19000000"/>
+                                <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource SettingsText}" Background="Transparent" Opacity="0.6"/>
                                 <Border CornerRadius="10" Background="{DynamicResource AccentFillColorDefaultBrush}"
                                         Opacity="0" appearance:Motion.Shown="{TemplateBinding IsChecked}"/>
-                                <Ellipse x:Name="Knob" Width="12" Height="12" Fill="#CCFFFFFF" HorizontalAlignment="Left" Margin="4,0"/>
+                                <Ellipse x:Name="Knob" Width="12" Height="12" Fill="{DynamicResource SettingsText}" HorizontalAlignment="Left" Margin="4,0"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -110,7 +112,7 @@
 
         <Style TargetType="TabControl">
             <Setter Property="TabStripPlacement" Value="Left"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
@@ -128,15 +130,15 @@
         </Style>
         <!-- Tag is the icon. -->
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Grid Height="38" Margin="0,1" Background="Transparent">
-                            <Border CornerRadius="6" Background="{StaticResource CardLine}"
+                            <Border CornerRadius="6" Background="{DynamicResource CardLine}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
-                            <Border CornerRadius="6" Background="{StaticResource CardLine}"
+                            <Border CornerRadius="6" Background="{DynamicResource CardLine}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsSelected}"/>
                             <Border Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
                                     Background="{DynamicResource AccentFillColorDefaultBrush}"
@@ -185,7 +187,7 @@
                         <TextBlock Text="Bar" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
                         <Border Style="{StaticResource Card}" Padding="16">
                             <DockPanel>
-                                <Border Width="56" Height="56" CornerRadius="10" Background="{StaticResource BarBrush}">
+                                <Border Width="56" Height="56" CornerRadius="10" Background="{DynamicResource BarBrush}">
                                     <Image x:Name="Preview" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Border>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
@@ -212,7 +214,7 @@
                                     <ComboBox x:Name="FontChoice" Width="240" MaxDropDownHeight="320" PreviewMouseWheel="OnSelectBoxWheel"
                                               AutomationProperties.Name="Font" SelectionChanged="OnFontChosen"/>
                                 </HeaderedContentControl>
-                                <Border BorderBrush="{StaticResource CardLine}" BorderThickness="0,1,0,0" Padding="16,14">
+                                <Border BorderBrush="{DynamicResource CardLine}" BorderThickness="0,1,0,0" Padding="16,14">
                                     <TextBlock x:Name="FontSample" Text="Sat 26 Dec   10:45   AaBbCc 0123456789" FontSize="18"
                                                TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/>
                                 </Border>
@@ -240,9 +242,13 @@
                     <StackPanel Style="{StaticResource PageContent}">
                         <TextBlock Text="Style" Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
                         <Border x:Name="TransparencyHint" CornerRadius="8" Background="#FF433519" Padding="16,12" Margin="0,0,0,12" Visibility="Collapsed">
-                            <TextBlock TextWrapping="Wrap"
+                            <TextBlock TextWrapping="Wrap" Foreground="White"
                                        Text="Windows' transparency effects are off, so every style looks opaque. Turn them on in Windows Settings, under Personalization, Colors."/>
                         </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="ThemeOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                        <TextBlock Text="Material" Style="{StaticResource GroupTitle}" Margin="0,24,0,8"/>
                         <Border Style="{StaticResource Card}">
                             <HeaderedContentControl x:Name="StyleRow" Style="{StaticResource Row}" Header="Panel style" Margin="0,-1,0,0">
                                 <ComboBox x:Name="StyleChoice" Width="180" DisplayMemberPath="Name" PreviewMouseWheel="OnSelectBoxWheel"

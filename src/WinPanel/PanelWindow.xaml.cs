@@ -32,6 +32,7 @@ public partial class PanelWindow : Window
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
     private PanelStyle? _shownStyle;
+    private (Brush, Brush, Brush)? _shownColors;
     private GlassSheet? _glass;
     private IReadOnlyList<VirtualDesktop> _shownDesktops = [];
     private double _dotSize;
@@ -175,9 +176,12 @@ public partial class PanelWindow : Window
         var look = _settings.Current.Glass;
         Root.Background = style.BarBrush(_settings.Current);
         _glass?.Adjust(look, look.BarBlur);
-        if (style == _shownStyle || _material is null) return;
+        var colors = ((Brush)FindResource("BarBrush"), (Brush)FindResource("TextBrush"), (Brush)FindResource("MutedTextBrush"));
+        if ((style == _shownStyle && colors == _shownColors) || _material is null) return;
 
         _shownStyle = style;
+        _shownColors = colors;
+        UpdateLogo();
         _shownDesktops = [];
         UpdateDesktops();
         _material.Set(style, radius: 0);
@@ -187,7 +191,7 @@ public partial class PanelWindow : Window
         foreach (UIElement part in Root.Children)
         {
             part.Effect = style != PanelStyle.LiquidGlass ? null
-                : new DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7 };
+                : new DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7, Color = PanelStyles.Tint(100) };
         }
         if (style != PanelStyle.LiquidGlass) return;
 

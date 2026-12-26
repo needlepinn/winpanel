@@ -42,7 +42,7 @@
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsExpanded}" Value="True">
-                    <Setter TargetName="Card" Property="Background" Value="#14FFFFFF"/>
+                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource PillHoverBrush}"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -75,7 +75,7 @@
             <ItemsControl x:Name="Rows" ItemTemplate="{StaticResource Row}" Focusable="False"/>
         </ScrollViewer>
 
-        <Separator Background="{StaticResource CardBorderBrush}" Margin="8,6"/>
+        <Separator Background="{DynamicResource CardBorderBrush}" Margin="8,6"/>
         <Button x:Name="SettingsButton" Style="{StaticResource MenuButton}" Click="OnSettingsClick"/>
     </StackPanel>
 </UserControl>

@@ -13,7 +13,8 @@ namespace WinPanel;
 /// <summary>The sliders and switches on each page, and the preview of liquid glass.</summary>
 public partial class SettingsWindow
 {
-    private const string DefaultFont = "Windows 11 default";
+    private const string DefaultFont = "Windows 11 default", ThemeAccent = "From the theme";
+    private const string TintNote = "How much of the theme's color covers the background. Light themes use at least 70%.";
 
     private sealed record Amount(string Name, double From, double To, string Unit,
         Func<PanelSettings, double> Get, Action<PanelSettings, double> Set, string? About = null);
@@ -40,10 +41,10 @@ public partial class SettingsWindow
     ];
 
     private static readonly Amount[] AcrylicAmounts =
-        [new("Darkness", 0, 100, "%", s => s.AcrylicTint, (s, v) => s.AcrylicTint = v)];
+        [new("Tint", 0, 100, "%", s => s.AcrylicTint, (s, v) => s.AcrylicTint = v, TintNote)];
 
     private static readonly Amount[] MicaAmounts =
-        [new("Darkness", 0, 100, "%", s => s.MicaTint, (s, v) => s.MicaTint = v)];
+        [new("Tint", 0, 100, "%", s => s.MicaTint, (s, v) => s.MicaTint = v, TintNote)];
 
     private static readonly Amount[] GlassAmounts =
     [
@@ -53,7 +54,7 @@ public partial class SettingsWindow
         new("Edge width", 1, GlassSheet.MaxEdgeWidth, " px", s => s.Glass.EdgeWidth, (s, v) => s.Glass.EdgeWidth = v),
         new("Edge light", 0, 200, "%", s => s.Glass.EdgeLight, (s, v) => s.Glass.EdgeLight = v),
         new("Color", 0, 200, "%", s => s.Glass.Color, (s, v) => s.Glass.Color = v),
-        new("Darkness", 0, 100, "%", s => s.Glass.Darkness, (s, v) => s.Glass.Darkness = v),
+        new("Tint", 0, 100, "%", s => s.Glass.Darkness, (s, v) => s.Glass.Darkness = v, TintNote),
     ];
 
     private readonly DispatcherTimer _saveSoon = new() { Interval = TimeSpan.FromMilliseconds(400) };
@@ -61,6 +62,7 @@ public partial class SettingsWindow
 
     private void ShowOptions()
     {
+        ShowThemes();
         AddSwitch(PanelOptions, "Show on all displays", s => s.ShowOnAllMonitors, (s, on) => s.ShowOnAllMonitors = on,
             "Turn off to keep the panel on your main display.");
         AddSwitch(PanelOptions, "Overview shortcut", s => s.UseOverviewKey, (s, on) => s.UseOverviewKey = on,
@@ -80,6 +82,23 @@ public partial class SettingsWindow
         ShowAmounts(TextOptions, "Size", TextAmounts);
         ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
         ShowStyleOptions();
+    }
+
+    private void ShowThemes()
+    {
+        ThemeOptions.Children.Clear();
+        AddChoice(ThemeOptions, "Theme", [Themes.MatchWindows, .. Themes.All.Select(theme => theme.Name)],
+            s => s.Theme, (s, name) => s.Theme = name, "Match Windows follows its light and dark mode.");
+        AddChoice(ThemeOptions, "Accent color", [ThemeAccent, .. Themes.Accents.Keys],
+            s => s.Accent ?? ThemeAccent, (s, name) => s.Accent = name == ThemeAccent ? null : name, "Marks what is on.");
+
+        var open = new Button { Content = "Open Folder" };
+        open.Click += (_, _) => Try(() =>
+        {
+            Themes.PrepareFolder();
+            WindowsSettings.OpenApp(Themes.Folder);
+        });
+        ThemeOptions.Children.Add(CreateRow("Your own themes", "Each file has a few colors. Reopen this window to see new ones.", open));
     }
 
     private void ShowStyleOptions()
@@ -115,6 +134,20 @@ public partial class SettingsWindow
             set(_settings.Current, on);
             Try(_settings.Save);
         }
+    }
+
+    private void AddChoice(Panel panel, string name, IReadOnlyList<string> choices, Func<PanelSettings, string> get,
+        Action<PanelSettings, string> set, string? about = null)
+    {
+        var box = new ComboBox { Width = 180, ItemsSource = choices, SelectedItem = get(_settings.Current) };
+        box.PreviewMouseWheel += OnSelectBoxWheel;
+        box.SelectionChanged += (_, _) =>
+        {
+            if (box.SelectedItem is not string choice || choice == get(_settings.Current)) return;
+            set(_settings.Current, choice);
+            Try(_settings.Save);
+        };
+        panel.Children.Add(CreateRow(name, about, box));
     }
 
     /// <summary>Fills a panel with a titled card of sliders, and a button that resets them.</summary>
@@ -228,6 +261,13 @@ public partial class SettingsWindow
             _previewGlass = new GlassSheet(current.PopupRoundness);
             _previewGlass.Show(sample, new Rect(-left, -top, width, height));
             GlassPreview.Background = new ImageBrush(sample) { Stretch = Stretch.Fill };
+            var label = new TextBlock
+            {
+                Text = "Popup preview",
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            label.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             GlassPreview.Child = new Grid
             {
                 Width = width - 2 * left,
@@ -235,17 +275,7 @@ public partial class SettingsWindow
                 Margin = new Thickness(left, top, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
-                Children =
-                {
-                    _previewGlass,
-                    new TextBlock
-                    {
-                        Text = "Popup preview",
-                        Foreground = Brushes.White,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center,
-                    },
-                },
+                Children = { _previewGlass, label },
             };
         }
         _previewGlass.Radius = current.PopupRoundness;
