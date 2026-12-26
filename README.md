@@ -115,3 +115,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry and sends
   Ctrl+Win+Arrow. That part is isolated in `Services/VirtualDesktopService.cs`.
+
+## License
+
+[MIT](LICENSE), copyright 2026 Edi Ruhiat.

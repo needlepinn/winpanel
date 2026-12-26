@@ -313,6 +313,9 @@
                                                    ToolTip="https://ediruhiat.com">Edi Ruhiat</Hyperlink>
                                     </TextBlock>
                                 </HeaderedContentControl>
+                                <HeaderedContentControl Style="{StaticResource Row}" Header="License">
+                                    <TextBlock Text="MIT"/>
+                                </HeaderedContentControl>
                                 <HeaderedContentControl Style="{StaticResource Row}" Header="Version">
                                     <TextBlock x:Name="AppVersion"/>
                                 </HeaderedContentControl>
