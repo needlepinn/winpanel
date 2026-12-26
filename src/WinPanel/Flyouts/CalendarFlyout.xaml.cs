@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -18,25 +19,38 @@ public partial class CalendarFlyout : UserControl
 
         var format = CultureInfo.CurrentCulture.DateTimeFormat;
         for (int i = 0; i < 7; i++)
-            DayNames.Children.Add(Cell(format.ShortestDayNames[((int)format.FirstDayOfWeek + i) % 7], muted: true));
+        {
+            // Short names, because single letters repeat: S M T W T F S.
+            var name = Cell(format.AbbreviatedDayNames[((int)format.FirstDayOfWeek + i) % 7], muted: true);
+            name.Width = double.NaN;
+            ((TextBlock)name.Child).FontSize = 11;
+            DayNames.Children.Add(name);
+        }
         ShowMonth(today);
     }
 
     private void ShowMonth(DateTime date)
     {
         _month = new DateTime(date.Year, date.Month, 1);
-        MonthButton.Content = _month.ToString("MMMM yyyy");
+        Month.Text = _month.ToString("MMMM yyyy");
+        bool isNow = _month.Year == DateTime.Today.Year && _month.Month == DateTime.Today.Month;
+        TodayButton.Visibility = isNow ? Visibility.Hidden : Visibility.Visible;
 
         int lead = ((int)_month.DayOfWeek - (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek + 7) % 7;
         Days.Children.Clear();
-        for (int i = 0; i < 42; i++)
+        // Only this month. On glass, gray days of the next one would look the same or be hard to read.
+        for (int i = 0; i < lead; i++) Days.Children.Add(new UIElement());
+        for (int i = 0; i < DateTime.DaysInMonth(_month.Year, _month.Month); i++)
         {
-            var day = _month.AddDays(i - lead);
-            var cell = Cell(day.Day.ToString(), muted: day.Month != _month.Month);
+            var day = _month.AddDays(i);
+            var cell = Cell(day.Day.ToString(), muted: false);
             if (day == DateTime.Today)
             {
-                cell.Background = (Brush)FindResource("AccentBrush");
-                ((TextBlock)cell.Child).Foreground = Brushes.White;
+                cell.Background = (Brush)FindResource("AccentFillBrush");
+                var number = (TextBlock)cell.Child;
+                number.Foreground = Brushes.White;
+                number.FontWeight = FontWeights.SemiBold;
+                AutomationProperties.SetName(number, $"{day:D}, today");
             }
             Days.Children.Add(cell);
         }
