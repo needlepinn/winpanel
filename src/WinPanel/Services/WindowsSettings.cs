@@ -14,6 +14,9 @@ public static class WindowsSettings
     public static void OpenApp(string link) =>
         Process.Start(new ProcessStartInfo(link) { UseShellExecute = true });
 
+    public static void OpenProgram(string path, string arguments = "") =>
+        Process.Start(new ProcessStartInfo(path, arguments) { UseShellExecute = true });
+
     /// <summary>Opens a web page in the default browser.</summary>
     public static void OpenLink(Uri link) =>
         Process.Start(new ProcessStartInfo(link.OriginalString) { UseShellExecute = true });

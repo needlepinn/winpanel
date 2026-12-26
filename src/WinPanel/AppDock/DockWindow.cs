@@ -646,11 +646,13 @@ public sealed class DockWindow : Window
 
     private void OnAppClick(DockItem item, DockApp app)
     {
+        _service.Refresh(); // the desktop may have changed just now
+
         IntPtr front = _service.FindFront(app.Windows);
         if (app.Windows.Count == 0)
         {
             StartBounce(item, 8);
-            DockService.Open(app);
+            _service.Open(app);
         }
         else if (!app.Windows.Contains(front))
         {
@@ -664,7 +666,7 @@ public sealed class DockWindow : Window
     {
         if (e.ChangedButton != MouseButton.Middle || ItemAt(e.OriginalSource) is not { App: { } app } item) return;
         StartBounce(item, 1);
-        DockService.Open(app);
+        _service.Open(app);
     }
 
     private void OnRightClick(object sender, MouseButtonEventArgs e)

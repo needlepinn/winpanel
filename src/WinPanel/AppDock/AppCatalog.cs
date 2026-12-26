@@ -5,12 +5,13 @@ namespace WinPanel.AppDock;
 
 /// <param name="Id">Its address in shell:AppsFolder. For many apps also their AppUserModelID.</param>
 /// <param name="Program">The program it starts, or null for Store apps.</param>
-public sealed record InstalledApp(string Id, string Name, string? Program, bool HasArguments);
+/// <param name="Arguments">What the program is started with. Empty for most apps.</param>
+public sealed record InstalledApp(string Id, string Name, string? Program, string Arguments);
 
 /// <summary>Everything in the Start menu, with both classic and Store apps.</summary>
 public sealed class AppCatalog
 {
-    private const string Explorer = "Microsoft.Windows.Explorer";
+    public const string Explorer = "Microsoft.Windows.Explorer";
 
     private readonly Dictionary<string, InstalledApp> _byId = new(StringComparer.OrdinalIgnoreCase);
     private readonly ILookup<string, InstalledApp> _byProgram, _byName;
@@ -38,7 +39,7 @@ public sealed class AppCatalog
         if (program is null) return null;
         if (Path.GetFileName(program).Equals("explorer.exe", StringComparison.OrdinalIgnoreCase)) return Find(Explorer);
         // Several shortcuts can start one program, such as one for its safe mode.
-        return _byProgram[program].OrderBy(app => app.HasArguments).ThenBy(app => app.Name.Length).FirstOrDefault()
+        return _byProgram[program].OrderBy(app => app.Arguments.Length > 0).ThenBy(app => app.Name.Length).FirstOrDefault()
             // Some apps start through an updater, so their shortcut has another program.
             ?? names.Select(FindByName).FirstOrDefault(app => app is not null);
     }
@@ -59,7 +60,7 @@ public sealed class AppCatalog
             if (id.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue; // a web link, not an app
             string? program = Read(item, new("B9B4B3FC-2B51-4A42-B5D8-324146AFCF25"), 2);
             string? arguments = Read(item, new("436F2667-14E2-4FEB-B30A-146C53B5B674"), 100);
-            apps.Add(new InstalledApp(id, name, program, !string.IsNullOrWhiteSpace(arguments)));
+            apps.Add(new InstalledApp(id, name, program, arguments?.Trim() ?? ""));
         }
         return new AppCatalog(apps);
 
