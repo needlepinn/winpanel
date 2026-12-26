@@ -13,6 +13,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Made from winpanel.png in the root of the repository. -->
+    <ApplicationIcon>winpanel.ico</ApplicationIcon>
     <!-- WPF0001: the built-in Fluent theme (ThemeMode) is still marked experimental. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <Version>0.1.0</Version>
@@ -26,6 +28,7 @@
   <ItemGroup>
     <Resource Include="Appearance\LiquidGlass.ps" />
     <Resource Include="Appearance\PreviewBackground.jpg" />
+    <Resource Include="winpanel.ico" />
   </ItemGroup>
 
 </Project>
