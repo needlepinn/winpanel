@@ -160,7 +160,7 @@ public partial class PanelWindow : Window
         double spacing = Math.Clamp(current.IconSpacing, 0, 100);
         TrayIcon.FontSize = iconSize * 0.8; // the arrow looks larger than the others
         MediaIcon.FontSize = NotificationIcon.FontSize = NetworkIcon.FontSize = VolumeIcon.FontSize = iconSize;
-        BatteryIcon.Size = iconSize * 0.9; // as tall as the other icons look
+        BatteryIcon.Size = iconSize * 0.9 - 2; // as tall as the other icons look
         VolumeIcon.Margin = BatteryIcon.Margin = new Thickness(spacing, 0, 0, 0);
 
         double dotSize = Math.Clamp(current.DesktopDotSize, 2, largest);
