@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using WinPanel.Appearance;
+using WinPanel.Search;
 using WinPanel.Services;
 
 namespace WinPanel;
@@ -99,6 +100,7 @@ public partial class SettingsWindow
         AddSwitch(DockOptions, "App names", s => s.DockShowNames, (s, on) => s.DockShowNames = on, "Shows the name above the icon under the pointer.");
         AddSwitch(DockOptions, "Marks for open apps", s => s.DockShowMarks, (s, on) => s.DockShowMarks = on);
         AddSwitch(DockOptions, "Bouncing icons", s => s.DockBounces, (s, on) => s.DockBounces = on, "While an app opens, or when it wants your attention.");
+        ShowSearchOptions();
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
         ShowAmounts(DockSizes, "Size and spacing", DockAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);
@@ -110,6 +112,37 @@ public partial class SettingsWindow
     {
         settings.HideTaskbar = hide;
         if (!hide && settings.HasDock) settings.ShowDock = null; // so that it comes back together with this switch
+    }
+
+    private void ShowSearchOptions()
+    {
+        AddSwitch(SearchOptions, "Search", s => s.HasSearch, (s, on) => s.HasSearch = on);
+        const string about = "Works in every app. Press it again to close search.";
+        HeaderedContentControl? row = null;
+        row = AddChoice(SearchOptions, "Keyboard shortcut", GlobalShortcut.Names.ToList(), s => s.SearchShortcut, (s, name) => s.SearchShortcut = name);
+        _switches.Add(ShowShortcut); // someone chose another one
+        ShowShortcut();
+        AddSwitch(SearchOptions, "Button on the bar", s => s.ShowSearchButton, (s, on) => s.ShowSearchButton = on);
+
+        AddSwitch(ResultOptions, "Files and folders", s => s.SearchFiles, (s, on) => s.SearchFiles = on,
+            "By name, in the places that Windows Search indexes.");
+        AddSwitch(ResultOptions, "Open windows", s => s.SearchWindows, (s, on) => s.SearchWindows = on);
+        AddSwitch(ResultOptions, "Windows settings", s => s.SearchSettings, (s, on) => s.SearchSettings = on);
+        AddSwitch(ResultOptions, "Actions", s => s.SearchActions, (s, on) => s.SearchActions = on, "Such as Lock Screen, Sleep and Restart.");
+        AddSwitch(ResultOptions, "Calculator and units", s => s.SearchAnswers, (s, on) => s.SearchAnswers = on, "Try 15% of 80, or 10 km to miles.");
+        AddSwitch(ResultOptions, "Web", s => s.SearchWeb, (s, on) => s.SearchWeb = on, "Opens your browser when you choose it. Nothing is sent while you type.");
+        AddChoice(ResultOptions, "Search engine", SearchService.Engines.Keys.ToList(), s => s.SearchEngine, (s, name) => s.SearchEngine = name);
+
+        var clear = new Button { Content = "Clear", IsEnabled = !_search.History.IsEmpty };
+        clear.Click += (_, _) => Try(() =>
+        {
+            _search.History.Clear();
+            clear.IsEnabled = false;
+        });
+        ResultOptions.Children.Add(CreateRow("What you open most", "Comes first. Search counts apps, settings and actions, and never keeps what you type.", clear));
+
+        void ShowShortcut() => row!.Tag = _search.IsShortcutTaken
+            ? "Another app already uses this shortcut. Choose a different one." : about;
     }
 
     private void ShowThemes()
@@ -172,7 +205,7 @@ public partial class SettingsWindow
         foreach (var show in _switches) show();
     }
 
-    private void AddChoice(Panel panel, string name, IReadOnlyList<string> choices, Func<PanelSettings, string> get,
+    private HeaderedContentControl AddChoice(Panel panel, string name, IReadOnlyList<string> choices, Func<PanelSettings, string> get,
         Action<PanelSettings, string> set, string? about = null)
     {
         var box = new ComboBox { Width = 180, ItemsSource = choices, SelectedItem = get(_settings.Current) };
@@ -183,7 +216,9 @@ public partial class SettingsWindow
             set(_settings.Current, choice);
             Try(_settings.Save);
         };
-        panel.Children.Add(CreateRow(name, about, box));
+        var row = CreateRow(name, about, box);
+        panel.Children.Add(row);
+        return row;
     }
 
     /// <summary>Fills a panel with a titled card of sliders, and a button that resets them.</summary>

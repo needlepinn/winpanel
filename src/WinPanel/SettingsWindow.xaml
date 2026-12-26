@@ -223,6 +223,21 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="Search" Tag="&#xE721;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="Search" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Finds apps, files, settings and answers from one field in the middle of the screen." Style="{StaticResource Note}" Margin="0,4,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="SearchOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                        <TextBlock Text="Show in results" Style="{StaticResource GroupTitle}" Margin="0,24,0,8"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="ResultOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Text" Tag="&#xE8D2;">
                 <ScrollViewer Style="{StaticResource Page}">
                     <StackPanel Style="{StaticResource PageContent}">
