@@ -13,7 +13,7 @@
         <SolidColorBrush x:Key="HoverBrush" Color="#26FFFFFF"/>
         <SolidColorBrush x:Key="PressedBrush" Color="#38FFFFFF"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#FF3584E4"/>
-        <!-- Darker, so that white text on it has enough contrast (4.7:1). -->
+        <!-- For what is on or current, not for actions. Darker, so that white text has enough contrast (4.7:1). -->
         <SolidColorBrush x:Key="AccentFillBrush" Color="#FF1C6BD0"/>
         <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI</FontFamily>
         <!-- The settings replace these. -->

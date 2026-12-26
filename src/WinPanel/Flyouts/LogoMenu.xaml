@@ -24,7 +24,7 @@
                 <Button x:Name="CancelButton" Style="{StaticResource FlatButton}" Height="32" Margin="0,0,4,0"
                         Background="{StaticResource HoverBrush}" Content="Cancel" Click="OnCancel"/>
                 <Button x:Name="ConfirmButton" Style="{StaticResource FlatButton}" Height="32" Margin="4,0,0,0"
-                        Background="{StaticResource AccentFillBrush}" Click="OnConfirm"/>
+                        Background="{StaticResource PressedBrush}" Click="OnConfirm"/>
             </UniformGrid>
         </StackPanel>
     </Grid>

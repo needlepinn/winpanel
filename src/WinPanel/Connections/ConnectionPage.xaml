@@ -53,7 +53,7 @@
                             <Button Style="{StaticResource PillButton}" Height="32" Padding="16,0" Margin="0,0,8,0"
                                     Content="No" Visibility="{Binding CancelVisibility}" Click="OnCancelClick"/>
                             <Button Style="{StaticResource PillButton}" Height="32" Padding="16,0"
-                                    Background="{StaticResource AccentFillBrush}" Content="{Binding ButtonText}"
+                                    Content="{Binding ButtonText}"
                                     Visibility="{Binding ButtonVisibility}" Click="OnActionClick"
                                     Tag="{Binding ElementName=Input}"/>
                         </StackPanel>
@@ -88,7 +88,7 @@
             <TextBlock x:Name="NoticeText" TextWrapping="Wrap" TextAlignment="Center"
                        Foreground="{DynamicResource MutedTextBrush}"/>
             <Button x:Name="NoticeButton" Style="{StaticResource PillButton}" Height="34" Padding="18,0" Margin="0,12,0,0"
-                    HorizontalAlignment="Center" Background="{StaticResource AccentFillBrush}" Click="OnNoticeClick"/>
+                    HorizontalAlignment="Center" Click="OnNoticeClick"/>
         </StackPanel>
 
         <ScrollViewer x:Name="Scroller" MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False">

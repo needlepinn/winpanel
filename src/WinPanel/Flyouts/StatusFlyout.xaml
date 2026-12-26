@@ -72,7 +72,6 @@
                     <TextBlock Style="{StaticResource Icon}" FontSize="17" Text="&#xE77B;"/>
                 </Button>
                 <Button Style="{StaticResource PillButton}" Margin="4,0" Click="OnSettings"
-                        Background="{StaticResource AccentFillBrush}"
                         ToolTip="Windows settings" AutomationProperties.Name="Windows settings">
                     <TextBlock Style="{StaticResource Icon}" FontSize="17" Text="&#xE713;"/>
                 </Button>
