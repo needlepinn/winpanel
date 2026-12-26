@@ -1,8 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace WinPanel.Tray;
 
@@ -10,7 +6,7 @@ public enum TrayAction { Add, Change, Remove, SetFocus, SetVersion }
 
 /// <summary>What an app said about its icon. Null means that it didn't mention it.</summary>
 public sealed record TrayMessage(TrayAction Action, IntPtr Window, uint Id, uint? Callback, uint Version,
-    string? Tip, ImageSource? Image, bool? IsHidden);
+    string? Tip, TrayImage? Image, bool? IsHidden);
 
 /// <summary>Reads the data that Shell_NotifyIcon sends to the taskbar. Windows doesn't document it.</summary>
 public static class TrayMessages
@@ -29,21 +25,8 @@ public static class TrayMessages
         return new TrayMessage((TrayAction)sent.Action, new IntPtr(icon.Window), icon.Id,
             Has(hasCallback) ? icon.Callback : null, icon.Version,
             Has(hasTip) ? icon.Tip : null,
-            Has(hasImage) ? LoadImage(new IntPtr(icon.Image)) : null,
+            Has(hasImage) ? TrayImage.Copy(new IntPtr(icon.Image), new IntPtr(icon.Window)) : null,
             Has(hasState) && (icon.StateMask & hidden) != 0 ? (icon.State & hidden) != 0 : null);
-    }
-
-    // Right away, because the app may delete the icon as soon as the message returns.
-    private static ImageSource? LoadImage(IntPtr icon)
-    {
-        if (icon == IntPtr.Zero) return null;
-        try
-        {
-            var image = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-            image.Freeze();
-            return image;
-        }
-        catch (Exception e) when (e is COMException or ArgumentException) { return null; }
     }
 
     [StructLayout(LayoutKind.Sequential)]
