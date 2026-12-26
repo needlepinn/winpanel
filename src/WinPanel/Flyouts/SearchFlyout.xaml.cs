@@ -151,7 +151,6 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         List.SelectedItem = list.FirstOrDefault(result => chosen is not null && result.Title == chosen.Title && result.Detail == chosen.Detail)
             ?? (typed.Length == 0 || (isOnlyWeb && _isFindingFiles) ? null : list.FirstOrDefault());
         if (list.Count > 0) List.ScrollIntoView(List.SelectedItem ?? list[0]);
-        ShowCompletion();
 
         Message.Text = list.Count > 0 || _isFindingFiles ? ""
             : _scope == SearchScope.Files && _hasNoIndex ? "Files can't be found while the Windows Search service is off."
@@ -171,24 +170,10 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         if (result is null) return;
         Keys.Text = _asked is not null ? $"Press Enter to {_asked.Title.ToLower()}, or Esc to go back"
             : $"Enter to {result.Verb}" + (result.Path is null ? "" : "     Ctrl + Enter to show it in its folder");
-        ShowCompletion();
         // The field keeps the focus, so screen readers don't notice the selection by themselves.
         UIElementAutomationPeer.FromElement(Field)?.RaiseNotificationEvent(AutomationNotificationKind.Other,
             AutomationNotificationProcessing.MostRecent, result.FullName, "search-selection");
     }
-
-    /// <summary>Shows the rest of the selected name after what was typed.</summary>
-    private void ShowCompletion()
-    {
-        string typed = Field.Text;
-        string? rest = _asked is null && Field.CaretIndex == typed.Length && List.SelectedItem is SearchResult result
-            ? SearchMatch.Rest(result.Title, typed) : null;
-        // A long text scrolls inside the field, and then they would not line up.
-        if (typed.Length > 30) rest = null;
-        (Typed.Text, Rest.Text) = rest is null ? ("", "") : (typed, rest);
-    }
-
-    private void OnCaretMoved(object sender, RoutedEventArgs e) => ShowCompletion();
 
     private void OnKey(object sender, KeyEventArgs e)
     {
@@ -204,10 +189,6 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
             case Key.Enter when List.SelectedItem is SearchResult { Path: { } path } && isCtrl: ShowInFolder(path); break;
             case Key.Enter when List.SelectedItem is SearchResult result: Open(result); break;
             case Key.Enter: _opensWhenFound = _isFindingFiles; break;
-            case Key.Tab or Key.Right when isInField && Rest.Text.Length > 0 && Keyboard.Modifiers == ModifierKeys.None:
-                Field.Text = ((SearchResult)List.SelectedItem).Title;
-                Field.CaretIndex = Field.Text.Length;
-                break;
             case Key.D1 when isCtrl: Toggle(AppsScope, SearchScope.Apps); break;
             case Key.D2 when isCtrl: Toggle(FilesScope, SearchScope.Files); break;
             case Key.D3 when isCtrl: Toggle(SettingsScope, SearchScope.Settings); break;
@@ -269,7 +250,6 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         };
         List.ItemsSource = new[] { question };
         List.SelectedIndex = 0;
-        ShowCompletion();
     }
 
     private void ShowInFolder(string path)

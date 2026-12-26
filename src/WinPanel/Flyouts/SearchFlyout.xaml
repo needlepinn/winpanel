@@ -74,13 +74,9 @@
             </StackPanel>
             <Grid TextElement.FontSize="21" ClipToBounds="True">
                 <TextBlock x:Name="Hint" VerticalAlignment="Center" Margin="2,0,0,0" Foreground="{DynamicResource MutedTextBrush}"/>
-                <!-- Lies under the typed text, so that only the rest of the name shows. -->
-                <TextBlock x:Name="Completion" VerticalAlignment="Center" Margin="2,0,0,0" Foreground="{DynamicResource MutedTextBrush}">
-                    <Run x:Name="Typed" Foreground="Transparent"/><Run x:Name="Rest"/>
-                </TextBlock>
                 <TextBox x:Name="Field" VerticalAlignment="Center" BorderThickness="0" Background="Transparent" Padding="0" MaxLength="200"
                          FontFamily="{DynamicResource TextFont}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
-                         SelectionBrush="{DynamicResource AccentBrush}" TextChanged="OnTyped" SelectionChanged="OnCaretMoved"
+                         SelectionBrush="{DynamicResource AccentBrush}" TextChanged="OnTyped"
                          AutomationProperties.Name="Search">
                     <TextBox.Template>
                         <ControlTemplate TargetType="TextBox">

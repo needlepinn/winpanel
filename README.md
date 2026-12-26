@@ -41,8 +41,8 @@ Press **Alt + Space** in any app, or click the search icon on the bar, to find t
 - **Finds:** apps, open windows, files and folders by name, Windows settings, and actions such as Lock Screen or Restart.
 - **Answers:** type `15% of 80` or `10 km to miles`, and press Enter to copy the result.
 - **Web:** opens a website or a web search in your browser. Nothing is sent while you type.
-- **Keys:** the arrow keys choose, Enter opens, and Ctrl + Enter shows a file in its folder. Tab completes a name. Ctrl + 1, 2
-  and 3 show only apps, only files, or only settings and actions. Esc clears the field, then closes search.
+- **Keys:** the arrow keys choose, Enter opens, and Ctrl + Enter shows a file in its folder. Ctrl + 1, 2 and 3
+  show only apps, only files, or only settings and actions. Esc clears the field, then closes search.
 
 What you open most comes first. For that, search counts the apps, settings and actions you open on this PC. It never keeps what
 you type.
