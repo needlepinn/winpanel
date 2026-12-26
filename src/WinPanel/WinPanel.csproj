@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Resource Include="Appearance\LiquidGlass.ps" />
+    <Resource Include="Appearance\PreviewBackground.jpg" />
   </ItemGroup>
 
 </Project>

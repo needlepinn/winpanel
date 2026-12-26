@@ -241,7 +241,7 @@
                                           AutomationProperties.Name="Panel style" SelectionChanged="OnStyleChosen"/>
                             </HeaderedContentControl>
                         </Border>
-                        <Border x:Name="GlassPreview" Height="130" CornerRadius="8" Margin="0,12,0,0"/>
+                        <Border x:Name="GlassPreview" Height="160" CornerRadius="8" Margin="0,12,0,0"/>
                         <StackPanel x:Name="StyleOptions"/>
                     </StackPanel>
                 </ScrollViewer>

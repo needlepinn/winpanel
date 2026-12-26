@@ -210,11 +210,11 @@ public partial class SettingsWindow
         if (current.Style != PanelStyle.LiquidGlass) return;
         if (_previewGlass is null)
         {
-            const double width = 520, height = 130, left = 90, top = 20;
-            var sample = SamplePicture(width, height);
+            const double width = 520, height = 160, left = 90, top = 24;
+            var sample = new BitmapImage(new Uri("pack://application:,,,/WinPanel;component/Appearance/PreviewBackground.jpg"));
             _previewGlass = new GlassSheet(current.PopupRoundness);
             _previewGlass.Show(sample, new Rect(-left, -top, width, height));
-            GlassPreview.Background = new ImageBrush(sample) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left };
+            GlassPreview.Background = new ImageBrush(sample) { Stretch = Stretch.Fill };
             GlassPreview.Child = new Grid
             {
                 Width = width - 2 * left,
@@ -237,27 +237,6 @@ public partial class SettingsWindow
         }
         _previewGlass.Radius = current.PopupRoundness;
         _previewGlass.Adjust(current.Glass, current.Glass.PopupBlur);
-    }
-
-    /// <summary>Colors, shapes and stripes, so that both blur and bending are easy to see.</summary>
-    private static BitmapSource SamplePicture(double width, double height)
-    {
-        var visual = new DrawingVisual();
-        using (var draw = visual.RenderOpen())
-        {
-            var sky = new LinearGradientBrush(Color.FromRgb(0x2B, 0x3A, 0x8C), Color.FromRgb(0xF2, 0x70, 0x8B), 20);
-            draw.DrawRectangle(sky, null, new Rect(0, 0, width, height));
-            var line = new Pen(new SolidColorBrush(Color.FromArgb(0x90, 255, 255, 255)), 3);
-            for (double x = -height; x < width; x += 26) draw.DrawLine(line, new Point(x, height), new Point(x + height, 0));
-            draw.DrawEllipse(Brushes.Gold, null, new Point(width * 0.72, height * 0.3), 34, 34);
-            draw.DrawEllipse(Brushes.MediumTurquoise, null, new Point(width * 0.24, height * 0.7), 42, 42);
-        }
-        const int sharpness = 2; // for scaled displays
-        var picture = new RenderTargetBitmap((int)width * sharpness, (int)height * sharpness,
-            96 * sharpness, 96 * sharpness, PixelFormats.Pbgra32);
-        picture.Render(visual);
-        picture.Freeze();
-        return picture;
     }
 
     private void SaveNow()
