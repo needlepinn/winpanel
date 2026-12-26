@@ -7,7 +7,7 @@ using WinPanel.Services;
 
 namespace WinPanel;
 
-/// <summary>The window behind "Panel Settings". The sliders are in SettingsWindow.Sliders.cs.</summary>
+/// <summary>The window behind "Panel Settings". The sliders and switches are in SettingsWindow.Options.cs.</summary>
 public partial class SettingsWindow : Window
 {
     private readonly SettingsStore _settings;
@@ -20,8 +20,11 @@ public partial class SettingsWindow : Window
         ShowStartup();
         ShowLogo();
         ShowStyle();
-        ShowSliders();
-        StayOnScreen();
+        ShowOptions();
+        ShowFonts();
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        _saveSoon.Tick += (_, _) => SaveNow();
+        Closed += (_, _) => { if (_saveSoon.IsEnabled) SaveNow(); };
     }
 
     private void ShowLogo()
@@ -69,7 +72,7 @@ public partial class SettingsWindow : Window
         if (style == _settings.Current.Style) return;
         _settings.Current.Style = style;
         Try(_settings.Save);
-        ShowSliders();
+        ShowStyleOptions();
     }
 
     private void ShowStartup()

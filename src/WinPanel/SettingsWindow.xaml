@@ -2,41 +2,97 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:appearance="clr-namespace:WinPanel.Appearance"
-        Title="Panel Settings" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        Title="Panel Settings" Width="480" Height="720" MinWidth="440" MinHeight="320"
         WindowStartupLocation="CenterScreen" ThemeMode="Dark">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="24">
-        <TextBlock Text="Logo" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock Text="Shown on the left of the panel. Use a PNG, JPG, BMP or ICO image; square ones with a transparent background look best."
-                   TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,12"/>
-        <StackPanel Orientation="Horizontal">
-            <Border Width="56" Height="56" CornerRadius="10" Background="{StaticResource BarBrush}">
-                <Image x:Name="Preview" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
-            </Border>
-            <Button Content="Choose image…" Margin="16,0,8,0" VerticalAlignment="Center" Click="OnChooseLogo"/>
-            <Button x:Name="ResetButton" Content="Use built-in" VerticalAlignment="Center" Click="OnResetLogo"/>
-        </StackPanel>
-        <TextBlock x:Name="Error" Foreground="#FFFF9A9A" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed"/>
-
-        <TextBlock Text="Style" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,4"/>
-        <StackPanel x:Name="Styles" RadioButton.Checked="OnStyleChecked">
-            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Opaque}" Content="Opaque: solid dark color"/>
-            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Acrylic}" Content="Acrylic: frosted, shows what is behind"/>
-            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Mica}" Content="Mica: solid, tinted by your wallpaper"/>
-            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.LiquidGlass}" Content="Liquid glass: blurred, with edges that bend light"/>
-        </StackPanel>
-        <TextBlock x:Name="TransparencyHint" TextWrapping="Wrap" Opacity="0.7" Margin="0,6,0,0" Visibility="Collapsed"
-                   Text="Windows' transparency effects are off, so every style looks opaque. Turn them on in Windows Settings, under Personalization, Colors."/>
-
-        <StackPanel x:Name="Adjustments" Margin="0,14,0,0">
-            <Border x:Name="GlassPreview" Height="120" CornerRadius="8" Margin="0,0,0,10"/>
-            <StackPanel x:Name="Sliders"/>
-            <TextBlock x:Name="BlurNote" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,8"/>
-            <Button Content="Reset these values" Click="OnResetValues"/>
-        </StackPanel>
-
-        <TextBlock Text="Startup" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,4"/>
-        <CheckBox x:Name="Startup" Content="Start the panel when I sign in to Windows" Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
-    </StackPanel>
-    </ScrollViewer>
+    <Window.Resources>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="Margin" Value="0,4,0,12"/>
+        </Style>
+        <Style x:Key="Tab" TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Padding" Value="20,18"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <TextBlock x:Name="Error" DockPanel.Dock="Bottom" Foreground="#FFFF9A9A" TextWrapping="Wrap" Margin="20,10" Visibility="Collapsed"/>
+        <TabControl x:Name="Tabs" Margin="8,4,8,8">
+            <TabItem Header="General">
+                <ScrollViewer Style="{StaticResource Tab}">
+                    <StackPanel>
+                        <TextBlock Text="Startup" Style="{StaticResource Heading}"/>
+                        <CheckBox x:Name="Startup" Content="Start the panel when I sign in to Windows"
+                                  Checked="OnStartupChanged" Unchecked="OnStartupChanged"/>
+                        <TextBlock Text="Show on the bar" Style="{StaticResource Heading}" Margin="0,24,0,8"/>
+                        <StackPanel x:Name="GeneralOptions"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Bar">
+                <ScrollViewer Style="{StaticResource Tab}">
+                    <StackPanel>
+                        <TextBlock Text="Logo" Style="{StaticResource Heading}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="56" Height="56" CornerRadius="10" Background="{StaticResource BarBrush}">
+                                <Image x:Name="Preview" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                            <Button Content="Choose image…" Margin="16,0,8,0" VerticalAlignment="Center" Click="OnChooseLogo"/>
+                            <Button x:Name="ResetButton" Content="Use built-in" VerticalAlignment="Center" Click="OnResetLogo"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Note}" Margin="0,10,0,0"
+                                   Text="Use a PNG, JPG, BMP or ICO image. Square ones with a transparent background look best."/>
+                        <TextBlock Text="Sizes" Style="{StaticResource Heading}" Margin="0,24,0,8"/>
+                        <StackPanel x:Name="BarOptions"/>
+                        <TextBlock Style="{StaticResource Note}" Text="The logo, icons and text never get taller than the bar. Raise the bar height to make them bigger."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Text">
+                <ScrollViewer Style="{StaticResource Tab}">
+                    <StackPanel>
+                        <TextBlock Text="Font" Style="{StaticResource Heading}"/>
+                        <ComboBox x:Name="FontChoice" HorizontalAlignment="Stretch" MaxDropDownHeight="320"
+                                  AutomationProperties.Name="Font" SelectionChanged="OnFontChosen"/>
+                        <TextBlock x:Name="FontSample" Text="Sat 26 Dec   10:45   AaBbCc 0123456789" TextTrimming="CharacterEllipsis" Margin="0,14"/>
+                        <StackPanel x:Name="TextOptions"/>
+                        <TextBlock Style="{StaticResource Note}"
+                                   Text="The font is used on the bar and in popups. To change the text size in popups, use Size on the Popups tab."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Popups">
+                <ScrollViewer Style="{StaticResource Tab}">
+                    <StackPanel>
+                        <TextBlock Text="Size and corners" Style="{StaticResource Heading}"/>
+                        <StackPanel x:Name="PopupOptions"/>
+                        <TextBlock Style="{StaticResource Note}"
+                                   Text="Open a popup to see the changes. With acrylic and mica, Windows only has square, small and large corners."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Style">
+                <ScrollViewer Style="{StaticResource Tab}">
+                    <StackPanel>
+                        <StackPanel x:Name="Styles" RadioButton.Checked="OnStyleChecked">
+                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Opaque}" Content="Opaque: solid dark color"/>
+                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Acrylic}" Content="Acrylic: frosted, shows what is behind"/>
+                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.Mica}" Content="Mica: solid, tinted by your wallpaper"/>
+                            <RadioButton GroupName="Style" Tag="{x:Static appearance:PanelStyle.LiquidGlass}" Content="Liquid glass: blurred, with edges that bend light"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TransparencyHint" Style="{StaticResource Note}" Visibility="Collapsed"
+                                   Text="Windows' transparency effects are off, so every style looks opaque. Turn them on in Windows Settings, under Personalization, Colors."/>
+                        <Border x:Name="GlassPreview" Width="408" Height="120" HorizontalAlignment="Left" CornerRadius="8" Margin="0,12,0,0"/>
+                        <StackPanel x:Name="StyleOptions" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="BlurNote" Style="{StaticResource Note}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>
