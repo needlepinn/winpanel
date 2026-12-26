@@ -25,6 +25,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     private double Radius => Math.Clamp(settings.PopupRoundness, 0, 40);
 
     private Window? _open;
+    private Window? _closing;
     private FrameworkElement? _anchor;
 
     public void Toggle(FrameworkElement anchor, FlyoutAlignment alignment, Func<FrameworkElement> create)
@@ -63,7 +64,15 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         var window = _open;
         _open = null;
         _anchor = null;
-        window?.Close();
+        PlayClose(window);
+    }
+
+    private void PlayClose(Window? window)
+    {
+        if (window is null) return;
+        _closing = window;
+        window.Closed += (_, _) => { if (_closing == window) _closing = null; };
+        FlyoutAnimation.PlayClose(window, (FrameworkElement)window.Content);
     }
 
     private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft)
@@ -113,6 +122,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
             MoveUnderBar(window, left - margin, top - margin);
         };
         if (style == PanelStyle.LiquidGlass) AddGlass(card, left, top, cardWidth);
+        if (!isMaterial) FlyoutAnimation.PlayOpen(window, card);
 
         // Check a moment later: swapping flyouts moves focus around before it settles on the new one.
         window.Deactivated += (_, _) => window.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
@@ -126,7 +136,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         _anchor = anchor;
         window.Show();
         material?.KeepMaterialAlive();
-        previous?.Close(); // Windows may pass focus to the bar here, so activate last
+        PlayClose(previous); // Windows may pass focus to the bar here, so activate last
         window.Activate();
     }
 
@@ -161,6 +171,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         // Lists make the flyout grow, so take more than it needs at first.
         double tallest = 640 * Math.Max(settings.PopupSize / 100, 1);
         if (_open is not null) ScreenPicture.Hide(_open);
+        if (_closing is not null) ScreenPicture.Hide(_closing);
 
         double scale = VisualTreeHelper.GetDpi(bar).DpiScaleX;
         Point corner = bar.PointToScreen(new Point(left, top));
