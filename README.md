@@ -2,29 +2,54 @@
 
 A GNOME-inspired panel for the top of the Windows 11 desktop. The Windows taskbar stays where it is.
 
-- **Logo button:** opens a menu with Task Manager, settings, lock, sleep, restart and shut down. Choose your own logo in Panel Settings.
+It is made for Windows 11, and has no installer yet: you [build it yourself](#build-and-run).
+
+## What is on the bar
+
+- **Logo button:** opens a menu with About This PC, Task Manager, settings, lock, sleep, restart and shut down. Choose your own
+  logo in Panel Settings.
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot or scroll over them to switch.
 - **Clock:** opens a calendar.
-- **Notifications:** the bell lists what is in the Windows notification center, with a blue dot for new ones. Click one to open
-  its app, dismiss it, or clear them all. You can hide the bell in Panel Settings.
-- **Tray icons:** the arrow opens the icons that apps keep next to the taskbar clock. Click, double-click or right-click them as usual.
 - **Media:** the title of what is playing, with a popup to pause, skip and move through it. It controls the same player as the
   media keys on your keyboard.
-- **System status:** network, volume and battery. The battery shows its charge inside: red at 20% or less, green when plugged in. It opens GNOME-inspired quick settings: Wi-Fi, Bluetooth and Airplane Mode switches,
-  brightness and volume sliders, dark mode, your account and Windows settings. The arrows open lists to join Wi-Fi
-  networks and pair Bluetooth devices.
-  The hotspot switch shares your internet connection.
-  Night light warms the colors for the evening.
-  Display opens the same choices as Windows + P for a second screen.
-- **Themes:** dark, light, Nord, Catppuccin Mocha, Solarized Light, or matching Windows, with a choice of accent colors.
-- **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Choose it in Panel Settings.
-- **Extensions (experimental):** small programs that add their own button and popup to the bar. They are off until you turn them on.
-- **Panel Settings:** logo, sizes, spacing, font, rounded corners, clock and battery options, themes, the style and extensions, and an About page.
-- Right-click the panel for Task Manager, settings and quit.
+- **Tray icons:** the arrow opens the icons that apps keep next to the taskbar clock. Click, double-click or right-click them as
+  usual. The speaker and battery icons are left out, because the bar has its own.
+- **Notifications:** the bell lists what is in the Windows notification center, with a blue dot for new ones. Click one to open
+  its app, dismiss it, or clear them all.
+- **System status:** network, volume and battery. The battery shows its charge inside: red at 20% or less, green when plugged in.
+- **Extensions (experimental):** small programs that add their own button and popup. They are off until you turn them on.
+
+Click a button again to close its popup. Right-click the bar for Task Manager, Panel Settings and Quit.
+
+## Quick settings
+
+The status icons open GNOME-inspired quick settings:
+
+- **Wi-Fi and Bluetooth:** turn them on or off. The arrows open lists to join networks and pair devices.
+- **Airplane Mode:** turns every radio off.
+- **Hotspot:** shares your internet connection.
+- **Night Light:** warms the colors for the evening.
+- **Display:** opens the same choices as Windows + P for a second screen.
+- Brightness and volume sliders, dark mode, your account and Windows settings.
+
+## Panel Settings
+
+- **General:** start with Windows, use every display or only the main one, and choose what the bar shows, such as the date,
+  seconds, notifications, tray icons, media and battery percentage.
+- **Bar:** logo, bar height, sizes and spacing.
+- **Text:** font and text size.
+- **Popups:** size, rounded corners, and icons in the menus.
+- **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,
+  Solarized Light, or matching Windows, with a choice of accent colors.
+- **Extensions (experimental):** turn extensions on or off.
+- **About:** the version, author and license.
+
+Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 
 ## Build and run
 
-Needs the .NET 10 SDK. The first build also downloads Microsoft's `Microsoft.Windows.SDK.NET.Ref` package.
+You need Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The first build also downloads
+Microsoft's `Microsoft.Windows.SDK.NET.Ref` package. Quit WinPanel before you build again, because Windows locks the running exe.
 
 ```powershell
 dotnet build src\WinPanel -c Release
@@ -33,8 +58,6 @@ dotnet build src\WinPanel -c Release
 ```powershell
 .\src\WinPanel\bin\Release\net10.0-windows\WinPanel.exe
 ```
-
-Settings are stored in `%APPDATA%\WinPanel\settings.json`.
 
 ## Your own themes
 
