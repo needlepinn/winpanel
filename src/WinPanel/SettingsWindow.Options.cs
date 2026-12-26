@@ -83,6 +83,7 @@ public partial class SettingsWindow
             "When you switch with Win + number or the desktop dots. Turn off to switch right away. Also off when animation effects are off in Windows.");
         AddSwitch(GeneralOptions, "Date", s => s.ShowDate, (s, on) => s.ShowDate = on);
         AddSwitch(GeneralOptions, "Seconds", s => s.ShowSeconds, (s, on) => s.ShowSeconds = on);
+        AddSearchIconSwitch(GeneralOptions, "Search icon");
         AddSwitch(GeneralOptions, "Notifications", s => s.ShowNotifications, (s, on) => s.ShowNotifications = on);
         AddSwitch(GeneralOptions, "Tray icons", s => s.ShowTrayIcons, (s, on) => s.ShowTrayIcons = on,
             "From apps that keep running. The taskbar keeps showing them too.");
@@ -125,7 +126,7 @@ public partial class SettingsWindow
         row = AddChoice(SearchOptions, "Keyboard shortcut", GlobalShortcut.Names.ToList(), s => s.SearchShortcut, (s, name) => s.SearchShortcut = name);
         _switches.Add(ShowShortcut); // someone chose another one
         ShowShortcut();
-        AddSwitch(SearchOptions, "Button on the bar", s => s.ShowSearchButton, (s, on) => s.ShowSearchButton = on);
+        AddSearchIconSwitch(SearchOptions, "Search icon on the bar");
 
         AddSwitch(ResultOptions, "Files and folders", s => s.SearchFiles, (s, on) => s.SearchFiles = on,
             "By name, in the places that Windows Search indexes.");
@@ -147,6 +148,11 @@ public partial class SettingsWindow
         void ShowShortcut() => row!.Tag = _search.IsShortcutTaken
             ? "Another app already uses this shortcut. Choose a different one." : about;
     }
+
+    // On two pages, because people look for it with the other icons of the bar, and also with search.
+    private void AddSearchIconSwitch(Panel panel, string name) =>
+        AddSwitch(panel, name, s => s.ShowSearchButton, (s, on) => s.ShowSearchButton = on,
+            "The keyboard shortcut works without it too.");
 
     private void ShowThemes()
     {
