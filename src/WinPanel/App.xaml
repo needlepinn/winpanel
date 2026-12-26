@@ -158,19 +158,42 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
 
-        <!-- Small arrow on the right end of a pill. -->
+        <!-- Small arrow on the right end of a pill. The whole end is clickable, but only a circle lights up. -->
         <Style x:Key="PillArrow" TargetType="Button" BasedOn="{StaticResource PillButton}">
             <Setter Property="Width" Value="40"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="ContentTemplate">
+            <Setter Property="FocusVisualStyle">
                 <Setter.Value>
-                    <DataTemplate>
-                        <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE76C;"/>
-                    </DataTemplate>
+                    <Style TargetType="Control">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Border Width="28" Height="28" BorderBrush="{StaticResource TextBrush}" BorderThickness="2"
+                                            CornerRadius="{DynamicResource PillCorner}"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
                 </Setter.Value>
             </Setter>
-            <Setter Property="Content" Value=""/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border Width="28" Height="28" Background="{StaticResource HoverBrush}" CornerRadius="{DynamicResource PillCorner}"
+                                    Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
+                            <Border x:Name="Tint" Width="28" Height="28" CornerRadius="{DynamicResource PillCorner}"/>
+                            <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE76C;" HorizontalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Tint" Property="Background" Value="{StaticResource HoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="FlatSlider" TargetType="Slider">
