@@ -6,6 +6,10 @@ namespace WinPanel.Tray;
 /// <summary>Keeps the list of tray icons. Everything here happens on the UI thread.</summary>
 public sealed class TrayService : IDisposable
 {
+    // Windows' own icons for sound and power. The status icons on the bar already show both.
+    private static readonly Guid[] LeftOut =
+        [new("7820AE73-23E3-4229-82C1-E41CB67D5B9C"), new("7820AE75-23E3-4229-82C1-E41CB67D5B9C")];
+
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     // Apps that crash don't remove their icons.
     private readonly DispatcherTimer _cleanUp = new() { Interval = TimeSpan.FromSeconds(3) };
@@ -41,6 +45,7 @@ public sealed class TrayService : IDisposable
     private void Receive(TrayMessage message)
     {
         if (_listener is null) return; // it was still on its way when this stopped
+        if (LeftOut.Contains(message.Guid)) return;
         var icon = _all.Find(i => i.Window == message.Window && i.Id == message.Id);
         switch (message.Action)
         {

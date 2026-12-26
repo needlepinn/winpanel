@@ -6,7 +6,7 @@ public enum TrayAction { Add, Change, Remove, SetFocus, SetVersion }
 
 /// <summary>What an app said about its icon. Null means that it didn't mention it.</summary>
 public sealed record TrayMessage(TrayAction Action, IntPtr Window, uint Id, uint? Callback, uint Version,
-    string? Tip, TrayImage? Image, bool? IsHidden);
+    string? Tip, TrayImage? Image, bool? IsHidden, Guid Guid);
 
 /// <summary>Reads the data that Shell_NotifyIcon sends to the taskbar. Windows doesn't document it.</summary>
 public static class TrayMessages
@@ -19,14 +19,15 @@ public static class TrayMessages
         var sent = Marshal.PtrToStructure<TRAYDATA>(data);
         if (sent.Signature != Signature || sent.Action > (uint)TrayAction.SetVersion) return null;
 
-        const uint hasCallback = 0x1, hasImage = 0x2, hasTip = 0x4, hasState = 0x8, hidden = 0x1;
+        const uint hasCallback = 0x1, hasImage = 0x2, hasTip = 0x4, hasState = 0x8, hasGuid = 0x20, hidden = 0x1;
         var icon = sent.Icon;
         bool Has(uint flag) => (icon.Flags & flag) != 0;
         return new TrayMessage((TrayAction)sent.Action, new IntPtr(icon.Window), icon.Id,
             Has(hasCallback) ? icon.Callback : null, icon.Version,
             Has(hasTip) ? icon.Tip : null,
             Has(hasImage) ? TrayImage.Copy(new IntPtr(icon.Image), new IntPtr(icon.Window)) : null,
-            Has(hasState) && (icon.StateMask & hidden) != 0 ? (icon.State & hidden) != 0 : null);
+            Has(hasState) && (icon.StateMask & hidden) != 0 ? (icon.State & hidden) != 0 : null,
+            Has(hasGuid) ? icon.Guid : Guid.Empty);
     }
 
     [StructLayout(LayoutKind.Sequential)]
