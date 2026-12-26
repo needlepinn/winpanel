@@ -107,6 +107,21 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
+        <!-- A menu item with an icon before its text. The Tag is the icon. -->
+        <Style x:Key="IconMenuButton" TargetType="Button" BasedOn="{StaticResource MenuButton}">
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock Style="{StaticResource Icon}" FontSize="15" Width="26"
+                                       Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="PillButton" TargetType="ButtonBase">
             <Setter Property="Height" Value="44"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>

@@ -13,21 +13,22 @@ public sealed class PanelMenu : StackPanel
     {
         Width = 180;
         KeyboardNavigation.SetDirectionalNavigation(this, KeyboardNavigationMode.Cycle);
-        Add("Task Manager", WindowsSettings.OpenTaskManager);
-        Add("Panel Settings…", openSettings);
+        Add("\uE9D9", "Task Manager", WindowsSettings.OpenTaskManager);
+        Add("\uE771", "Panel Settings…", openSettings);
         Children.Add(new Separator
         {
             Background = (Brush)Application.Current.FindResource("CardBorderBrush"),
             Margin = new Thickness(8, 4, 8, 4),
         });
-        Add("Quit WinPanel", quit);
+        Add("\uE711", "Quit WinPanel", quit);
 
-        void Add(string text, Action action)
+        void Add(string icon, string text, Action action)
         {
             var button = new Button
             {
+                Tag = icon,
                 Content = text,
-                Style = (Style)Application.Current.FindResource("MenuButton"),
+                Style = (Style)Application.Current.FindResource("IconMenuButton"),
             };
             button.Click += (_, _) => { host.Close(); action(); };
             Children.Add(button);

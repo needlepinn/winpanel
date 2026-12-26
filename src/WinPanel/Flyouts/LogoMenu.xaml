@@ -5,16 +5,16 @@
     <appearance:SmoothHeight>
     <Grid VerticalAlignment="Top">
         <StackPanel x:Name="Actions" KeyboardNavigation.DirectionalNavigation="Cycle">
-            <Button Style="{StaticResource MenuButton}" Content="About This PC" Click="OnAbout"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE946;" Content="About This PC" Click="OnAbout"/>
             <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
-            <Button Style="{StaticResource MenuButton}" Content="Task Manager" Click="OnTaskManager"/>
-            <Button Style="{StaticResource MenuButton}" Content="Windows Settings…" Click="OnWindowsSettings"/>
-            <Button Style="{StaticResource MenuButton}" Content="Panel Settings…" Click="OnPanelSettings"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE9D9;" Content="Task Manager" Click="OnTaskManager"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE713;" Content="Windows Settings…" Click="OnWindowsSettings"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE771;" Content="Panel Settings…" Click="OnPanelSettings"/>
             <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
-            <Button Style="{StaticResource MenuButton}" Content="Lock Screen" Click="OnLock"/>
-            <Button Style="{StaticResource MenuButton}" Content="Sleep" Click="OnSleep"/>
-            <Button Style="{StaticResource MenuButton}" Content="Restart…" Click="OnRestart"/>
-            <Button Style="{StaticResource MenuButton}" Content="Shut Down…" Click="OnShutDown"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE72E;" Content="Lock Screen" Click="OnLock"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE708;" Content="Sleep" Click="OnSleep"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE72C;" Content="Restart…" Click="OnRestart"/>
+            <Button Style="{StaticResource IconMenuButton}" Tag="&#xE7E8;" Content="Shut Down…" Click="OnShutDown"/>
         </StackPanel>
 
         <StackPanel x:Name="Confirm" Visibility="Collapsed" Margin="8">
