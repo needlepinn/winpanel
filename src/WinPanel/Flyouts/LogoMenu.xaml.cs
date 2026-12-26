@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using WinPanel.Appearance;
 using WinPanel.Services;
 
 namespace WinPanel.Flyouts;
@@ -39,6 +40,7 @@ public partial class LogoMenu : UserControl
         ConfirmButton.Content = verb;
         Actions.Visibility = Visibility.Collapsed;
         Confirm.Visibility = Visibility.Visible;
+        Motion.Appear(Confirm, fromX: 24);
         CancelButton.Focus();
     }
 
@@ -47,6 +49,7 @@ public partial class LogoMenu : UserControl
         _confirmed = null;
         Confirm.Visibility = Visibility.Collapsed;
         Actions.Visibility = Visibility.Visible;
+        Motion.Appear(Actions, fromX: -24);
     }
 
     private void OnConfirm(object sender, RoutedEventArgs e)

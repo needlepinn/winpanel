@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using WinPanel.Appearance;
 
 namespace WinPanel.Connections;
 
@@ -12,6 +13,7 @@ public partial class ConnectionPage : UserControl
     private readonly IConnectionSource _source;
     private readonly Action _closeFlyout;
     private readonly ObservableCollection<ConnectionItem> _items = [];
+    private readonly HashSet<ConnectionItem> _appeared = [];
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
     private bool _reading, _searching, _searchedOnce;
     private Func<Task>? _noticeAction;
@@ -55,6 +57,7 @@ public partial class ConnectionPage : UserControl
 
     private void Show(ConnectionList list)
     {
+        MinHeight = 0;
         var entries = list.Entries.OrderBy(e => e.Rank)
             .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
@@ -103,6 +106,12 @@ public partial class ConnectionPage : UserControl
     }
 
     private static ConnectionItem ItemOf(object sender) => (ConnectionItem)((FrameworkElement)sender).DataContext;
+
+    // Rows load again when they move, so only new ones fade in.
+    private void OnRowLoaded(object sender, RoutedEventArgs e)
+    {
+        if (_appeared.Add(ItemOf(sender))) Motion.Appear((UIElement)sender, fromY: 8);
+    }
 
     private void OnRowClick(object sender, RoutedEventArgs e)
     {

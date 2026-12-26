@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using Windows.Devices.Radios;
 using WinPanel.Bluetooth;
 using WinPanel.Connections;
+using WinPanel.Appearance;
 using WinPanel.Services;
 using WinPanel.Wifi;
 
@@ -171,10 +172,13 @@ public partial class StatusFlyout : UserControl
         {
             Page.Content = null;
             Main.Visibility = Visibility.Visible;
+            Motion.Appear(Main, fromX: -24);
             Refresh();
         };
+        page.MinHeight = Main.ActualHeight; // until its list is there, or the flyout would shrink and grow again
         Main.Visibility = Visibility.Collapsed;
         Page.Content = page;
+        Motion.Appear(page, fromX: 24);
     }
 
     private void Open(Action action)

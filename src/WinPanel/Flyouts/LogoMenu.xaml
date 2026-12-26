@@ -1,7 +1,9 @@
 <UserControl x:Class="WinPanel.Flyouts.LogoMenu"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="220">
-    <Grid>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appearance="clr-namespace:WinPanel.Appearance" Width="220">
+    <appearance:SmoothHeight>
+    <Grid VerticalAlignment="Top">
         <StackPanel x:Name="Actions">
             <Button Style="{StaticResource MenuButton}" Content="About This PC" Click="OnAbout"/>
             <Separator Background="{StaticResource CardBorderBrush}" Margin="8,4"/>
@@ -26,4 +28,5 @@
             </UniformGrid>
         </StackPanel>
     </Grid>
+    </appearance:SmoothHeight>
 </UserControl>
