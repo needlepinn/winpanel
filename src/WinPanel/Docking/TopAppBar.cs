@@ -135,6 +135,13 @@ public sealed class TopAppBar : IDisposable
             }
             handled = true;
         }
+        else if (msg == WM_MOUSEACTIVATE)
+        {
+            // WS_EX_NOACTIVATE alone doesn't stop this while an open flyout has the focus. The flyout would
+            // lose it and close on mouse down, and then the click would open it again.
+            handled = true;
+            return new IntPtr(MA_NOACTIVATE);
+        }
         else if (msg == _taskbarCreatedMessage)
         {
             // Explorer restarted and forgot every AppBar.
