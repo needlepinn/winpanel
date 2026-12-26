@@ -42,6 +42,8 @@ public partial class SearchFlyout : UserControl, IHandlesEscape
         Loaded += (_, _) =>
         {
             Field.Focus();
+            // The windows of acrylic and mica grow with the list. Doing that on every frame makes typed letters wait.
+            Body.IsSmooth = Window.GetWindow(this) is { AllowsTransparency: true };
             _search.AppsChanged += Show;
             _ = _search.ReadAppsAsync();
         };

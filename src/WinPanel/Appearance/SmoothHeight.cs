@@ -13,6 +13,9 @@ public sealed class SmoothHeight : Decorator
 
     private double _target = -1;
 
+    /// <summary>Turn it off to change the height in one step.</summary>
+    public bool IsSmooth { get; set; } = true;
+
     public SmoothHeight() => ClipToBounds = true;
 
     protected override Size MeasureOverride(Size constraint)
@@ -20,7 +23,7 @@ public sealed class SmoothHeight : Decorator
         if (Child is null) return default;
         Child.Measure(new Size(constraint.Width, double.PositiveInfinity));
         Size wanted = Child.DesiredSize;
-        if (!IsLoaded || !Motion.IsOn)
+        if (!IsLoaded || !Motion.IsOn || !IsSmooth)
         {
             _target = -1;
             return wanted;

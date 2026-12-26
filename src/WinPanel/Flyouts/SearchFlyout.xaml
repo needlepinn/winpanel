@@ -91,7 +91,7 @@
             </Grid>
         </DockPanel>
 
-        <appearance:SmoothHeight>
+        <appearance:SmoothHeight x:Name="Body">
             <StackPanel VerticalAlignment="Top">
                 <StackPanel x:Name="Results" Visibility="Collapsed">
                     <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="4,8,4,0"/>
