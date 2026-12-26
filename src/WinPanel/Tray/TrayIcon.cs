@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Windows.Media;
 
 namespace WinPanel.Tray;
 
@@ -12,7 +11,7 @@ public sealed class TrayIcon(IntPtr window, uint id) : INotifyPropertyChanged
     public IntPtr Window { get; } = window;
     public uint Id { get; } = id;
     public string Tip { get; private set; } = "";
-    public ImageSource? Image { get; private set; }
+    public TrayImage? Image { get; private set; }
     public bool IsHidden { get; private set; }
     public uint CallbackMessage { get; set; }
     public uint Version { get; set; }
@@ -22,7 +21,7 @@ public sealed class TrayIcon(IntPtr window, uint id) : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void Update(string? tip, ImageSource? image, bool? isHidden)
+    public void Update(string? tip, TrayImage? image, bool? isHidden)
     {
         Tip = tip ?? Tip;
         Image = image ?? Image;

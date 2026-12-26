@@ -1,6 +1,7 @@
 <UserControl x:Class="WinPanel.Flyouts.TrayFlyout"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tray="clr-namespace:WinPanel.Tray">
     <Grid>
         <ItemsControl x:Name="Icons" Focusable="False" KeyboardNavigation.DirectionalNavigation="Contained">
             <ItemsControl.ItemsPanel>
@@ -13,7 +14,7 @@
                     <Button Style="{StaticResource FlatButton}" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center"
                             ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
                             Click="OnClick" MouseDoubleClick="OnDoubleClick" ContextMenuOpening="OnContextMenu">
-                        <Image Source="{Binding Image}" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <tray:TrayPicture Image="{Binding Image}" Width="18" Height="18"/>
                     </Button>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
