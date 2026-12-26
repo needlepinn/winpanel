@@ -19,6 +19,7 @@ public sealed class PanelBars : IDisposable
         _services = services;
         _settle.Tick += (_, _) => Update();
         services.Settings.Changed += Update;
+        services.Search.Requested += ToggleSearch;
         SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
         Update();
     }
@@ -50,6 +51,20 @@ public sealed class PanelBars : IDisposable
         }
     }
 
+    /// <summary>Opens search on the display that people are using, or closes it wherever it is.</summary>
+    private void ToggleSearch()
+    {
+        var bars = _bars.Values.OfType<PanelWindow>().ToList();
+        IntPtr front = AppWindows.Foreground();
+        var monitors = Monitors.List();
+        var active = front == IntPtr.Zero || AppWindows.IsDesktop(front) ? null : monitors.FirstOrDefault(m => m.Handle == Monitors.Of(front));
+        var main = monitors.FirstOrDefault(m => m.IsMain);
+        var bar = bars.FirstOrDefault(b => b.IsSearching) ?? Find(active) ?? Find(main) ?? bars.FirstOrDefault();
+        bar?.ToggleSearch();
+
+        PanelWindow? Find(MonitorDetails? monitor) => monitor is null ? null : _bars.GetValueOrDefault(monitor.Name) as PanelWindow;
+    }
+
     private void OnDisplaysChanged(object? sender, EventArgs e) => _settle.Dispatcher.BeginInvoke(() =>
     {
         _settle.Stop();
@@ -62,6 +77,7 @@ public sealed class PanelBars : IDisposable
         _settle.Stop();
         SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
         _services.Settings.Changed -= Update;
+        _services.Search.Requested -= ToggleSearch;
         foreach (var window in _bars.Values.Concat(_docks.Values)) window.Close();
         _bars.Clear();
         _docks.Clear();

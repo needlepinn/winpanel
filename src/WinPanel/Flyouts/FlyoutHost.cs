@@ -20,6 +20,13 @@ public interface IStaysOpen
     bool StaysOpenFor(IntPtr window);
 }
 
+/// <summary>A flyout that has something to undo before Esc closes it.</summary>
+public interface IHandlesEscape
+{
+    /// <summary>Returns false when there is nothing left to undo.</summary>
+    bool OnEscape();
+}
+
 /// <summary>
 /// Shows one flyout at a time under the bar. Each flyout is a real window that takes focus,
 /// because a WPF Popup owned by a window that never activates misses clicks elsewhere.
@@ -36,8 +43,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
 
     public void Toggle(FrameworkElement anchor, FlyoutAlignment alignment, Func<FrameworkElement> create)
     {
-        bool wasOpenHere = _open is not null && _anchor == anchor;
-        if (wasOpenHere)
+        if (IsOpenFor(anchor))
         {
             Close();
             return;
@@ -51,6 +57,17 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
             _ => left + anchor.ActualWidth - width,
         });
     }
+
+    /// <summary>Opens or closes a flyout in the middle of the display.</summary>
+    /// <param name="owner">Tells it from the flyouts of other buttons.</param>
+    /// <param name="top">How far it is below the top of the display.</param>
+    public void ToggleInMiddle(FrameworkElement owner, double top, Func<FrameworkElement> create)
+    {
+        if (IsOpenFor(owner)) Close();
+        else Show(create(), owner, width => (bar.ActualWidth - width) / 2, top: top);
+    }
+
+    public bool IsOpenFor(FrameworkElement owner) => _open is not null && _anchor == owner;
 
     public void ShowAt(double x, Func<FrameworkElement> create)
     {
@@ -93,7 +110,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     /// <summary>Raised after a flyout closed and no other one took its place.</summary>
     public event Action? Closed;
 
-    private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft, double? bottom = null)
+    private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft, double? bottom = null, double? top = null)
     {
         var style = settings.Style.OrOpaque();
         // Windows draws the rounded corners and the shadow of its own materials.
@@ -126,7 +143,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         double maxLeft = bar.ActualWidth - cardWidth - EdgeGap;
         double left = Math.Max(EdgeGap, Math.Min(cardLeft(cardWidth), maxLeft));
         double cardHeight = card.DesiredSize.Height - 2 * margin;
-        double top = bottom is { } end ? end - cardHeight : bar.ActualHeight + Gap;
+        double cardTop = bottom is { } end ? end - cardHeight : top ?? bar.ActualHeight + Gap;
 
         // Window.Left and Top are scaled by whichever monitor Windows first puts the window on,
         // so with mixed scaling the flyout would land in the wrong place. Use pixels instead.
@@ -138,9 +155,9 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
                 material = new WindowMaterial(window);
                 material.Set(style, settings.PopupRoundness);
             }
-            MoveUnderBar(window, left - margin, top - margin);
+            MoveUnderBar(window, left - margin, cardTop - margin);
         };
-        if (style == PanelStyle.LiquidGlass) AddGlass(card, left, top, cardWidth, bottom is null ? null : cardHeight);
+        if (style == PanelStyle.LiquidGlass) AddGlass(card, left, cardTop, cardWidth, bottom is null ? null : cardHeight);
         if (!isMaterial) FlyoutAnimation.PlayOpen(window, card, upward: bottom is not null);
 
         // Check a moment later: swapping flyouts moves focus around before it settles on the new one.
@@ -152,7 +169,8 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         });
         window.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) Close();
+            if (e.Key == Key.Escape && content is IHandlesEscape flyout && flyout.OnEscape()) e.Handled = true;
+            else if (e.Key == Key.Escape) Close();
             // Nothing has the focus at first, so the arrow keys need a place to start.
             else if (e.Key is Key.Down or Key.Up && Keyboard.FocusedElement == window)
                 e.Handled = content.MoveFocus(new TraversalRequest(

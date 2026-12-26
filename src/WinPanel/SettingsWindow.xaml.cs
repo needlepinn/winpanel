@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
 using WinPanel.Appearance;
+using WinPanel.Search;
 using WinPanel.Services;
 
 namespace WinPanel;
@@ -12,13 +13,15 @@ namespace WinPanel;
 public partial class SettingsWindow : Window
 {
     private readonly SettingsStore _settings;
+    private readonly SearchService _search;
     private bool _showingStartup;
     private ThemeMode? _shownMode;
     private static int _lastPage; // opens again where it was left
 
-    public SettingsWindow(SettingsStore settings)
+    public SettingsWindow(SettingsStore settings, SearchService search)
     {
         _settings = settings;
+        _search = search;
         InitializeComponent();
         Themes.Reload(); // files may have changed
         ShowStartup();

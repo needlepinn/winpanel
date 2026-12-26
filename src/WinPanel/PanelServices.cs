@@ -8,6 +8,7 @@ using WinPanel.Docking;
 using WinPanel.Extensions;
 using WinPanel.Media;
 using WinPanel.Notifications;
+using WinPanel.Search;
 using WinPanel.Services;
 using WinPanel.Tray;
 
@@ -27,6 +28,7 @@ public sealed class PanelServices : IDisposable
     public TrayService Tray { get; } = new();
     public ExtensionService Extensions { get; } = new();
     public DockService Dock { get; }
+    public SearchService Search { get; }
 
     public event Action? QuitRequested;
 
@@ -38,6 +40,7 @@ public sealed class PanelServices : IDisposable
     {
         Settings = settings;
         Dock = new DockService(settings);
+        Search = new SearchService(settings, OpenSettings);
         _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
         ApplySettings();
         settings.Changed += ApplySettings;
@@ -55,7 +58,7 @@ public sealed class PanelServices : IDisposable
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(Settings);
+            _settingsWindow = new SettingsWindow(Settings, Search);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
         }
@@ -78,6 +81,7 @@ public sealed class PanelServices : IDisposable
         if (Settings.Current.HasNoTaskbar) _taskbar.IsHidden = true; // before the dock appears
         else Application.Current.Dispatcher.BeginInvoke(ShowTaskbar); // after the dock has closed
         Dock.IsRunning = Settings.Current.HasDock;
+        Search.ApplySettings();
     }
 
     private void ShowTaskbar()
@@ -109,6 +113,7 @@ public sealed class PanelServices : IDisposable
         Tray.Dispose();
         Extensions.Dispose();
         Dock.Dispose();
+        Search.Dispose();
         Fullscreen.Dispose();
     }
 }
