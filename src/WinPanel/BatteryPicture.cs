@@ -15,7 +15,7 @@ public sealed class BatteryPicture : FrameworkElement
     private const int Low = 20;
     private const double BodyWidth = 2, Corner = 0.23, TipWidth = 0.12, TipHeight = 0.45, BoltRight = 2.29;
     private const double SmallestFill = 0.12; // a sliver would vanish in the rounded corner
-    private const double SmallestWithNumber = 9;
+    private const double SmallestWithNumber = 9, LetterSpacing = 0.04, DigitHeight = 0.7;
 
     private static readonly Color Red = Color.FromRgb(0xDB, 0x4A, 0x4A), Pink = Color.FromRgb(0xFF, 0x7D, 0x7D),
         Green = Color.FromRgb(0x20, 0xCB, 0x50);
@@ -103,15 +103,27 @@ public sealed class BatteryPicture : FrameworkElement
     private void DrawNumber(DrawingContext drawing, BatteryStatus status, double height, Brush brush)
     {
         double size = Math.Round(height * 0.78 * Dpi) / Dpi;
-        var number = new FormattedText(status.Percent.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture,
-            FlowDirection.LeftToRight, NumberFont, size, brush, null, TextFormattingMode.Display, Dpi);
-        var ink = number.BuildGeometry(default).Bounds;
+        double spacing = height * LetterSpacing;
+        // FormattedText has no letter spacing, so every digit is drawn on its own.
+        var digits = status.Percent.ToString(CultureInfo.InvariantCulture).Select(digit => new FormattedText(digit.ToString(),
+            CultureInfo.InvariantCulture, FlowDirection.LeftToRight, NumberFont, size, brush, null, TextFormattingMode.Ideal, Dpi)).ToList(); // the other mode only spaces by whole pixels
+        var ink = Rect.Empty;
+        double end = 0;
+        foreach (var digit in digits)
+        {
+            ink.Union(digit.BuildGeometry(new Point(end, 0)).Bounds);
+            end += digit.WidthIncludingTrailingWhitespace + spacing;
+        }
+
         // The bolt takes the right side, so the number moves over.
         double space = height * (status.IsPluggedIn ? 1.62 : BodyWidth);
-        double x = (space - ink.Width) / 2 - ink.X, y = (height - ink.Height) / 2 - ink.Y;
-        drawing.DrawText(number, new Point(Math.Round(x * Dpi) / Dpi, Math.Round(y * Dpi) / Dpi));
+        double x = (space - ink.Width) / 2 - ink.X, y = (height - size * DigitHeight) / 2 - (digits[0].Baseline - size * DigitHeight);
+        foreach (var digit in digits)
+        {
+            drawing.DrawText(digit, new Point(x, Math.Round(y * Dpi) / Dpi));
+            x += digit.WidthIncludingTrailingWhitespace + spacing;
+        }
     }
-
     private static StreamGeometry CreateBolt(double scale)
     {
         var points = Bolt.Select(point => new Point(point.X * scale, point.Y * scale)).ToArray();
