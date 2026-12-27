@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
@@ -34,6 +35,7 @@ public partial class PanelWindow : Window
     private EdgeBar? _appBar;
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
+    private BarShadow? _shadow;
     private PanelStyle? _shownStyle;
     private (Brush, Brush, Brush)? _shownColors;
     private GlassSheet? _glass;
@@ -96,13 +98,20 @@ public partial class PanelWindow : Window
         base.OnSourceInitialized(e);
         _appBar = new EdgeBar(this, _monitor, _services.Fullscreen, BarHeight);
         _material = new WindowMaterial(this);
+        _shadow = new BarShadow(this);
         UpdateStyle();
-        ContentRendered += (_, _) => _material.KeepMaterialAlive();
+        ContentRendered += (_, _) =>
+        {
+            _material.KeepMaterialAlive();
+            UpdateShadow();
+        };
+        _services.Fullscreen.Changed += UpdateShadow;
         _appBar.FullscreenChanged += _ =>
         {
             // Opening search over a fullscreen app ends its turn, which is no reason to close search again.
             if (!IsSearching) _flyouts.Close();
             RefreshGlassSoon();
+            UpdateShadow();
         };
     }
 
@@ -122,6 +131,8 @@ public partial class PanelWindow : Window
         _services.Tray.Icons.CollectionChanged -= OnTrayChanged;
         Extensions.ItemsSource = null;
         _flyouts.Close();
+        _services.Fullscreen.Changed -= UpdateShadow;
+        _shadow?.Close();
         _appBar?.Dispose();
         base.OnClosed(e);
     }
@@ -184,6 +195,7 @@ public partial class PanelWindow : Window
         var look = _settings.Current.Glass;
         Root.Background = style.BarBrush(_settings.Current);
         _glass?.Adjust(look, look.BarBlur);
+        UpdateShadow();
         var colors = ((Brush)FindResource("BarBrush"), (Brush)FindResource("TextBrush"), (Brush)FindResource("MutedTextBrush"));
         if ((style == _shownStyle && colors == _shownColors) || _material is null) return;
 
@@ -192,7 +204,7 @@ public partial class PanelWindow : Window
         UpdateLogo();
         _shownDesktops = [];
         UpdateDesktops();
-        _material.Set(style, radius: 0);
+        _material.Set(style, radius: 0, hasShadow: false);
         Root.Children.Remove(_glass);
         _glass = null;
         // Glass can be very clear, so a shadow keeps the text readable.
@@ -210,6 +222,23 @@ public partial class PanelWindow : Window
         Root.Children.Insert(0, _glass);
         RefreshGlass();
         RefreshGlassSoon(); // windows may still be moving out from under the bar
+    }
+
+    // Next to a maximized window it would only darken that window.
+    private void UpdateShadow()
+    {
+        if (_shadow is null || !IsVisible) return;
+        var current = _settings.Current;
+        double strength = current.Style.OrOpaque() switch
+        {
+            PanelStyle.Acrylic => current.AcrylicShadow,
+            PanelStyle.Mica => current.MicaShadow,
+            PanelStyle.LiquidGlass => current.Glass.Shadow,
+            _ => current.OpaqueShadow,
+        };
+        bool isWanted = strength > 0 && _appBar is { IsBehindFullscreen: false }
+            && !FullscreenWatcher.HasMaximized(Monitors.Of(new WindowInteropHelper(this).Handle));
+        _shadow.Update(isWanted ? strength : 0, current.BarShadowSize);
     }
 
     /// <summary>Waits a moment, because wallpapers fade in and windows take time to move.</summary>

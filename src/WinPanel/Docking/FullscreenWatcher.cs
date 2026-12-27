@@ -97,6 +97,22 @@ public sealed class FullscreenWatcher : IDisposable
         return isCovered;
     }
 
+    /// <summary>True if a maximized window is open on a monitor, on the current desktop.</summary>
+    public static bool HasMaximized(IntPtr monitor)
+    {
+        bool isFound = false;
+        EnumWindows((window, _) =>
+        {
+            const int style = -16;
+            const long maximized = 0x01000000;
+            isFound = (GetWindowLongPtr(window, style).ToInt64() & maximized) != 0 && IsWindowVisible(window) && !IsIconic(window)
+                && MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST) == monitor && !IsCloaked(window)
+                && (GetWindowLongPtr(window, GWL_EXSTYLE).ToInt64() & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) == 0;
+            return !isFound;
+        }, IntPtr.Zero);
+        return isFound;
+    }
+
     private static bool IsCloaked(IntPtr window)
     {
         const int cloaked = 14;

@@ -121,6 +121,14 @@ public sealed class PanelSettings
     public double AcrylicTint { get; set; } = 45;
     public double MicaTint { get; set; } = 15;
 
+    /// <summary>How dark the shadow below the bar is, in percent. Each style has its own.</summary>
+    public double AcrylicShadow { get; set; } = 20;
+    public double MicaShadow { get; set; } = 20;
+    public double OpaqueShadow { get; set; }
+
+    /// <summary>How far the shadow reaches below the bar.</summary>
+    public double BarShadowSize { get; set; } = 12;
+
     private GlassSettings _glass = new();
     public GlassSettings Glass { get => _glass; set => _glass = value ?? new(); } // null in a hand-edited file
 }

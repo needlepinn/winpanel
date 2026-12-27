@@ -17,7 +17,7 @@ public sealed class WindowMaterial
     private const int DarkMode = 20, Corners = 33, BorderColor = 34, BackdropType = 38; // DWMWINDOWATTRIBUTE
 
     private readonly IntPtr _hwnd;
-    private bool _hasMaterial;
+    private bool _hasMaterial, _isCut;
 
     public WindowMaterial(Window window)
     {
@@ -28,9 +28,14 @@ public sealed class WindowMaterial
     }
 
     /// <param name="radius">Wanted corner radius. Windows only has square, small and large corners.</param>
-    public void Set(PanelStyle style, double radius)
+    /// <param name="hasShadow">Windows draws a strong shadow around these materials, and has no way to make it softer.</param>
+    public void Set(PanelStyle style, double radius, bool hasShadow = true)
     {
         _hasMaterial = style.IsWindowsMaterial();
+        bool wasCut = _isCut;
+        _isCut = _hasMaterial && !hasShadow;
+        if (_isCut) Cut();
+        else if (wasCut) SetWindowRgn(_hwnd, IntPtr.Zero, true);
 
         // Windows only draws these materials behind windows that have a caption, so there is one.
         // WM_NCCALCSIZE below gives it no room.
@@ -64,8 +69,17 @@ public sealed class WindowMaterial
         if (_hasMaterial) SendMessage(_hwnd, WM_NCACTIVATE, new IntPtr(1), IntPtr.Zero);
     }
 
+    // Windows draws no shadow around a window with a shape of its own, even if that is the shape it already had.
+    private void Cut()
+    {
+        if (GetWindowRect(_hwnd, out var area))
+            SetWindowRgn(_hwnd, CreateRectRgn(0, 0, area.Right - area.Left, area.Bottom - area.Top), true); // Windows keeps it
+    }
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        const int sized = 0x5;
+        if (msg == sized && _isCut) Cut();
         if (!_hasMaterial) return IntPtr.Zero;
         switch (msg)
         {
@@ -84,6 +98,13 @@ public sealed class WindowMaterial
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MARGINS { public int Left, Right, Top, Bottom; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT area);
+    [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr hWnd, IntPtr region, bool redraw);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hWnd, int attribute, ref int value, int size);
