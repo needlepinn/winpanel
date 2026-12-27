@@ -15,4 +15,7 @@ public sealed class GlassSettings
     public double EdgeLight { get; set; } = 100;
     public double Color { get; set; } = 130;
     public double Darkness { get; set; } = 30;
+
+    /// <summary>Of the bar, in percent.</summary>
+    public double Shadow { get; set; }
 }

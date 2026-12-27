@@ -189,7 +189,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - The dock is different: in the see-through styles it follows what is behind it. Screenshots and screen sharing leave it out
   meanwhile, or it would see itself. Turn off **Live background** on the Dock page to use still pictures there too.
 - Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and tint. Windows fixes the blur of acrylic and mica,
-  so only their tint can change.
+  so only their tint can change. Every style has a slider for the shadow below the bar.
 - After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.
 - Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
   so the taskbar's airplane icon does not follow it.

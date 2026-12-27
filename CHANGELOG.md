@@ -7,11 +7,14 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 ### New features
 
+- **Shadow settings:** on the Style page, set how dark the shadow below the bar is for each style, and how far it reaches.
 - **End Task:** in the right-click menu of open apps in the dock. It ends an app that no longer responds, without saving. File Explorer
   doesn't have it, because it also draws the desktop. For apps that run as administrator it is off.
 
 ### Bug fixes
 
+- **Bar:** its shadow in Acrylic and Mica is much softer. Windows drew a strong one that nobody could change, so the panel now
+  draws its own. It goes away while a window is maximized.
 - **Dock:** in Acrylic, Mica and Liquid Glass, its background now follows what moves behind it, such as a video. It was a still
   picture before. Screenshots and screen sharing leave out the dock while it does this. Turn off **Live background** on the Dock page
   to go back.

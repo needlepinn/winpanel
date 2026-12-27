@@ -179,7 +179,7 @@ public sealed class DesktopSlide : IDisposable
     private static List<IntPtr> FindBars(bool taskbars)
     {
         const long topmost = 0x8;
-        var own = Application.Current.Windows.OfType<Window>().Where(window => window is PanelWindow or DockWindow)
+        var own = Application.Current.Windows.OfType<Window>().Where(window => window is PanelWindow or DockWindow or BarShadow)
             .Select(window => new WindowInteropHelper(window).Handle).ToHashSet();
         var found = new List<IntPtr>();
         EnumWindows((window, _) =>

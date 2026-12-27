@@ -51,11 +51,24 @@ public partial class SettingsWindow
         new("Button corners", 0, 100, "%", s => s.ButtonRoundness, (s, v) => s.ButtonRoundness = v),
     ];
 
+    private const string ShadowNote = "Below the bar. 0% turns it off. It also goes away while a window is maximized.";
+    private static readonly Amount ShadowSize =
+        new("Shadow size", 4, 40, " px", s => s.BarShadowSize, (s, v) => s.BarShadowSize = v, "The same for every style.");
+
+    private static readonly Amount[] OpaqueAmounts =
+        [new("Shadow", 0, 100, "%", s => s.OpaqueShadow, (s, v) => s.OpaqueShadow = v, ShadowNote), ShadowSize];
+
     private static readonly Amount[] AcrylicAmounts =
-        [new("Tint", 0, 100, "%", s => s.AcrylicTint, (s, v) => s.AcrylicTint = v, TintNote)];
+    [
+        new("Tint", 0, 100, "%", s => s.AcrylicTint, (s, v) => s.AcrylicTint = v, TintNote),
+        new("Shadow", 0, 100, "%", s => s.AcrylicShadow, (s, v) => s.AcrylicShadow = v, ShadowNote), ShadowSize,
+    ];
 
     private static readonly Amount[] MicaAmounts =
-        [new("Tint", 0, 100, "%", s => s.MicaTint, (s, v) => s.MicaTint = v, TintNote)];
+    [
+        new("Tint", 0, 100, "%", s => s.MicaTint, (s, v) => s.MicaTint = v, TintNote),
+        new("Shadow", 0, 100, "%", s => s.MicaShadow, (s, v) => s.MicaShadow = v, ShadowNote), ShadowSize,
+    ];
 
     private static readonly Amount[] GlassAmounts =
     [
@@ -66,6 +79,7 @@ public partial class SettingsWindow
         new("Edge light", 0, 200, "%", s => s.Glass.EdgeLight, (s, v) => s.Glass.EdgeLight = v),
         new("Color", 0, 200, "%", s => s.Glass.Color, (s, v) => s.Glass.Color = v),
         new("Tint", 0, 100, "%", s => s.Glass.Darkness, (s, v) => s.Glass.Darkness = v, TintNote),
+        new("Shadow", 0, 100, "%", s => s.Glass.Shadow, (s, v) => s.Glass.Shadow = v, ShadowNote), ShadowSize,
     ];
 
     private readonly DispatcherTimer _saveSoon = new() { Interval = TimeSpan.FromMilliseconds(400) };
@@ -181,7 +195,7 @@ public partial class SettingsWindow
             PanelStyle.Acrylic => AcrylicAmounts,
             PanelStyle.Mica => MicaAmounts,
             PanelStyle.LiquidGlass => GlassAmounts,
-            _ => [],
+            _ => OpaqueAmounts,
         });
         GlassPreview.Visibility = style == PanelStyle.LiquidGlass ? Visibility.Visible : Visibility.Collapsed;
         ShowPreview();
