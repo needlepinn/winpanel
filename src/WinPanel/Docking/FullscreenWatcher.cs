@@ -99,6 +99,23 @@ public sealed class FullscreenWatcher : IDisposable
         return isCovered;
     }
 
+    /// <summary>
+    /// Call before closing popups for something that covers the monitor. The Snipping Tool closes by itself when the focus
+    /// moves to another window than its own, which happens when the popup that had it closes.
+    /// </summary>
+    public static void HandFocusToSnippingTool()
+    {
+        if (!IsOurs(GetForegroundWindow())) return;
+        EnumWindows((window, _) =>
+        {
+            const long topmost = 0x8;
+            if ((GetWindowLongPtr(window, GWL_EXSTYLE).ToInt64() & topmost) == 0 || !IsWindowVisible(window) || IsCloaked(window)
+                || !IsSnippingTool(window)) return true;
+            SetForegroundWindow(window);
+            return false;
+        }, IntPtr.Zero);
+    }
+
     /// <summary>True if a maximized window is open on a monitor, on the current desktop.</summary>
     public static bool HasMaximized(IntPtr monitor)
     {
@@ -171,6 +188,7 @@ public sealed class FullscreenWatcher : IDisposable
     [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out RECT area);
     [DllImport("user32.dll", EntryPoint = "GetWindowTextLengthW")] private static extern int GetWindowTextLength(IntPtr window);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
