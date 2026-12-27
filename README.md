@@ -214,7 +214,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   out. The log is in `%APPDATA%\WinPanel\Logs` and stays on your PC. This also happens after you end WinPanel in Task Manager.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
 - Win + number normally opens apps from the Windows taskbar, and Win + Space switches the keyboard language. To take them over, `Services/WindowsKeys.cs` filters the keyboard. It
-  only looks for the number keys, Space and the Windows key, and keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
+  only looks for the number keys, Space and the Windows key, and whether another key was pressed with that one. It keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
   there they still do what Windows made them for.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry, and activates an
   invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which

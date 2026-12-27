@@ -3,6 +3,13 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
+## Unreleased
+
+### Bug fixes
+
+- **Clipboard history:** Win + V stays open when the Windows key is set to not open Start. Before, it closed as soon as you let go
+  of the Windows key.
+
 ## 0.4.0 (2026-12-27)
 
 ### New features
