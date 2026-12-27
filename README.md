@@ -180,7 +180,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 ## Good to know
 
 - The panel uses the Windows AppBar API, so maximized windows stay below it. It drops behind
-  fullscreen apps and the Snipping Tool.
+  fullscreen apps, and right below the Snipping Tool, so you can capture the panel and an open popup.
 - It shows a bar on every display, each with its own popups. A switch in Panel Settings keeps it on the main one.
 - Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
 - Windows has no liquid glass, and its mica only shows the wallpaper. So the panel draws its own: it reads the screen behind it, then blurs

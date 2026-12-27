@@ -82,9 +82,8 @@ public sealed class FullscreenWatcher : IDisposable
             if (at.Left <= all.Left && at.Top <= all.Top && at.Right >= all.Right && at.Bottom >= all.Bottom)
             {
                 if (IsDesktop(window)) return false;
-                // The Snipping Tool covers every monitor with such windows, and doesn't always come to the front.
-                // Others are only there to draw something.
-                if ((extended & WS_EX_TOOLWINDOW) != 0 && !IsAppInFront(window) && !IsSnippingTool(window)) return true;
+                // Some are only there to draw something. The Snipping Tool shows what is below it.
+                if ((extended & WS_EX_TOOLWINDOW) != 0 && (!IsAppInFront(window) || IsSnippingTool(window))) return true;
                 // Without a docked bar, a maximized window is just as large.
                 bool isUsual = info.Work.Equals(all) && (GetWindowLongPtr(window, style).ToInt64() & maximized) != 0
                     && (GetWindowLongPtr(window, style).ToInt64() & frame) != 0;
@@ -99,23 +98,31 @@ public sealed class FullscreenWatcher : IDisposable
         return isCovered;
     }
 
-    /// <summary>
-    /// Call before closing popups for something that covers the monitor. The Snipping Tool closes by itself when the focus
-    /// moves to another window than its own, which happens when the popup that had it closes.
-    /// </summary>
-    public static void HandFocusToSnippingTool()
+    /// <summary>The window that the Snipping Tool covers a monitor with, or zero.</summary>
+    public static IntPtr FindSnippingTool(IntPtr monitor)
     {
-        if (!IsOurs(GetForegroundWindow())) return;
+        var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+        IntPtr found = IntPtr.Zero;
+        if (!GetMonitorInfo(monitor, ref info)) return found;
         EnumWindows((window, _) =>
         {
-            const long topmost = 0x8;
-            if ((GetWindowLongPtr(window, GWL_EXSTYLE).ToInt64() & topmost) == 0 || !IsWindowVisible(window) || IsCloaked(window)
-                || !IsSnippingTool(window)) return true;
-            SetForegroundWindow(window);
+            const long kind = 0x8 | WS_EX_TOOLWINDOW; // always on top
+            if ((GetWindowLongPtr(window, GWL_EXSTYLE).ToInt64() & kind) != kind || !IsWindowVisible(window)
+                || !GetWindowRect(window, out var at) || at.Left > info.Monitor.Left || at.Top > info.Monitor.Top
+                || at.Right < info.Monitor.Right || at.Bottom < info.Monitor.Bottom || IsCloaked(window) || !IsSnippingTool(window)) return true;
+            found = window;
             return false;
         }, IntPtr.Zero);
+        return found;
     }
 
+    /// <summary>
+    /// The Snipping Tool closes by itself when the focus moves to another window than its own, so it gets the focus from a popup.
+    /// </summary>
+    public static void HandFocusTo(IntPtr snippingTool)
+    {
+        if (IsOurs(GetForegroundWindow())) SetForegroundWindow(snippingTool);
+    }
     /// <summary>True if a maximized window is open on a monitor, on the current desktop.</summary>
     public static bool HasMaximized(IntPtr monitor)
     {
@@ -145,7 +152,7 @@ public sealed class FullscreenWatcher : IDisposable
         return process == front;
     }
 
-    private static bool IsSnippingTool(IntPtr window)
+    public static bool IsSnippingTool(IntPtr window)
     {
         GetWindowThreadProcessId(window, out uint process);
         try

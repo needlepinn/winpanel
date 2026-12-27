@@ -175,7 +175,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         window.Deactivated += (_, _) => window.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
             if (_open != window || window.IsActive) return;
-            if (content is IStaysOpen flyout) CloseLater(window, flyout);
+            if (content is IStaysOpen || FullscreenWatcher.IsSnippingTool(GetForegroundWindow())) CloseLater(window, content as IStaysOpen);
             else Close();
         });
         window.PreviewKeyDown += (_, e) =>
@@ -202,7 +202,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     }
 
     // No event tells when the focus moves on between the windows of other apps.
-    private void CloseLater(Window window, IStaysOpen flyout)
+    private void CloseLater(Window window, IStaysOpen? flyout)
     {
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         timer.Tick += (_, _) => Check();
@@ -213,7 +213,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         {
             IntPtr focused = GetForegroundWindow();
             bool isDone = _open != window || window.IsActive;
-            if (!isDone && (focused == IntPtr.Zero || flyout.StaysOpenFor(focused))) return;
+            if (!isDone && (focused == IntPtr.Zero || FullscreenWatcher.IsSnippingTool(focused) || flyout?.StaysOpenFor(focused) == true)) return;
             timer.Stop();
             if (!isDone) Close();
         }
