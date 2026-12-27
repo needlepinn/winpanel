@@ -47,11 +47,13 @@ public static class AppWindows
         return GetAncestor(window, rootOwner);
     }
 
-    public static bool IsDesktop(IntPtr window)
+    public static bool IsDesktop(IntPtr window) => ClassName(window) is "Progman" or "WorkerW";
+
+    public static string ClassName(IntPtr window)
     {
         var name = new StringBuilder(64);
         GetClassName(window, name, name.Capacity);
-        return name.ToString() is "Progman" or "WorkerW";
+        return name.ToString();
     }
 
     public static void Activate(IntPtr window)

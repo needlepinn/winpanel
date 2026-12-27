@@ -58,7 +58,7 @@ hidden on every display while the dock is on. Turn the dock on in Panel Settings
 - **Apps:** the ones you keep, then the other open ones. A dot marks an open app and a wider one the app you are using.
 - **Click** to open an app or bring it to the front. Click the active app to minimize it, or to choose between its windows.
   Middle-click for a new window. Only windows on the current desktop count.
-- **Right-click** an app to choose a window, open a new instance, keep it in the dock, or close it. Right-click between the icons for the dock's own menu.
+- **Right-click** an app to choose a window, open a new instance, keep it in the dock, close it, or end it if it no longer responds. Right-click between the icons for the dock's own menu.
 - **Drag** an icon to move it, or up and off the dock to remove it.
 - **Recycle Bin and Start** have their place too. Both can be turned off.
 
