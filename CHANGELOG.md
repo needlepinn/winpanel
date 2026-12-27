@@ -5,6 +5,11 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 ## Unreleased
 
+### New features
+
+- **End Task:** in the right-click menu of open apps in the dock. It ends an app that no longer responds, without saving. File Explorer
+  doesn't have it, because it also draws the desktop. For apps that run as administrator it is off.
+
 ### Bug fixes
 
 - **Dock:** in Acrylic, Mica and Liquid Glass, its background now follows what moves behind it, such as a video. It was a still

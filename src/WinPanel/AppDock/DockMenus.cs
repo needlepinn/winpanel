@@ -49,6 +49,14 @@ internal sealed class DockMenu : StackPanel
             menu.Add("\uE921", windows.Count == 1 ? "Minimize" : "Minimize All", () => ForEach(AppWindows.Minimize));
         menu.Add("\uE711", windows.Count == 1 ? "Close Window" : $"Close {windows.Count} Windows",
             () => ForEach(AppWindows.Close), "RedMenuButton");
+
+        var programs = AppProcesses.Of(windows);
+        if (programs.Count == 0) return menu; // File Explorer
+        bool canEnd = programs.All(AppProcesses.CanEnd);
+        var end = menu.Add("\uE71A", "End Task", () => { foreach (uint program in programs) AppProcesses.End(program); }, "RedMenuButton");
+        end.IsEnabled = canEnd;
+        end.ToolTip = canEnd ? "Ends the app right away, without saving" : "This app runs as administrator. Use Task Manager to end it.";
+        ToolTipService.SetShowOnDisabled(end, true);
         return menu;
 
         void ForEach(Action<IntPtr> action)
