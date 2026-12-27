@@ -3,7 +3,7 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
-## Unreleased
+## 0.4.0 (2026-12-27)
 
 ### New features
 
@@ -24,6 +24,22 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Snipping Tool:** the bar and dock no longer cover its toolbar when it opens without coming to the front.
 - **Screenshots:** a popup now stays open when the Snipping Tool opens, so you can capture it.
 - **Wi-Fi and Bluetooth:** the ends of the Connect and Disconnect buttons are round again, instead of stretched, and their text is centered.
+
+These problems came up while the new features were being made. They were never in a release:
+
+- The Snipping Tool no longer closes by itself when a popup is open.
+- The bar, popups and dock stay visible in screenshots while their background is live.
+
+### Known issues
+
+- Clicking Task Manager in the dock doesn't open or minimize its window. This will be fixed later.
+
+### Known limits
+
+- Win + Space no longer switches the keyboard language while search uses it. While an app that runs as administrator is in front,
+  it still does.
+- Real-time blur uses more of the processor while something moves behind the panel. When nothing moves, it draws nothing.
+- End Task closes every window of the app, also on other desktops, and unsaved work is lost.
 
 ## 0.3.1 (2026-12-27)
 
