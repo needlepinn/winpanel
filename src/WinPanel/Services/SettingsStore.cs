@@ -35,9 +35,6 @@ public sealed class PanelSettings
     public bool DockShowNames { get; set; } = true;
     public bool DockShowMarks { get; set; } = true;
     public bool DockBounces { get; set; } = true;
-
-    /// <summary>See-through styles follow what is behind the dock. Screenshots leave the dock out meanwhile.</summary>
-    public bool DockIsLive { get; set; } = true;
     public double DockIconSize { get; set; } = 44;
 
     /// <summary>Between the dock and the edge of the screen.</summary>
@@ -110,6 +107,9 @@ public sealed class PanelSettings
     public double ButtonRoundness { get; set; } = 100;
 
     public PanelStyle Style { get; set; }
+
+    /// <summary>See-through styles follow what is behind the panel. Screenshots leave out the parts that do.</summary>
+    public bool RealTimeBlur { get; set; } = true;
 
     /// <summary>Name of a theme, or "Match Windows".</summary>
     public string Theme { get; set; } = Themes.Default;

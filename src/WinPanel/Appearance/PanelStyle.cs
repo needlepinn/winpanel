@@ -22,6 +22,25 @@ public static class PanelStyles
     /// <summary>True for the materials that Windows draws behind the window itself.</summary>
     public static bool IsWindowsMaterial(this PanelStyle style) => style is PanelStyle.Acrylic or PanelStyle.Mica;
 
+    /// <summary>True for the styles that draw a picture of what is behind them. Windows' own mica only shows the wallpaper.</summary>
+    public static bool UsesGlass(this PanelStyle style, PanelSettings settings) =>
+        style == PanelStyle.LiquidGlass || (style == PanelStyle.Mica && settings.RealTimeBlur);
+
+    /// <summary>How that picture looks. Acrylic and mica do without the edges of liquid glass.</summary>
+    /// <param name="blur">The blur of liquid glass.</param>
+    public static (GlassSettings Look, double Blur) GlassLook(this PanelStyle style, PanelSettings settings, double blur)
+    {
+        return style switch
+        {
+            PanelStyle.Acrylic => (Plain(settings.AcrylicTint, 125), 40),
+            PanelStyle.Mica => (Plain(Math.Max(settings.MicaTint, 60), 100), GlassSheet.MaxBlur),
+            _ => (settings.Glass, blur),
+        };
+
+        static GlassSettings Plain(double tint, double color) =>
+            new() { EdgeBend = 0, EdgeWidth = 1, EdgeLight = 30, Color = color, Darkness = tint };
+    }
+
     private static Color Background => ((SolidColorBrush)Application.Current.FindResource("BarBrush")).Color;
 
     public static bool IsLight => Contrast.IsLight(Background);

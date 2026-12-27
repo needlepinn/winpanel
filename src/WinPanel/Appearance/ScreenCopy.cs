@@ -4,58 +4,47 @@ using System.Windows;
 namespace WinPanel.Appearance;
 
 /// <summary>
-/// Reads a part of a display each time something on it changes, through Windows' desktop duplication. The graphics card
-/// keeps the rest, so this costs far less than taking pictures. Use it on one thread only.
+/// Reads parts of a display each time something on them changes, through Windows' desktop duplication. The graphics card
+/// keeps the rest, so this costs far less than taking pictures. Use it on one thread only. Windows allows an app one of
+/// these for each display.
 /// </summary>
 internal sealed class ScreenCopy : IDisposable
 {
     private const int DeviceChildMethods = 7, Bgra = 87;
 
-    private readonly Int32Rect _area;
-    private readonly IntPtr _device, _context, _duplication, _copy;
-    private readonly AcquireNextFrame _acquire;
-    private readonly Simple _release;
+    private readonly IntPtr _device, _context, _output;
+    private readonly OUTPUT _screen;
     private readonly CopyRegion _copyRegion;
     private readonly Map _map;
     private readonly Unmap _unmap;
-    private readonly BOX _box;
+    private readonly List<Part> _parts = [];
+    private IntPtr _duplication, _changes;
+    private int _changesSize;
+    private bool _isNew;
+
+    /// <summary>An area to read.</summary>
+    public sealed class Part
+    {
+        internal IntPtr Copy;
+        internal BOX Box;
+        internal Int32Rect Area;
+    }
 
     /// <param name="monitor">Such as \\.\DISPLAY1.</param>
-    /// <param name="area">In pixels, on the whole desktop.</param>
     /// <exception cref="COMException">Windows doesn't allow it now, such as while the PC is locked.</exception>
     /// <exception cref="NotSupportedException">It can't work for this display.</exception>
-    public ScreenCopy(string monitor, Int32Rect area)
+    public ScreenCopy(string monitor)
     {
-        _area = area;
-        IntPtr adapter = IntPtr.Zero, output = IntPtr.Zero, output1 = IntPtr.Zero;
+        IntPtr adapter = IntPtr.Zero, output = IntPtr.Zero;
         try
         {
-            (adapter, output, var screen) = Find(monitor);
+            (adapter, output, _screen) = Find(monitor);
             const int unrotated = 1;
-            if (screen.Rotation > unrotated) throw new NotSupportedException("The display is rotated.");
-            var place = new BOX
-            {
-                Left = area.X - screen.Left, Top = area.Y - screen.Top, Front = 0,
-                Right = area.X - screen.Left + area.Width, Bottom = area.Y - screen.Top + area.Height, Back = 1,
-            };
-            if (place.Left < 0 || place.Top < 0 || place.Right > screen.Right - screen.Left || place.Bottom > screen.Bottom - screen.Top)
-                throw new NotSupportedException("The area reaches past the display.");
-            _box = place;
-
+            if (_screen.Rotation > unrotated) throw new NotSupportedException("The display is rotated.");
             const int unknownDriver = 0, bgraSupport = 0x20, sdkVersion = 7;
             Check(D3D11CreateDevice(adapter, unknownDriver, IntPtr.Zero, bgraSupport, IntPtr.Zero, 0, sdkVersion, out _device, out _, out _context));
-            var wanted = new TEXTURE
-            {
-                Width = area.Width, Height = area.Height, MipLevels = 1, ArraySize = 1, Format = Bgra, SampleCount = 1,
-                Usage = 3, CpuAccess = 0x20000, // for reading by the processor
-            };
-            Check(Method<CreateTexture>(_device, 5)(_device, ref wanted, IntPtr.Zero, out _copy));
             var id = new Guid("00cddea8-939b-4b83-a340-a685226666cc"); // IDXGIOutput1
-            Check(Marshal.QueryInterface(output, in id, out output1));
-            Check(Method<DuplicateOutput>(output1, 22)(output1, _device, out _duplication));
-
-            _acquire = Method<AcquireNextFrame>(_duplication, 8);
-            _release = Method<Simple>(_duplication, 14);
+            Check(Marshal.QueryInterface(output, in id, out _output));
             _map = Method<Map>(_context, DeviceChildMethods + 7);
             _unmap = Method<Unmap>(_context, DeviceChildMethods + 8);
             _copyRegion = Method<CopyRegion>(_context, DeviceChildMethods + 39);
@@ -67,46 +56,114 @@ internal sealed class ScreenCopy : IDisposable
         }
         finally
         {
-            Release(output1);
             Release(output);
             Release(adapter);
         }
     }
 
-    public int Stride => _area.Width * 4;
+    /// <summary>Starts to read an area. Call <see cref="Restart"/> after adding the last one.</summary>
+    /// <param name="area">In pixels, on the whole desktop.</param>
+    public Part Add(Int32Rect area)
+    {
+        var box = new BOX
+        {
+            Left = area.X - _screen.Left, Top = area.Y - _screen.Top, Front = 0,
+            Right = area.X - _screen.Left + area.Width, Bottom = area.Y - _screen.Top + area.Height, Back = 1,
+        };
+        if (box.Left < 0 || box.Top < 0 || box.Right > _screen.Right - _screen.Left || box.Bottom > _screen.Bottom - _screen.Top)
+            throw new NotSupportedException("The area reaches past the display.");
+        var wanted = new TEXTURE
+        {
+            Width = area.Width, Height = area.Height, MipLevels = 1, ArraySize = 1, Format = Bgra, SampleCount = 1,
+            Usage = 3, CpuAccess = 0x20000, // for reading by the processor
+        };
+        Check(Method<CreateTexture>(_device, 5)(_device, ref wanted, IntPtr.Zero, out IntPtr copy));
+        var part = new Part { Area = area, Box = box, Copy = copy };
+        _parts.Add(part);
+        return part;
+    }
 
-    /// <summary>Waits for something to change on the display. Returns false if nothing did.</summary>
-    /// <param name="pixels">Gets the area, as blue, green, red and an unused byte for each pixel.</param>
+    public void Remove(Part part)
+    {
+        if (_parts.Remove(part)) Release(part.Copy);
+    }
+
+    /// <summary>Makes Windows show the whole display again, instead of only what changes from now on.</summary>
+    public void Restart()
+    {
+        Release(_duplication);
+        _duplication = IntPtr.Zero;
+        Check(Method<DuplicateOutput>(_output, 22)(_output, _device, out _duplication));
+        _isNew = true;
+    }
+
+    /// <summary>Waits for something to change on the display. Returns the parts where it did.</summary>
     /// <exception cref="COMException">Windows ended the access, for example because the resolution changed.</exception>
-    public bool Read(byte[] pixels, int milliseconds)
+    public IReadOnlyList<Part> Wait(int milliseconds)
     {
         const int timeout = unchecked((int)0x887A0027);
-        int result = _acquire(_duplication, milliseconds, out var frame, out IntPtr resource);
-        if (result == timeout) return false;
+        int result = Method<AcquireNextFrame>(_duplication, 8)(_duplication, milliseconds, out var frame, out IntPtr resource);
+        if (result == timeout) return [];
         Check(result);
         IntPtr screen = IntPtr.Zero;
         try
         {
-            if (frame.LastPresentTime == 0) return false; // only the pointer moved
+            if (frame.LastPresentTime == 0) return []; // only the pointer moved
+            var changed = _isNew ? _parts.ToList() : FindChanged(frame.MetadataSize);
+            _isNew = false;
+            if (changed.Count == 0) return changed;
             var id = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c"); // ID3D11Texture2D
             Check(Marshal.QueryInterface(resource, in id, out screen));
-            var box = _box;
-            _copyRegion(_context, _copy, 0, 0, 0, 0, screen, 0, ref box);
+            foreach (var part in changed) _copyRegion(_context, part.Copy, 0, 0, 0, 0, screen, 0, ref part.Box);
+            return changed;
         }
         finally
         {
             Release(screen);
             Release(resource);
-            _release(_duplication);
+            Method<Simple>(_duplication, 14)(_duplication);
         }
-
-        const int read = 1;
-        Check(_map(_context, _copy, 0, read, 0, out var data));
-        for (int y = 0; y < _area.Height; y++) Marshal.Copy(data.Pixels + y * data.RowPitch, pixels, y * Stride, Stride);
-        _unmap(_context, _copy, 0);
-        return true;
     }
 
+    // Windows lists what it drew again, and what only moved.
+    private List<Part> FindChanged(int size)
+    {
+        if (size == 0) return _parts.ToList();
+        if (size > _changesSize)
+        {
+            Marshal.FreeHGlobal(_changes);
+            _changes = Marshal.AllocHGlobal(size);
+            _changesSize = size;
+        }
+        var changed = new HashSet<Part>();
+        const int drawnSize = 16, movedSize = 24, movedStart = 8;
+        Check(Method<GetChanges>(_duplication, 9)(_duplication, _changesSize, _changes, out int length));
+        Look(length, drawnSize, 0);
+        Check(Method<GetChanges>(_duplication, 10)(_duplication, _changesSize, _changes, out length));
+        Look(length, movedSize, movedStart);
+        return changed.ToList();
+
+        void Look(int end, int step, int start)
+        {
+            for (int at = start; at < end; at += step)
+            {
+                int left = Marshal.ReadInt32(_changes, at), top = Marshal.ReadInt32(_changes, at + 4),
+                    right = Marshal.ReadInt32(_changes, at + 8), bottom = Marshal.ReadInt32(_changes, at + 12);
+                foreach (var part in _parts)
+                    if (left < part.Box.Right && right > part.Box.Left && top < part.Box.Bottom && bottom > part.Box.Top) changed.Add(part);
+            }
+        }
+    }
+
+    /// <param name="pixels">Gets the area, as blue, green, red and an unused byte for each pixel.</param>
+    public void Read(Part part, byte[] pixels)
+    {
+        const int read = 1;
+        int stride = part.Area.Width * 4;
+        Check(_map(_context, part.Copy, 0, read, 0, out var data));
+        for (int y = 0; y < part.Area.Height; y++) Marshal.Copy(data.Pixels + y * data.RowPitch, pixels, y * stride, stride);
+        _unmap(_context, part.Copy, 0);
+    }
     private static (IntPtr Adapter, IntPtr Output, OUTPUT Details) Find(string monitor)
     {
         var id = new Guid("770aae78-f26f-4dba-a829-253c83d1b387"); // IDXGIFactory1
@@ -129,8 +186,11 @@ internal sealed class ScreenCopy : IDisposable
 
     public void Dispose()
     {
+        foreach (var part in _parts) Release(part.Copy);
+        _parts.Clear();
         Release(_duplication);
-        Release(_copy);
+        Release(_output);
+        Marshal.FreeHGlobal(_changes);
         Release(_context);
         Release(_device);
     }
@@ -151,13 +211,14 @@ internal sealed class ScreenCopy : IDisposable
     private delegate int GetOutput(IntPtr self, out OUTPUT details);
     private delegate int DuplicateOutput(IntPtr self, IntPtr device, out IntPtr duplication);
     private delegate int AcquireNextFrame(IntPtr self, int milliseconds, out FRAME frame, out IntPtr resource);
+    private delegate int GetChanges(IntPtr self, int size, IntPtr changes, out int length);
     private delegate int CreateTexture(IntPtr self, ref TEXTURE wanted, IntPtr data, out IntPtr texture);
     private delegate void CopyRegion(IntPtr self, IntPtr target, int targetPart, int x, int y, int z, IntPtr source, int sourcePart, ref BOX box);
     private delegate int Map(IntPtr self, IntPtr item, int part, int kind, int flags, out MAPPED data);
     private delegate void Unmap(IntPtr self, IntPtr item, int part);
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct BOX { public int Left, Top, Front, Right, Bottom, Back; }
+    internal struct BOX { public int Left, Top, Front, Right, Bottom, Back; }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MAPPED { public IntPtr Pixels; public int RowPitch, DepthPitch; }

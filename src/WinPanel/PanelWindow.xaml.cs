@@ -36,6 +36,7 @@ public partial class PanelWindow : Window
     private readonly DispatcherTimer _glassTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private WindowMaterial? _material;
     private BarShadow? _shadow;
+    private readonly LiveGlass _live;
     private PanelStyle? _shownStyle;
     private (Brush, Brush, Brush)? _shownColors;
     private GlassSheet? _glass;
@@ -75,8 +76,16 @@ public partial class PanelWindow : Window
         _settings.Adjusted += OnSettingsAdjusted;
         SystemParameters.StaticPropertyChanged += OnSystemChanged;
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
-        SizeChanged += (_, _) => RefreshGlassSoon();
+        SizeChanged += (_, _) =>
+        {
+            UpdateLive();
+            RefreshGlassSoon();
+        };
+        LocationChanged += (_, _) => UpdateLive(); // the displays changed places
         _glassTimer.Tick += (_, _) => RefreshGlass();
+        _live = new LiveGlass(this, _monitor);
+        _live.Ready += ShowGlass;
+        _live.Failed += RefreshGlass;
         _desktops.Changed += OnDesktopsChanged;
         _services.BarPressed += OnBarPressed;
         NetworkChange.NetworkAddressChanged += OnNetworkChanged;
@@ -111,6 +120,7 @@ public partial class PanelWindow : Window
             // Opening search over a fullscreen app ends its turn, which is no reason to close search again.
             if (!IsSearching) _flyouts.Close();
             RefreshGlassSoon();
+            UpdateLive();
             UpdateShadow();
         };
     }
@@ -119,6 +129,7 @@ public partial class PanelWindow : Window
     {
         _timer.Stop();
         _glassTimer.Stop();
+        _live.Follow(null);
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
@@ -192,19 +203,22 @@ public partial class PanelWindow : Window
     private void UpdateStyle()
     {
         var style = _settings.Current.Style.OrOpaque();
-        var look = _settings.Current.Glass;
-        Root.Background = style.BarBrush(_settings.Current);
-        _glass?.Adjust(look, look.BarBlur);
+        bool usesGlass = style.UsesGlass(_settings.Current);
+        var (look, blur) = style.GlassLook(_settings.Current, _settings.Current.Glass.BarBlur);
+        Root.Background = usesGlass ? Brushes.Transparent : style.BarBrush(_settings.Current);
+        _glass?.Adjust(look, blur);
+        UpdateLive();
         UpdateShadow();
         var colors = ((Brush)FindResource("BarBrush"), (Brush)FindResource("TextBrush"), (Brush)FindResource("MutedTextBrush"));
-        if ((style == _shownStyle && colors == _shownColors) || _material is null) return;
+        if ((style == _shownStyle && usesGlass == (_glass is not null) && colors == _shownColors) || _material is null) return;
 
         _shownStyle = style;
         _shownColors = colors;
         UpdateLogo();
         _shownDesktops = [];
         UpdateDesktops();
-        _material.Set(style, radius: 0, hasShadow: false);
+        _material.Set(usesGlass ? PanelStyle.LiquidGlass : style, radius: 0, hasShadow: false);
+        _live.Follow(null);
         Root.Children.Remove(_glass);
         _glass = null;
         // Glass can be very clear, so a shadow keeps the text readable.
@@ -213,16 +227,33 @@ public partial class PanelWindow : Window
             part.Effect = style != PanelStyle.LiquidGlass ? null
                 : new DropShadowEffect { BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7, Color = PanelStyles.Tint(100) };
         }
-        if (style != PanelStyle.LiquidGlass) return;
+        if (!usesGlass) return;
 
         // Only the bottom edge of the glass shows. The others are past the edges of the screen.
         const double past = GlassSheet.MaxEdgeWidth;
         _glass = new GlassSheet(radius: 0) { Margin = new Thickness(-past, -past, -past, 0) };
-        _glass.Adjust(look, look.BarBlur);
+        _glass.Adjust(look, blur);
         Root.Children.Insert(0, _glass);
         RefreshGlass();
         RefreshGlassSoon(); // windows may still be moving out from under the bar
+        UpdateLive();
     }
+
+    private void UpdateLive()
+    {
+        bool isWanted = _glass is not null && _settings.Current.RealTimeBlur && ActualWidth > 0 && _appBar is { IsBehindFullscreen: false };
+        _live.Follow(isWanted ? FindGlassArea() : null);
+    }
+
+    private Int32Rect FindGlassArea()
+    {
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        Point corner = PointToScreen(default);
+        return new Int32Rect((int)corner.X, (int)corner.Y, (int)Math.Round(ActualWidth * scale), (int)Math.Round(ActualHeight * scale));
+    }
+
+    private void ShowGlass(ImageSource picture) =>
+        _glass?.Show(picture, new Rect(GlassSheet.MaxEdgeWidth, GlassSheet.MaxEdgeWidth, ActualWidth, ActualHeight));
 
     // Next to a maximized window it would only darken that window.
     private void UpdateShadow()
@@ -251,18 +282,10 @@ public partial class PanelWindow : Window
     private void RefreshGlass()
     {
         _glassTimer.Stop();
-        if (_glass is null || ActualWidth == 0 || _appBar is { IsBehindFullscreen: true }) return;
+        if (_glass is null || _live.IsOn || ActualWidth == 0 || _appBar is { IsBehindFullscreen: true }) return;
 
-        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        Point corner = PointToScreen(default);
-        var area = new Int32Rect((int)corner.X, (int)corner.Y,
-            (int)Math.Round(ActualWidth * scale), (int)Math.Round(ActualHeight * scale));
         ScreenPicture.Hide(this);
-        try
-        {
-            _glass.Show(ScreenPicture.Take(area),
-                new Rect(GlassSheet.MaxEdgeWidth, GlassSheet.MaxEdgeWidth, ActualWidth, ActualHeight));
-        }
+        try { ShowGlass(ScreenPicture.Take(FindGlassArea())); }
         finally { ScreenPicture.Hide(this, false); }
     }
 
