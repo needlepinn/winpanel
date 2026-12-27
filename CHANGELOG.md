@@ -21,6 +21,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 - **Bar:** its shadow in Acrylic and Mica is much softer. Windows drew a strong one that nobody could change, so the panel now
   draws its own. It goes away while a window is maximized.
+- **Snipping Tool:** the bar and dock no longer cover its toolbar when it opens without coming to the front.
 
 ## 0.3.1 (2026-12-27)
 
