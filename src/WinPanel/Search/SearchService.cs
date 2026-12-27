@@ -26,15 +26,17 @@ public sealed partial class SearchService : IDisposable
 
     private readonly SettingsStore _settings;
     private readonly GlobalShortcut _shortcut = new();
+    private readonly WindowsKeys _keys;
     private readonly Dictionary<string, ImageSource?> _icons = [];
     private readonly List<(SearchResult Result, string Words)> _actions;
     private IReadOnlyList<InstalledApp> _apps = [];
     private long _appsReadAt;
     private bool _isReading;
 
-    public SearchService(SettingsStore settings, Action openPanelSettings)
+    public SearchService(SettingsStore settings, WindowsKeys keys, Action openPanelSettings)
     {
         _settings = settings;
+        _keys = keys;
         History = new SearchHistory(Path.Combine(settings.Folder, "search-history.json"));
         _shortcut.Pressed += () => Requested?.Invoke();
         _actions =
@@ -60,7 +62,10 @@ public sealed partial class SearchService : IDisposable
     /// <summary>Raised when the list of apps is there, or different.</summary>
     public event Action? AppsChanged;
 
-    public bool IsShortcutTaken => _shortcut.IsTaken;
+    /// <summary>True when Windows needs its own shortcut to be taken over.</summary>
+    public bool UsesWinSpace => _settings.Current is { HasSearch: true, SearchShortcut: GlobalShortcut.WinSpace };
+
+    public bool IsShortcutTaken => (UsesWinSpace && _keys.IsBlocked) || _shortcut.IsTaken;
 
     public void ApplySettings()
     {

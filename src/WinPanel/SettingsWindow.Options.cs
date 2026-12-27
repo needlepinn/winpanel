@@ -162,7 +162,9 @@ public partial class SettingsWindow
         ResultOptions.Children.Add(CreateRow("What you open most", "Comes first. Search counts apps, settings and actions, and never keeps what you type.", clear));
 
         void ShowShortcut() => row!.Tag = _search.IsShortcutTaken
-            ? "Another app already uses this shortcut. Choose a different one." : about;
+            ? "Another app already uses this shortcut. Choose a different one."
+            : _settings.Current.SearchShortcut == GlobalShortcut.WinSpace
+                ? about + " Windows normally switches the keyboard language with it. Alt + Shift can do that instead." : about;
     }
 
     // On two pages, because people look for it with the other icons of the bar, and also with search.

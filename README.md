@@ -35,7 +35,7 @@ Click a button again to close its popup. Right-click the bar for Task Manager, P
 
 ## Search
 
-Press **Alt + Space** in any app, or click the search icon on the bar, to find things from one field in the middle of the screen.
+Press **Win + Space** in any app, or click the search icon on the bar, to find things from one field in the middle of the screen.
 
 ![Search with an app, a setting, files and a web search](docs/screenshots/search.png)
 
@@ -83,7 +83,7 @@ The status icons open GNOME-inspired quick settings:
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
   margins, padding and corners.
 - **Search:** turn it on or off, show or hide its icon on the bar, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
-- **Keymaps:** every shortcut in one list, a switch for Win + number, and one that stops the Windows key from opening Start.
+- **Keymaps:** every shortcut in one list, the ones WinPanel takes over from Windows and what they normally do, a switch for Win + number, and one that stops the Windows key from opening Start.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
 - **Style:** opaque, acrylic, mica or liquid glass, for the bar and its popups. Themes are dark, light, Nord, Catppuccin Mocha,
@@ -212,9 +212,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   report that you can read and change, and nothing is sent until you submit it. File paths, your user name and the PC's name are left
   out. The log is in `%APPDATA%\WinPanel\Logs` and stays on your PC. This also happens after you end WinPanel in Task Manager.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
-- Win + number normally opens apps from the Windows taskbar. To take it over, `Services/WindowsKeys.cs` filters the keyboard. It
-  only looks for the number keys and the Windows key, and keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
-  there they still open taskbar apps, and the Windows key opens Start.
+- Win + number normally opens apps from the Windows taskbar, and Win + Space switches the keyboard language. To take them over, `Services/WindowsKeys.cs` filters the keyboard. It
+  only looks for the number keys, Space and the Windows key, and keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
+  there they still do what Windows made them for.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry, and activates an
   invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which
   passes the desktops in between. That part is isolated in `Services/VirtualDesktopService.cs`.

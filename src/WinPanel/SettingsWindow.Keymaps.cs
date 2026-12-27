@@ -52,6 +52,7 @@ public partial class SettingsWindow
         AddSwitch(KeymapOptions, "Windows key opens Start", s => s.WindowsKeyOpensStart, (s, on) => s.WindowsKeyOpensStart = on,
             "Turn off so that pressing it by itself does nothing. Shortcuts such as Win + E keep working, and Ctrl + Esc still opens Start.");
         var everywhere = AddKeymapCard("In every app");
+        var taken = AddKeymapCard("Taken over from Windows", "What these keys normally do, and what WinPanel does with them instead.");
         ShowChosen();
         _switches.Add(ShowChosen); // someone chose other ones
         foreach (var (title, keymaps) in FixedKeymaps)
@@ -73,12 +74,38 @@ public partial class SettingsWindow
             everywhere.Children.Add(CreateKeymap(new Keymap("Open or close search", hasSearch ? current.SearchShortcut : "Off",
                 hasSearch && _search.IsShortcutTaken ? "Another app already uses this shortcut. Choose a different one on the Search page."
                 : "Change it on the Search page.")));
+
+            taken.Children.Clear();
+            foreach (var keymap in FindTaken()) taken.Children.Add(CreateKeymap(keymap));
+            if (taken.Children.Count == 0) taken.Children.Add(CreateRow("Nothing right now", "Windows and your apps have all their keys.", new TextBlock()));
         }
     }
 
-    private StackPanel AddKeymapCard(string title)
+    /// <summary>Shortcuts that do something else in Windows or in apps while the panel has them.</summary>
+    private IEnumerable<Keymap> FindTaken()
     {
-        KeymapLists.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("GroupTitle"), Margin = new Thickness(0, 24, 0, 8) });
+        var current = _settings.Current;
+        if (current.SwitchDesktopsWithNumbers && !_keys.IsBlocked)
+            yield return new("Open an app from the taskbar", "Win + 0 to 9", "Now goes to a desktop. To give the keys back, turn off Switch desktops with Win + number.");
+        if (current.HasSearch && current.SearchShortcut != GlobalShortcut.None && !_search.IsShortcutTaken)
+        {
+            string normally = current.SearchShortcut switch
+            {
+                GlobalShortcut.WinSpace => "Switch the keyboard language",
+                GlobalShortcut.AltSpace => "Open the menu of a window",
+                _ => "Whatever an app uses it for",
+            };
+            yield return new(normally, current.SearchShortcut, "Now opens search. To give it back, choose another shortcut on the Search page.");
+        }
+        if (!current.WindowsKeyOpensStart && !_keys.IsBlocked)
+            yield return new("Open Start", "Win", "Now does nothing by itself. To give it back, turn on Windows key opens Start.");
+    }
+
+    private StackPanel AddKeymapCard(string title, string? about = null)
+    {
+        KeymapLists.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("GroupTitle"), Margin = new Thickness(0, 24, 0, about is null ? 8 : 2) });
+        if (about is not null)
+            KeymapLists.Children.Add(new TextBlock { Text = about, FontSize = 12, Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         var rows = new StackPanel { Style = (Style)FindResource("Rows") };
         KeymapLists.Children.Add(new Border { Style = (Style)FindResource("Card"), Child = rows });
         return rows;
