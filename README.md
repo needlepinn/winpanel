@@ -13,7 +13,7 @@ lists what is new in each version.
   logo in Panel Settings.
 - **Virtual desktops:** one dot per desktop, with the current one wider. Click a dot, scroll over them, or
   press Win + the number of a desktop to switch.
-- **Clock:** opens a calendar.
+- **Clock:** opens a calendar, with a gear that opens Windows' date and time settings.
 - **Media:** the title of what is playing, with a popup to pause, skip and move through it. It controls the same player as the
   media keys on your keyboard.
 - **Tray icons:** the arrow opens the icons that apps keep next to the taskbar clock. Click, double-click or right-click them as

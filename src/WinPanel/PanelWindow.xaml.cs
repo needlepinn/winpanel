@@ -473,7 +473,7 @@ public partial class PanelWindow : Window
         _flyouts.Toggle(LogoButton, FlyoutAlignment.Left, () => new LogoMenu(_flyouts, _services.OpenSettings));
 
     private void OnClockClick(object sender, RoutedEventArgs e) =>
-        _flyouts.Toggle(ClockButton, FlyoutAlignment.Center, () => new CalendarFlyout());
+        _flyouts.Toggle(ClockButton, FlyoutAlignment.Center, () => new CalendarFlyout(_flyouts.Close));
 
     private void OnStatusClick(object sender, RoutedEventArgs e) =>
         _flyouts.Toggle(StatusButton, FlyoutAlignment.Right, () => new StatusFlyout(_flyouts, UpdateStatus));

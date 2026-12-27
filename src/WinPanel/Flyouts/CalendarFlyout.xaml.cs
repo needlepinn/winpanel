@@ -3,15 +3,18 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using WinPanel.Services;
 
 namespace WinPanel.Flyouts;
 
 public partial class CalendarFlyout : UserControl
 {
+    private readonly Action _close;
     private DateTime _month;
 
-    public CalendarFlyout()
+    public CalendarFlyout(Action close)
     {
+        _close = close;
         InitializeComponent();
         var today = DateTime.Today;
         Weekday.Text = today.ToString("dddd");
@@ -73,4 +76,10 @@ public partial class CalendarFlyout : UserControl
     private void OnPrevious(object sender, RoutedEventArgs e) => ShowMonth(_month.AddMonths(-1));
     private void OnNext(object sender, RoutedEventArgs e) => ShowMonth(_month.AddMonths(1));
     private void OnToday(object sender, RoutedEventArgs e) => ShowMonth(DateTime.Today);
+
+    private void OnSettings(object sender, RoutedEventArgs e)
+    {
+        _close();
+        WindowsSettings.Open("dateandtime");
+    }
 }

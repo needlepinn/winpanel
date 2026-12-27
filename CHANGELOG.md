@@ -12,6 +12,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Win + Space opens search:** this is the new default instead of Alt + Space, also if you already use WinPanel. Windows normally
   switches the keyboard language with it. Choose another shortcut on the Search page to get that back.
 - **Keymaps:** the page now also lists the keys that WinPanel takes over from Windows, what they normally do, and how to give them back.
+- **Calendar:** a gear opens Windows' date and time settings.
 - **Shadow settings:** on the Style page, set how dark the shadow below the bar is for each style, and how far it reaches.
 - **End Task:** in the right-click menu of open apps in the dock. It ends an app that no longer responds, without saving. File Explorer
   doesn't have it, because it also draws the desktop. For apps that run as administrator it is off.
