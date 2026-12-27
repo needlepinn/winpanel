@@ -19,9 +19,9 @@ public sealed class LiveScreen : IDisposable
     private volatile bool _isStopped;
 
     // Only the thread of the display uses these.
-    internal ScreenCopy.Part? Part;
     internal byte[] Shown = [], Next = [];
 
+    internal IntPtr Window { get; }
     internal Int32Rect Area { get; }
     internal bool IsStopped => _isStopped;
 
@@ -31,9 +31,11 @@ public sealed class LiveScreen : IDisposable
     /// <summary>Raised if it can't work on this display.</summary>
     public event Action? Failed;
 
-    /// <param name="area">In pixels, on the whole desktop. Leave the window that shows it out of pictures first.</param>
-    public LiveScreen(string monitor, Int32Rect area)
+    /// <param name="window">The one that shows the picture, which leaves it out.</param>
+    /// <param name="area">In pixels, on the whole desktop.</param>
+    public LiveScreen(IntPtr window, string monitor, Int32Rect area)
     {
+        Window = window;
         Area = area;
         _picture = new WriteableBitmap(area.Width, area.Height, 96, 96, PixelFormats.Bgr32, null);
         _display = LiveDisplay.Of(monitor);
@@ -72,6 +74,7 @@ internal sealed class LiveDisplay
     private readonly ManualResetEventSlim _isNeeded = new();
     private readonly AutoResetEvent _isDrawn = new(false);
     private readonly List<LiveScreen> _screens = []; // locked
+    private bool _hasWorked;
 
     private LiveDisplay(string monitor) => _monitor = monitor;
 
@@ -85,12 +88,14 @@ internal sealed class LiveDisplay
 
     public void Add(LiveScreen screen)
     {
+        ScreenReader.LeaveOut(screen.Window);
         lock (_screens) _screens.Add(screen);
         _isNeeded.Set();
     }
 
     public void Remove(LiveScreen screen)
     {
+        ScreenReader.LeaveOut(screen.Window, false);
         lock (_screens) _screens.Remove(screen);
     }
 
@@ -101,8 +106,8 @@ internal sealed class LiveDisplay
             _isNeeded.Wait();
             try
             {
-                using var copy = new ScreenCopy(_monitor);
-                Follow(copy);
+                using var changes = new ScreenChanges(_monitor);
+                Follow(changes);
             }
             // Locked, a permission prompt, or another resolution.
             catch (Exception e) when (e is COMException or UnauthorizedAccessException or ArgumentException) { Thread.Sleep(RetryAfter); }
@@ -128,9 +133,9 @@ internal sealed class LiveDisplay
         _dispatcher.BeginInvoke(screen.Fail);
     }
 
-    private void Follow(ScreenCopy copy)
+    private void Follow(ScreenChanges changes)
     {
-        var followed = new Dictionary<ScreenCopy.Part, LiveScreen>();
+        var followed = new Dictionary<ScreenChanges.Part, LiveScreen>();
         var time = new Stopwatch();
         while (true)
         {
@@ -139,27 +144,25 @@ internal sealed class LiveDisplay
             if (screens.Count == 0) return;
             foreach (var (part, _) in followed.Where(pair => !screens.Contains(pair.Value)).ToList())
             {
-                copy.Remove(part);
+                changes.Remove(part);
                 followed.Remove(part);
             }
             var added = screens.Except(followed.Values).ToList();
             foreach (var screen in added)
             {
-                try { followed.Add(screen.Part = copy.Add(screen.Area), screen); }
+                try { followed.Add(changes.Add(screen.Area), screen); }
                 catch (NotSupportedException) { Fail(screen); }
                 screen.Shown = screen.Next = [];
             }
-            if (added.Count > 0) copy.Restart();
+            if (added.Count > 0) changes.Restart();
             if (followed.Count == 0) continue;
 
             var changed = new List<(LiveScreen Screen, byte[] Pixels)>();
-            foreach (var part in copy.Wait(milliseconds: 100))
+            var toRead = changes.Wait(milliseconds: 100).Select(part => followed[part]).ToList();
+            if (toRead.Count > 0) Read(toRead);
+            foreach (var screen in toRead)
             {
-                var screen = followed[part];
                 bool isFirst = screen.Shown.Length == 0;
-                int size = screen.Area.Width * screen.Area.Height * 4;
-                if (screen.Next.Length != size) screen.Next = new byte[size];
-                copy.Read(part, screen.Next);
                 // Drawing the panel also counts as a change of the display, so the pixels decide.
                 if (!isFirst && screen.Next.AsSpan().SequenceEqual(screen.Shown)) continue;
                 (screen.Shown, screen.Next) = (screen.Next, screen.Shown);
@@ -176,5 +179,26 @@ internal sealed class LiveDisplay
             int rest = ShortestFrame - (int)time.ElapsedMilliseconds;
             if (rest > 0) Thread.Sleep(rest);
         }
+    }
+
+    // Each reading waits for the display, so one of everything is faster than one for each part.
+    private void Read(List<LiveScreen> screens)
+    {
+        int left = screens.Min(screen => screen.Area.X), top = screens.Min(screen => screen.Area.Y);
+        int right = screens.Max(screen => screen.Area.X + screen.Area.Width), bottom = screens.Max(screen => screen.Area.Y + screen.Area.Height);
+        bool isRead = ScreenReader.Read(new Int32Rect(left, top, right - left, bottom - top), (pixels, stride) =>
+        {
+            foreach (var screen in screens)
+            {
+                var area = screen.Area;
+                int row = area.Width * 4;
+                if (screen.Next.Length != row * area.Height) screen.Next = new byte[row * area.Height];
+                IntPtr start = pixels + (area.Y - top) * stride + (area.X - left) * 4;
+                for (int y = 0; y < area.Height; y++) Marshal.Copy(start + y * stride, screen.Next, y * row, row);
+            }
+        });
+        if (isRead) _hasWorked = true;
+        else if (_hasWorked) throw new COMException("Windows doesn't allow reading the screen now.");
+        else throw new NotSupportedException("Windows can't read this display.");
     }
 }

@@ -185,8 +185,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
 - Windows has no liquid glass, and its mica only shows the wallpaper. So the panel draws its own: it reads the screen behind it, then blurs
   that. This stays in memory. It only draws again when something behind it changes.
-- Screenshots and screen sharing leave out the parts of the panel that do this, or they would see themselves. Turn off **Real-time blur**
-  on the Style page to get them back. Liquid glass then uses still pictures, and mica in the bar and popups is the one from Windows.
+- To read the screen without itself, the panel uses Windows' magnifier in `Appearance/ScreenReader.cs`. That way it stays visible in
+  screenshots, recordings and screen sharing. If you turn off **Real-time blur** on the Style page, liquid glass uses still pictures,
+  and mica in the bar and popups is the one from Windows.
 - Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and tint. Windows fixes the blur of acrylic and mica,
   so only their tint can change. Every style has a slider for the shadow below the bar.
 - After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.

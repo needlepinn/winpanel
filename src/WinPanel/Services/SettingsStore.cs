@@ -111,7 +111,7 @@ public sealed class PanelSettings
 
     public PanelStyle Style { get; set; }
 
-    /// <summary>See-through styles follow what is behind the panel. Screenshots leave out the parts that do.</summary>
+    /// <summary>See-through styles follow what is behind the panel.</summary>
     public bool RealTimeBlur { get; set; } = true;
 
     /// <summary>Name of a theme, or "Match Windows".</summary>
