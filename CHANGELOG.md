@@ -3,6 +3,14 @@
 What changed in each version of WinPanel, newest first. Downloads are on the
 [Releases](https://github.com/needlepinn/winpanel/releases) page.
 
+## Unreleased
+
+### Bug fixes
+
+- **Dock:** in Acrylic, Mica and Liquid Glass, its background now follows what moves behind it, such as a video. It was a still
+  picture before. Screenshots and screen sharing leave out the dock while it does this. Turn off **Live background** on the Dock page
+  to go back.
+
 ## 0.3.1 (2026-12-27)
 
 ### New features

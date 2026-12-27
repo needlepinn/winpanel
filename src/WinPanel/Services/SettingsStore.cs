@@ -35,6 +35,9 @@ public sealed class PanelSettings
     public bool DockShowNames { get; set; } = true;
     public bool DockShowMarks { get; set; } = true;
     public bool DockBounces { get; set; } = true;
+
+    /// <summary>See-through styles follow what is behind the dock. Screenshots leave the dock out meanwhile.</summary>
+    public bool DockIsLive { get; set; } = true;
     public double DockIconSize { get; set; } = 44;
 
     /// <summary>Between the dock and the edge of the screen.</summary>

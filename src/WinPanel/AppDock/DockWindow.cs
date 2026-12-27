@@ -46,6 +46,8 @@ public sealed class DockWindow : Window
     private EdgeBar? _appBar;
     private GlassSheet? _glass;
     private Rect _glassPicture;
+    private LiveScreen? _live;
+    private bool _canBeLive = true;
     private double _zoom;
     private int _slides, _waited;
     private double _pointer;
@@ -97,7 +99,13 @@ public sealed class DockWindow : Window
         LostMouseCapture += (_, _) => { if (_dragged is not null && Mouse.Captured != _stage) EndDrag(false); };
         MouseRightButtonUp += OnRightClick;
         MouseDown += OnMiddleClick;
-        SizeChanged += (_, _) => { Move(); RefreshGlassSoon(); };
+        SizeChanged += (_, _) =>
+        {
+            Move();
+            StopLive(); // it has the old size
+            UpdateLive();
+            RefreshGlassSoon();
+        };
 
         _service.Changed += UpdateItems;
         _service.AttentionWanted += OnAttention;
@@ -144,11 +152,13 @@ public sealed class DockWindow : Window
         {
             _flyouts.Close();
             RefreshGlassSoon();
+            UpdateLive();
         };
         UpdateStyle();
         if (AutoHide)
         {
             (_isRevealed, _isAway, _slide.Y) = (false, true, SlideWay);
+            UpdateLive();
             _edgeWatch.Start();
         }
         Move();
@@ -160,6 +170,7 @@ public sealed class DockWindow : Window
         _hideSoon.Stop();
         _edgeWatch.Stop();
         _glassTimer.Stop();
+        StopLive();
         _service.Changed -= UpdateItems;
         _service.AttentionWanted -= OnAttention;
         _settings.Changed -= OnSettingsChanged;
@@ -192,7 +203,9 @@ public sealed class DockWindow : Window
 
     private void OnSettingsChanged()
     {
-        _appBar?.Resize(StripHeight, Overflow, !AutoHide);
+        double height = StripHeight;
+        _appBar?.Resize(height, Overflow, !AutoHide);
+        if (_glassPicture.Height != height) StopLive();
         OnSettingsAdjusted();
         UpdateItems();
         if (AutoHide) HideLater();
@@ -398,6 +411,7 @@ public sealed class DockWindow : Window
         {
             if (_glass is not null || _platter.Effect is null)
             {
+                StopLive();
                 _glass = null;
                 _platter.Child = null;
                 _platter.BorderThickness = new Thickness(1);
@@ -428,9 +442,56 @@ public sealed class DockWindow : Window
             RefreshGlassSoon(); // windows may still be moving out from under the dock
         }
         _glass.Adjust(look, blur);
+        UpdateLive();
 
         static GlassSettings Plain(double tint, double color) =>
             new() { EdgeBend = 0, EdgeWidth = 1, EdgeLight = 30, Color = color, Darkness = tint };
+    }
+
+    /// <summary>Follows what is behind the dock while someone can see it.</summary>
+    private void UpdateLive()
+    {
+        bool isWanted = _glass is not null && _canBeLive && _settings.Current.DockIsLive && _isRevealed && !_isSliding
+            && _appBar is { IsBehindFullscreen: false } && ActualHeight >= StripHeight;
+        if (!isWanted) StopLive();
+        if (!isWanted || _live is not null) return;
+
+        var (area, place) = FindGlassArea();
+        ScreenPicture.Hide(this); // or it would see itself
+        var live = _live = new LiveScreen(_monitor, area);
+        live.Ready += picture =>
+        {
+            if (_live != live) return;
+            _glassPicture = place;
+            _glass?.Show(picture, place);
+            Move();
+        };
+        live.Failed += () =>
+        {
+            _canBeLive = false;
+            StopLive();
+            RefreshGlass();
+        };
+    }
+
+    // The glass keeps the last picture.
+    private void StopLive()
+    {
+        if (_live is null) return;
+        _live.Dispose();
+        _live = null;
+        ScreenPicture.Hide(this, false);
+    }
+
+    /// <summary>What the glass can show: in pixels of the desktop, and where that is in this window.</summary>
+    private (Int32Rect Area, Rect Place) FindGlassArea()
+    {
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX, top = ActualHeight - StripHeight;
+        Point corner = PointToScreen(new Point(0, top));
+        int x = (int)Math.Round(corner.X), y = (int)Math.Round(corner.Y);
+        // Rounding must not reach past the display.
+        int bottom = (int)Math.Round(PointToScreen(new Point(0, ActualHeight)).Y);
+        return (new Int32Rect(x, y, (int)Math.Round(ActualWidth * scale), bottom - y), new Rect(0, top, ActualWidth, StripHeight));
     }
 
     /// <summary>Waits a moment, because wallpapers fade in and windows take time to move.</summary>
@@ -443,12 +504,8 @@ public sealed class DockWindow : Window
     private void RefreshGlass()
     {
         _glassTimer.Stop();
-        if (_glass is null || _appBar is null or { IsBehindFullscreen: true } || ActualHeight < StripHeight) return;
-        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX, top = ActualHeight - StripHeight;
-        Point corner = PointToScreen(new Point(0, top));
-        var area = new Int32Rect((int)Math.Round(corner.X), (int)Math.Round(corner.Y),
-            (int)Math.Round(ActualWidth * scale), (int)Math.Round(StripHeight * scale));
-        _glassPicture = new Rect(0, top, ActualWidth, StripHeight);
+        if (_glass is null || _live is not null || _appBar is null or { IsBehindFullscreen: true } || ActualHeight < StripHeight) return;
+        (var area, _glassPicture) = FindGlassArea();
         ScreenPicture.Hide(this);
         try { _glass.Show(ScreenPicture.Take(area), _glassPicture); }
         finally { ScreenPicture.Hide(this, false); }
@@ -511,6 +568,7 @@ public sealed class DockWindow : Window
         int slide = ++_slides; // turning around makes the one before it end too
         _isAway = false;
         _isSliding = true; // icons that grow as the dock slides past the pointer would make it jerk
+        UpdateLive(); // the slide moves one picture
         Move();
         if (!Motion.IsOn)
         {
@@ -537,6 +595,7 @@ public sealed class DockWindow : Window
             _stage.CacheMode = null;
             _isAway = !_isRevealed;
             _isSliding = false;
+            UpdateLive();
             Move();
         }
     }
