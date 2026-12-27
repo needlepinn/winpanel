@@ -162,6 +162,9 @@
             <Setter Property="BorderBrush" Value="{DynamicResource RedHoverBrush}"/>
         </Style>
 
+        <!-- Fonts have more room above the letters than below, so centered text looks low. For low buttons with only text. -->
+        <Thickness x:Key="TextPadding">16,0,16,2</Thickness>
+
         <Style x:Key="PillButton" TargetType="ButtonBase">
             <Setter Property="Height" Value="44"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

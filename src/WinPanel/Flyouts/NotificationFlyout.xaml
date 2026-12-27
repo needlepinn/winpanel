@@ -45,7 +45,7 @@
         <StackPanel x:Name="Notice" Margin="12,20">
             <TextBlock x:Name="NoticeText" TextWrapping="Wrap" TextAlignment="Center"
                        Foreground="{DynamicResource MutedTextBrush}"/>
-            <Button x:Name="AllowButton" Style="{StaticResource PillButton}" Height="34" Padding="18,0" Margin="0,12,0,0"
+            <Button x:Name="AllowButton" Style="{StaticResource PillButton}" Height="34" Padding="{StaticResource TextPadding}" Margin="0,12,0,0"
                     HorizontalAlignment="Center" Content="Open Privacy Settings" Click="OnAllow"/>
         </StackPanel>
 
