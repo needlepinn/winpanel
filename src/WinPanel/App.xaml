@@ -40,7 +40,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border BorderBrush="{DynamicResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource ButtonCorner}"/>
+                        <Border BorderBrush="{DynamicResource TextBrush}" BorderThickness="2" appearance:Corners.Radius="{DynamicResource ButtonCorner}"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -49,7 +49,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border BorderBrush="{DynamicResource TextBrush}" BorderThickness="2" CornerRadius="{DynamicResource PillCorner}"/>
+                        <Border BorderBrush="{DynamicResource TextBrush}" BorderThickness="2" appearance:Corners.Radius="{DynamicResource PillCorner}"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -100,10 +100,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
-                            <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ButtonCorner}"/>
-                            <Border Background="{TemplateBinding BorderBrush}" CornerRadius="{DynamicResource ButtonCorner}"
+                            <Border Background="{TemplateBinding Background}" appearance:Corners.Radius="{DynamicResource ButtonCorner}"/>
+                            <Border Background="{TemplateBinding BorderBrush}" appearance:Corners.Radius="{DynamicResource ButtonCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
-                            <Border x:Name="Tint" CornerRadius="{DynamicResource ButtonCorner}" Padding="{TemplateBinding Padding}"
+                            <Border x:Name="Tint" appearance:Corners.Radius="{DynamicResource ButtonCorner}" Padding="{TemplateBinding Padding}"
                                     Background="Transparent">
                                 <ContentPresenter VerticalAlignment="Center"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
@@ -174,10 +174,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ButtonBase">
                         <Grid>
-                            <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource PillCorner}"/>
-                            <Border Background="{DynamicResource PillHoverBrush}" CornerRadius="{DynamicResource PillCorner}"
+                            <Border Background="{TemplateBinding Background}" appearance:Corners.Radius="{DynamicResource PillCorner}"/>
+                            <Border Background="{DynamicResource PillHoverBrush}" appearance:Corners.Radius="{DynamicResource PillCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
-                            <Border x:Name="Tint" CornerRadius="{DynamicResource PillCorner}" Padding="{TemplateBinding Padding}"
+                            <Border x:Name="Tint" appearance:Corners.Radius="{DynamicResource PillCorner}" Padding="{TemplateBinding Padding}"
                                     Background="Transparent">
                                 <ContentPresenter VerticalAlignment="Center"
                                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
@@ -226,7 +226,7 @@
                             <Setter.Value>
                                 <ControlTemplate>
                                     <Border Width="28" Height="28" BorderBrush="{DynamicResource TextBrush}" BorderThickness="2"
-                                            CornerRadius="{DynamicResource PillCorner}"/>
+                                            appearance:Corners.Radius="{DynamicResource PillCorner}"/>
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
@@ -237,9 +237,9 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid Background="Transparent">
-                            <Border Width="28" Height="28" Background="{DynamicResource HoverBrush}" CornerRadius="{DynamicResource PillCorner}"
+                            <Border Width="28" Height="28" Background="{DynamicResource HoverBrush}" appearance:Corners.Radius="{DynamicResource PillCorner}"
                                     Opacity="0" appearance:Motion.Shown="{TemplateBinding IsMouseOver}"/>
-                            <Border x:Name="Tint" Width="28" Height="28" CornerRadius="{DynamicResource PillCorner}"/>
+                            <Border x:Name="Tint" Width="28" Height="28" appearance:Corners.Radius="{DynamicResource PillCorner}"/>
                             <TextBlock Style="{StaticResource Icon}" FontSize="11" Text="&#xE76C;" HorizontalAlignment="Center"/>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -313,7 +313,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
-                        <Border x:Name="Frame" CornerRadius="{DynamicResource ButtonCorner}" Background="{DynamicResource BarBrush}" BorderThickness="1"
+                        <Border x:Name="Frame" appearance:Corners.Radius="{DynamicResource ButtonCorner}" Background="{DynamicResource BarBrush}" BorderThickness="1"
                                 BorderBrush="{DynamicResource CardBorderBrush}" Padding="8,0">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                         </Border>

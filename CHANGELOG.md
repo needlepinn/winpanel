@@ -22,6 +22,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
   draws its own. It goes away while a window is maximized.
 - **Snipping Tool:** the bar and dock no longer cover its toolbar when it opens without coming to the front.
 - **Screenshots:** a popup now stays open when the Snipping Tool opens, so you can capture it.
+- **Wi-Fi and Bluetooth:** the ends of the Connect and Disconnect buttons are round again, instead of stretched.
 
 ## 0.3.1 (2026-12-27)
 
