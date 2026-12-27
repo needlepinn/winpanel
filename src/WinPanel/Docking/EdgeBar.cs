@@ -152,6 +152,7 @@ public sealed class EdgeBar : IDisposable
         bool entering = Monitors.Find(_monitor) is { } monitor && FullscreenWatcher.IsCovered(monitor.Handle);
         if (IsBehindFullscreen == entering) return;
 
+        if (entering) FullscreenWatcher.HandFocusToSnippingTool();
         IsBehindFullscreen = entering;
         SetWindowPos(_hwnd, entering ? HWND_BOTTOM : HWND_TOPMOST, 0, 0, 0, 0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
