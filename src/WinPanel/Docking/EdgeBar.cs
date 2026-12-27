@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using WinPanel.Appearance;
 using static WinPanel.Docking.DockingNative;
 
 namespace WinPanel.Docking;
@@ -26,6 +27,7 @@ public sealed class EdgeBar : IDisposable
     private readonly int _taskbarCreatedMessage;
     private bool _registered;
     private bool _positioning;
+    private IntPtr _snippingTool;
 
     /// <param name="window">A borderless window whose handle already exists.</param>
     /// <param name="monitor">Name of the monitor.</param>
@@ -127,7 +129,7 @@ public sealed class EdgeBar : IDisposable
             }
             if (_edge == ABE_BOTTOM) data.rc.Top -= (int)Math.Round(_overflow * dpi / 96.0);
 
-            SetWindowPos(_hwnd, IsBehindFullscreen ? HWND_BOTTOM : HWND_TOPMOST,
+            SetWindowPos(_hwnd, Below,
                 data.rc.Left, data.rc.Top, data.rc.Right - data.rc.Left, data.rc.Bottom - data.rc.Top,
                 SWP_NOACTIVATE);
 
@@ -149,15 +151,29 @@ public sealed class EdgeBar : IDisposable
 
     private void CheckFullscreen()
     {
-        bool entering = Monitors.Find(_monitor) is { } monitor && FullscreenWatcher.IsCovered(monitor.Handle);
-        if (IsBehindFullscreen == entering) return;
+        var monitor = Monitors.Find(_monitor);
+        bool entering = monitor is not null && FullscreenWatcher.IsCovered(monitor.Handle);
+        IntPtr snippingTool = monitor is null ? IntPtr.Zero : FullscreenWatcher.FindSnippingTool(monitor.Handle);
+        bool isFullscreenChanged = IsBehindFullscreen != entering;
+        if (!isFullscreenChanged && _snippingTool == snippingTool) return;
 
-        if (entering) FullscreenWatcher.HandFocusToSnippingTool();
+        if (_snippingTool != snippingTool)
+        {
+            ScreenReader.LeaveOut(_snippingTool, false);
+            _snippingTool = snippingTool;
+            if (snippingTool != IntPtr.Zero)
+            {
+                ScreenReader.LeaveOut(snippingTool); // it shows the panel again
+                FullscreenWatcher.HandFocusTo(snippingTool);
+            }
+        }
         IsBehindFullscreen = entering;
-        SetWindowPos(_hwnd, entering ? HWND_BOTTOM : HWND_TOPMOST, 0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        FullscreenChanged?.Invoke(entering);
+        SetWindowPos(_hwnd, Below, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        if (isFullscreenChanged) FullscreenChanged?.Invoke(entering);
     }
+
+    // Right below the Snipping Tool, the bar and its popups stay in the picture without covering the tool.
+    private IntPtr Below => IsBehindFullscreen ? HWND_BOTTOM : _snippingTool != IntPtr.Zero ? _snippingTool : HWND_TOPMOST;
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {

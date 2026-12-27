@@ -8,8 +8,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 ### New features
 
 - **Real-time blur:** in Liquid Glass, Mica and Acrylic, the bar, popups and dock now follow what moves behind them, such as a video.
-  Most of them showed a still picture before. Screenshots and screen sharing leave out the parts that do this, except for the bar and
-  popups in Acrylic. Turn it off on the Style page.
+  Most of them showed a still picture before. Turn it off on the Style page.
 - **Win + Space opens search:** this is the new default instead of Alt + Space, also if you already use WinPanel. Windows normally
   switches the keyboard language with it. Choose another shortcut on the Search page to get that back.
 - **Keymaps:** the page now also lists the keys that WinPanel takes over from Windows, what they normally do, and how to give them back.
@@ -22,6 +21,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Bar:** its shadow in Acrylic and Mica is much softer. Windows drew a strong one that nobody could change, so the panel now
   draws its own. It goes away while a window is maximized.
 - **Snipping Tool:** the bar and dock no longer cover its toolbar when it opens without coming to the front.
+- **Screenshots:** a popup now stays open when the Snipping Tool opens, so you can capture it.
 
 ## 0.3.1 (2026-12-27)
 

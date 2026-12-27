@@ -118,7 +118,7 @@ public partial class SettingsWindow
         AddSwitch(DockOptions, "Marks for open apps", s => s.DockShowMarks, (s, on) => s.DockShowMarks = on);
         AddSwitch(DockOptions, "Bouncing icons", s => s.DockBounces, (s, on) => s.DockBounces = on, "While an app opens, or when it wants your attention.");
         AddSwitch(MaterialOptions, "Real-time blur", s => s.RealTimeBlur, (s, on) => s.RealTimeBlur = on,
-            "The bar, popups and dock follow what moves behind them. Screenshots and screen sharing then leave them out, except for the bar and popups in Acrylic.");
+            "The bar, popups and dock follow what moves behind them.");
         ShowSearchOptions();
         ShowKeymaps();
         ShowAmounts(BarOptions, "Sizes", BarAmounts);

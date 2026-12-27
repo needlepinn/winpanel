@@ -1,9 +1,10 @@
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 
 namespace WinPanel.Appearance;
 
-/// <summary>Follows what is behind a window. Pictures of the screen leave out the window meanwhile, or it would see itself.</summary>
+/// <summary>Follows what is behind a window.</summary>
 public sealed class LiveGlass(Window window, string monitor)
 {
     private LiveScreen? _screen;
@@ -26,15 +27,13 @@ public sealed class LiveGlass(Window window, string monitor)
             if (_screen is null) return;
             _screen.Dispose();
             _screen = null;
-            ScreenPicture.Hide(window, false);
             return;
         }
         if (_screen is not null && _area == wanted) return;
 
-        if (_screen is null) ScreenPicture.Hide(window);
-        else _screen.Dispose();
+        _screen?.Dispose();
         _area = wanted;
-        var screen = _screen = new LiveScreen(monitor, wanted);
+        var screen = _screen = new LiveScreen(new WindowInteropHelper(window).Handle, monitor, wanted);
         screen.Ready += picture => { if (_screen == screen) Ready?.Invoke(picture); };
         screen.Failed += () =>
         {
