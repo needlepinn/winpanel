@@ -31,9 +31,9 @@
                                      IsVisibleChanged="OnInputVisibleChanged"
                                      AutomationProperties.Name="{Binding InputLabel}"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Style="{StaticResource PillButton}" Height="32" Padding="16,0" Margin="0,0,8,0"
+                            <Button Style="{StaticResource PillButton}" Height="32" Padding="{StaticResource TextPadding}" Margin="0,0,8,0"
                                     Content="No" Visibility="{Binding CancelVisibility}" Click="OnCancelClick"/>
-                            <Button Style="{StaticResource PillButton}" Height="32" Padding="16,0"
+                            <Button Style="{StaticResource PillButton}" Height="32" Padding="{StaticResource TextPadding}"
                                     Content="{Binding ButtonText}"
                                     Visibility="{Binding ButtonVisibility}" Click="OnActionClick"
                                     Tag="{Binding ElementName=Input}"/>
@@ -68,7 +68,7 @@
         <StackPanel x:Name="Notice" Margin="12,16" Visibility="Collapsed">
             <TextBlock x:Name="NoticeText" TextWrapping="Wrap" TextAlignment="Center"
                        Foreground="{DynamicResource MutedTextBrush}"/>
-            <Button x:Name="NoticeButton" Style="{StaticResource PillButton}" Height="34" Padding="18,0" Margin="0,12,0,0"
+            <Button x:Name="NoticeButton" Style="{StaticResource PillButton}" Height="34" Padding="{StaticResource TextPadding}" Margin="0,12,0,0"
                     HorizontalAlignment="Center" Click="OnNoticeClick"/>
         </StackPanel>
 
