@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using WinPanel.Appearance;
+using WinPanel.Docking;
 using WinPanel.Services;
 
 namespace WinPanel.Flyouts;
@@ -113,8 +114,9 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     private void Show(FrameworkElement content, FrameworkElement? anchor, Func<double, double> cardLeft, double? bottom = null, double? top = null)
     {
         var style = settings.Style.OrOpaque();
+        bool usesGlass = style.UsesGlass(settings);
         // Windows draws the rounded corners and the shadow of its own materials.
-        bool isMaterial = style.IsWindowsMaterial();
+        bool isMaterial = style.IsWindowsMaterial() && !usesGlass;
         double margin = isMaterial ? 0 : ShadowMargin;
         double size = Math.Clamp(settings.PopupSize, 50, 200) / 100;
         content.LayoutTransform = new ScaleTransform(size, size);
@@ -166,7 +168,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
             }
             MoveUnderBar(window, left - margin, cardTop - margin);
         };
-        if (style == PanelStyle.LiquidGlass) AddGlass(card, left, cardTop, cardWidth, bottom is null ? null : cardHeight);
+        if (usesGlass) AddGlass(window, card, style, left, cardTop, cardWidth, bottom is null ? null : cardHeight);
         if (!isMaterial) FlyoutAnimation.PlayOpen(window, card, upward: bottom is not null);
 
         // Check a moment later: swapping flyouts moves focus around before it settles on the new one.
@@ -216,15 +218,15 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
     private Border CreateCard(PanelStyle style, FrameworkElement content, double margin)
     {
         var card = new Border { Margin = new Thickness(margin), Child = content };
-        if (style.IsWindowsMaterial())
-        {
-            card.Padding = new Thickness(9);
-            card.Background = style.BarBrush(settings);
-        }
-        else if (style == PanelStyle.LiquidGlass)
+        if (style.UsesGlass(settings))
         {
             content.Margin = new Thickness(9);
             card.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 3, Opacity = 0.35 };
+        }
+        else if (style.IsWindowsMaterial())
+        {
+            card.Padding = new Thickness(9);
+            card.Background = style.BarBrush(settings);
         }
         else
         {
@@ -243,7 +245,7 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
 
     /// <summary>Puts glass behind the content, over a picture of what is on the screen there now.</summary>
     /// <param name="height">Null if the flyout can grow.</param>
-    private void AddGlass(Border card, double left, double top, double width, double? height)
+    private void AddGlass(Window window, Border card, PanelStyle style, double left, double top, double width, double? height)
     {
         double tallest = height ?? Tallest;
         if (_open is not null) ScreenPicture.Hide(_open);
@@ -251,15 +253,47 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
 
         double scale = VisualTreeHelper.GetDpi(bar).DpiScaleX;
         Point corner = bar.PointToScreen(new Point(left, top));
-        var area = new Int32Rect((int)Math.Round(corner.X), (int)Math.Round(corner.Y),
-            (int)Math.Ceiling(width * scale), (int)Math.Ceiling(tallest * scale));
+        int x = (int)Math.Round(corner.X), y = (int)Math.Round(corner.Y);
+        var (area, monitor) = OnDisplay(new Int32Rect(x, y, (int)Math.Ceiling(width * scale), (int)Math.Ceiling(tallest * scale)));
+        var place = new Rect((area.X - x) / scale, (area.Y - y) / scale, area.Width / scale, area.Height / scale);
         var glass = new GlassSheet(Radius);
-        glass.Show(ScreenPicture.Take(area), new Rect(0, 0, area.Width / scale, area.Height / scale));
-        glass.Adjust(settings.Glass, settings.Glass.PopupBlur);
+        glass.Show(ScreenPicture.Take(area), place);
+        var (look, blur) = style.GlassLook(settings, settings.Glass.PopupBlur);
+        glass.Adjust(look, blur);
+        if (settings.RealTimeBlur && monitor is not null) FollowScreen();
 
         var content = card.Child;
         card.Child = null;
         card.Child = new Grid { Children = { glass, content } };
+
+        void FollowScreen()
+        {
+            var live = new LiveGlass(window, monitor);
+            live.Ready += picture => glass.Show(picture, place);
+            // The opening animation comes first, and starts from the picture above.
+            var start = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Motion.IsOn ? 230 : 1) };
+            start.Tick += (_, _) =>
+            {
+                start.Stop();
+                live.Follow(area);
+            };
+            window.ContentRendered += (_, _) => start.Start();
+            window.Closed += (_, _) =>
+            {
+                start.Stop();
+                live.Follow(null);
+            };
+        }
+    }
+
+    // A flyout that can grow may have room for more than the display does.
+    private (Int32Rect Area, string? Monitor) OnDisplay(Int32Rect area)
+    {
+        IntPtr handle = Monitors.Of(new WindowInteropHelper(bar).Handle);
+        if (Monitors.List().FirstOrDefault(monitor => monitor.Handle == handle) is not { } found) return (area, null);
+        int left = Math.Max(area.X, found.Area.Left), top = Math.Max(area.Y, found.Area.Top);
+        int width = Math.Min(area.X + area.Width, found.Area.Right) - left, height = Math.Min(area.Y + area.Height, found.Area.Bottom) - top;
+        return width > 0 && height > 0 ? (new Int32Rect(left, top, width, height), found.Name) : (area, null);
     }
 
     private void MoveUnderBar(Window window, double left, double top)

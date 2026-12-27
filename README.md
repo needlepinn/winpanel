@@ -183,11 +183,10 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   fullscreen apps and the Snipping Tool.
 - It shows a bar on every display, each with its own popups. A switch in Panel Settings keeps it on the main one.
 - Acrylic, mica and liquid glass need Windows' transparency effects. When those are off, or a contrast theme is on, every style looks opaque.
-- Windows has no liquid glass, so the panel draws its own: it takes a picture of the screen behind, then blurs and bends that.
-  Pictures stay in memory and don't follow changes behind them. Popups take one as they open. The bar takes one at the start,
-  when the wallpaper, desktop or screen changes, and when you click it.
-- The dock is different: in the see-through styles it follows what is behind it. Screenshots and screen sharing leave it out
-  meanwhile, or it would see itself. Turn off **Live background** on the Dock page to use still pictures there too.
+- Windows has no liquid glass, and its mica only shows the wallpaper. So the panel draws its own: it reads the screen behind it, then blurs
+  that. This stays in memory. It only draws again when something behind it changes.
+- Screenshots and screen sharing leave out the parts of the panel that do this, or they would see themselves. Turn off **Real-time blur**
+  on the Style page to get them back. Liquid glass then uses still pictures, and mica in the bar and popups is the one from Windows.
 - Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and tint. Windows fixes the blur of acrylic and mica,
   so only their tint can change. Every style has a slider for the shadow below the bar.
 - After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.

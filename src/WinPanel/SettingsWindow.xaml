@@ -307,10 +307,12 @@
                         </Border>
                         <TextBlock Text="Material" Style="{StaticResource GroupTitle}" Margin="0,24,0,8"/>
                         <Border Style="{StaticResource Card}">
-                            <HeaderedContentControl x:Name="StyleRow" Style="{StaticResource Row}" Header="Panel style" Margin="0,-1,0,0">
-                                <ComboBox x:Name="StyleChoice" Width="180" DisplayMemberPath="Name" PreviewMouseWheel="OnSelectBoxWheel"
-                                          AutomationProperties.Name="Panel style" SelectionChanged="OnStyleChosen"/>
-                            </HeaderedContentControl>
+                            <StackPanel x:Name="MaterialOptions" Style="{StaticResource Rows}">
+                                <HeaderedContentControl x:Name="StyleRow" Style="{StaticResource Row}" Header="Panel style">
+                                    <ComboBox x:Name="StyleChoice" Width="180" DisplayMemberPath="Name" PreviewMouseWheel="OnSelectBoxWheel"
+                                              AutomationProperties.Name="Panel style" SelectionChanged="OnStyleChosen"/>
+                                </HeaderedContentControl>
+                            </StackPanel>
                         </Border>
                         <Border x:Name="GlassPreview" Height="160" CornerRadius="8" Margin="0,12,0,0"/>
                         <StackPanel x:Name="StyleOptions"/>
