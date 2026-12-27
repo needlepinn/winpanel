@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Threading;
@@ -81,8 +82,9 @@ public sealed class FullscreenWatcher : IDisposable
             if (at.Left <= all.Left && at.Top <= all.Top && at.Right >= all.Right && at.Bottom >= all.Bottom)
             {
                 if (IsDesktop(window)) return false;
-                // The Snipping Tool covers every monitor with such windows. Others are only there to draw something.
-                if ((extended & WS_EX_TOOLWINDOW) != 0 && !IsAppInFront(window)) return true;
+                // The Snipping Tool covers every monitor with such windows, and doesn't always come to the front.
+                // Others are only there to draw something.
+                if ((extended & WS_EX_TOOLWINDOW) != 0 && !IsAppInFront(window) && !IsSnippingTool(window)) return true;
                 // Without a docked bar, a maximized window is just as large.
                 bool isUsual = info.Work.Equals(all) && (GetWindowLongPtr(window, style).ToInt64() & maximized) != 0
                     && (GetWindowLongPtr(window, style).ToInt64() & frame) != 0;
@@ -124,6 +126,17 @@ public sealed class FullscreenWatcher : IDisposable
         GetWindowThreadProcessId(window, out uint process);
         GetWindowThreadProcessId(GetForegroundWindow(), out uint front);
         return process == front;
+    }
+
+    private static bool IsSnippingTool(IntPtr window)
+    {
+        GetWindowThreadProcessId(window, out uint process);
+        try
+        {
+            using var app = Process.GetProcessById((int)process);
+            return app.ProcessName == "SnippingTool";
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return false; } // it just ended
     }
 
     private static bool IsOurs(IntPtr window)
