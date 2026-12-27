@@ -186,6 +186,8 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - Windows has no liquid glass, so the panel draws its own: it takes a picture of the screen behind, then blurs and bends that.
   Pictures stay in memory and don't follow changes behind them. Popups take one as they open. The bar takes one at the start,
   when the wallpaper, desktop or screen changes, and when you click it.
+- The dock is different: in the see-through styles it follows what is behind it. Screenshots and screen sharing leave it out
+  meanwhile, or it would see itself. Turn off **Live background** on the Dock page to use still pictures there too.
 - Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and tint. Windows fixes the blur of acrylic and mica,
   so only their tint can change.
 - After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.
