@@ -195,6 +195,10 @@ public sealed class FlyoutHost(Window bar, PanelSettings settings)
         material?.KeepMaterialAlive();
         PlayClose(previous); // Windows may pass focus to the bar here, so activate last
         window.Activate();
+        if (GetForegroundWindow() == new WindowInteropHelper(window).Handle) return;
+        // After a shortcut, releasing its keys can make another app the one with the latest input. Only that one may take the focus.
+        WindowsKeys.PressNothing();
+        window.Activate();
     }
 
     // No event tells when the focus moves on between the windows of other apps.

@@ -10,6 +10,8 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 - **Real-time blur:** in Liquid Glass, Mica and Acrylic, the bar, popups and dock now follow what moves behind them, such as a video.
   Most of them showed a still picture before. Screenshots and screen sharing leave out the parts that do this, except for the bar and
   popups in Acrylic. Turn it off on the Style page.
+- **Win + Space opens search:** this is the new default instead of Alt + Space, also if you already use WinPanel. Windows normally
+  switches the keyboard language with it. Choose another shortcut on the Search page to get that back.
 - **Shadow settings:** on the Style page, set how dark the shadow below the bar is for each style, and how far it reaches.
 - **End Task:** in the right-click menu of open apps in the dock. It ends an app that no longer responds, without saving. File Explorer
   doesn't have it, because it also draws the desktop. For apps that run as administrator it is off.

@@ -44,7 +44,7 @@ public sealed class PanelServices : IDisposable
         Settings = settings;
         Log = log;
         Dock = new DockService(settings);
-        Search = new SearchService(settings, OpenSettings);
+        Search = new SearchService(settings, Keys, OpenSettings);
         Keys.Pressed += number => Application.Current?.Dispatcher.BeginInvoke(() => ShowDesktop(number));
         _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
         ApplySettings();
@@ -87,7 +87,7 @@ public sealed class PanelServices : IDisposable
         else Application.Current.Dispatcher.BeginInvoke(ShowTaskbar); // after the dock has closed
         Dock.IsRunning = Settings.Current.HasDock;
         Search.ApplySettings();
-        Keys.Take(numbers: Settings.Current.SwitchDesktopsWithNumbers, start: !Settings.Current.WindowsKeyOpensStart);
+        Keys.Take(numbers: Settings.Current.SwitchDesktopsWithNumbers, space: Search.UsesWinSpace, start: !Settings.Current.WindowsKeyOpensStart);
         Desktops.IsAnimated = Settings.Current.AnimateDesktops;
     }
 

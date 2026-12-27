@@ -50,6 +50,9 @@ public sealed class PanelSettings
     /// <summary>Size of the icon under the pointer, in percent. 100 turns magnification off.</summary>
     public double DockMagnification { get; set; } = 150;
 
+    /// <summary>Goes up when a default changes, so that this happens once in settings that already exist.</summary>
+    public int Version { get; set; }
+
     public bool HasSearch { get; set; } = true;
     public bool ShowSearchButton { get; set; } = true;
     public string SearchShortcut { get; set; } = GlobalShortcut.Default;
@@ -157,6 +160,9 @@ public sealed class SettingsStore
     {
         _path = path ?? DefaultPath;
         Current = Load(_path);
+        // Every setting is saved, so the old default doesn't mean that someone chose it.
+        if (Current.Version < 1 && Current.SearchShortcut == GlobalShortcut.AltSpace) Current.SearchShortcut = GlobalShortcut.Default;
+        Current.Version = 1;
     }
 
     private static PanelSettings Load(string path)

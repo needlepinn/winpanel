@@ -1,12 +1,16 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
+using WinPanel.Services;
 
 namespace WinPanel.Search;
 
 /// <summary>A keyboard shortcut that works in every app.</summary>
 public sealed class GlobalShortcut : IDisposable
 {
-    public const string Default = "Alt + Space", None = "None";
+    /// <summary>Windows has this one itself, so <see cref="WindowsKeys"/> turns it into a key that nobody else uses.</summary>
+    public const string WinSpace = "Win + Space";
+
+    public const string Default = WinSpace, AltSpace = "Alt + Space", None = "None";
 
     private const uint Alt = 1, Ctrl = 2, Shift = 4, Win = 8, NoRepeat = 0x4000;
     private const uint Space = 0x20;
@@ -14,7 +18,8 @@ public sealed class GlobalShortcut : IDisposable
 
     private static readonly Dictionary<string, (uint Modifiers, uint Key)> Known = new()
     {
-        [Default] = (Alt, Space),
+        [WinSpace] = (Win, WindowsKeys.SearchKey),
+        [AltSpace] = (Alt, Space),
         ["Ctrl + Space"] = (Ctrl, Space),
         ["Ctrl + Shift + Space"] = (Ctrl | Shift, Space),
         ["Alt + Shift + Space"] = (Alt | Shift, Space),

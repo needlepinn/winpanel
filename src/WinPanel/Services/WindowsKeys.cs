@@ -4,20 +4,24 @@ using System.Windows.Threading;
 namespace WinPanel.Services;
 
 /// <summary>
-/// Takes Win + number over from the Windows taskbar, which opens its apps with them, and can stop the Windows key from opening
-/// Start. Windows has no setting for either, and doesn't let two programs register the same shortcut, so this filters the keys
-/// before Windows acts on them. It only looks for the number keys and the Windows key, and keeps nothing.
+/// Takes shortcuts over that Windows uses itself: Win + number, which opens apps from the taskbar, and Win + Space, which switches
+/// the keyboard language. It can also stop the Windows key from opening Start. Windows has no setting for these, and doesn't let two
+/// programs register the same shortcut, so this filters the keys before Windows acts on them. It only looks for the number keys,
+/// Space and the Windows key, and keeps nothing.
 /// Windows doesn't show it the keys that go to a program running as administrator, so those still do what they always did.
 /// </summary>
 public sealed class WindowsKeys : IDisposable
 {
-    private const int Zero = 0x30, Nine = 0x39, LeftWin = 0x5B, RightWin = 0x5C;
+    /// <summary>No keyboard has this key. Win + Space becomes Win + this one, which the panel can register as a shortcut.</summary>
+    public const byte SearchKey = 0x88;
+
+    private const int Space = 0x20, Zero = 0x30, Nine = 0x39, LeftWin = 0x5B, RightWin = 0x5C;
     private static readonly IntPtr FromPanel = 0x57504E4C; // tells the presses of the dock's Start button from those of people
 
     private readonly HookProc _onKey;
     private Dispatcher? _thread;
     private int _held;
-    private volatile bool _takesNumbers, _keepsStartClosed;
+    private volatile bool _takesNumbers, _takesSpace, _keepsStartClosed;
 
     public WindowsKeys() => _onKey = OnKey;
 
@@ -28,11 +32,12 @@ public sealed class WindowsKeys : IDisposable
     public bool IsBlocked { get; private set; }
 
     /// <param name="numbers">Take Win + number.</param>
+    /// <param name="space">Take Win + Space.</param>
     /// <param name="start">Stop the Windows key from opening Start when it is pressed by itself.</param>
-    public void Take(bool numbers, bool start)
+    public void Take(bool numbers, bool space, bool start)
     {
-        (_takesNumbers, _keepsStartClosed) = (numbers, start);
-        bool isNeeded = numbers || start;
+        (_takesNumbers, _takesSpace, _keepsStartClosed) = (numbers, space, start);
+        bool isNeeded = numbers || space || start;
         if (isNeeded == _thread is not null) return;
         if (isNeeded) Start();
         else Stop();
@@ -69,7 +74,7 @@ public sealed class WindowsKeys : IDisposable
         bool isDown = message == keyDown || message == altKeyDown;
         if (code == 0 && !isDown && _keepsStartClosed && key.Code is (LeftWin or RightWin) && key.Extra != FromPanel)
             PressNothing(); // comes before the release, so to Windows this looks like a shortcut
-        return code == 0 && key.Code is >= Zero and <= Nine && Takes((int)key.Code, isDown, isDown && IsOnlyWinHeld())
+        return code == 0 && key.Code is Space or (>= Zero and <= Nine) && Takes((int)key.Code, isDown, isDown && IsOnlyWinHeld())
             ? 1 : CallNextHookEx(IntPtr.Zero, code, message, ref key);
     }
 
@@ -84,10 +89,11 @@ public sealed class WindowsKeys : IDisposable
             return true;
         }
         if (key == _held) return true; // repeats while held
-        if (!isOnlyWinHeld || !_takesNumbers) return false;
+        if (!isOnlyWinHeld || !(key == Space ? _takesSpace : _takesNumbers)) return false;
         _held = key;
         PressNothing(); // to Windows, Win now seems pressed by itself, which would open Start
-        Pressed?.Invoke(key == Zero ? 10 : key - Zero);
+        if (key == Space) Press(SearchKey); // Windows lets a program take the focus when its registered shortcut is pressed
+        else Pressed?.Invoke(key == Zero ? 10 : key - Zero);
         return true;
     }
 
@@ -111,9 +117,14 @@ public sealed class WindowsKeys : IDisposable
     public static void PressNothing()
     {
         const byte unassigned = 0xE8;
+        Press(unassigned);
+    }
+
+    private static void Press(byte key)
+    {
         const uint up = 0x2;
-        keybd_event(unassigned, 0, 0, IntPtr.Zero);
-        keybd_event(unassigned, 0, up, IntPtr.Zero);
+        keybd_event(key, 0, 0, IntPtr.Zero);
+        keybd_event(key, 0, up, IntPtr.Zero);
     }
 
     public void Dispose() => Stop();
