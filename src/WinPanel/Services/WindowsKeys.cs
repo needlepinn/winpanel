@@ -7,7 +7,7 @@ namespace WinPanel.Services;
 /// Takes shortcuts over that Windows uses itself: Win + number, which opens apps from the taskbar, and Win + Space, which switches
 /// the keyboard language. It can also stop the Windows key from opening Start. Windows has no setting for these, and doesn't let two
 /// programs register the same shortcut, so this filters the keys before Windows acts on them. It only looks for the number keys,
-/// Space and the Windows key, and keeps nothing.
+/// Space and the Windows key, and whether any other key was pressed with that one. It keeps nothing.
 /// Windows doesn't show it the keys that go to a program running as administrator, so those still do what they always did.
 /// </summary>
 public sealed class WindowsKeys : IDisposable
@@ -21,6 +21,7 @@ public sealed class WindowsKeys : IDisposable
     private readonly HookProc _onKey;
     private Dispatcher? _thread;
     private int _held;
+    private bool _isWinAlone;
     private volatile bool _takesNumbers, _takesSpace, _keepsStartClosed;
 
     public WindowsKeys() => _onKey = OnKey;
@@ -72,10 +73,27 @@ public sealed class WindowsKeys : IDisposable
     {
         const int keyDown = 0x100, altKeyDown = 0x104;
         bool isDown = message == keyDown || message == altKeyDown;
-        if (code == 0 && !isDown && _keepsStartClosed && key.Code is (LeftWin or RightWin) && key.Extra != FromPanel)
-            PressNothing(); // comes before the release, so to Windows this looks like a shortcut
+        if (code == 0 && key.Extra != FromPanel) WatchStart((int)key.Code, isDown);
         return code == 0 && key.Code is Space or (>= Zero and <= Nine) && Takes((int)key.Code, isDown, isDown && IsOnlyWinHeld())
             ? 1 : CallNextHookEx(IntPtr.Zero, code, message, ref key);
+    }
+
+    // Start only opens when nothing else was pressed with the Windows key. After a real shortcut there is nothing to stop, and
+    // another key would close what the shortcut opened, such as the clipboard history or the emoji panel.
+    private void WatchStart(int key, bool isDown)
+    {
+        if (key is not (LeftWin or RightWin))
+        {
+            if (isDown) _isWinAlone = false;
+        }
+        else if (isDown)
+        {
+            if (!IsHeld(key)) _isWinAlone = true; // not a repeat
+        }
+        else if (_isWinAlone && _keepsStartClosed)
+        {
+            PressNothing(); // comes before the release, so to Windows this looks like a shortcut
+        }
     }
 
     /// <summary>Returns true to keep the key from everything else.</summary>
@@ -101,9 +119,9 @@ public sealed class WindowsKeys : IDisposable
     {
         const int shift = 0x10, control = 0x11, alt = 0x12;
         return (IsHeld(LeftWin) || IsHeld(RightWin)) && !IsHeld(shift) && !IsHeld(control) && !IsHeld(alt);
-
-        static bool IsHeld(int key) => GetAsyncKeyState(key) < 0;
     }
+
+    private static bool IsHeld(int key) => GetAsyncKeyState(key) < 0;
 
     /// <summary>Opens or closes Start, also when the Windows key itself doesn't.</summary>
     public static void PressStart()
