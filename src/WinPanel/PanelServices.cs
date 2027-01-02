@@ -43,7 +43,8 @@ public sealed class PanelServices : IDisposable
     {
         Settings = settings;
         Log = log;
-        Dock = new DockService(settings);
+        var apps = new AppDirectory();
+        Dock = new DockService(settings, apps);
         Search = new SearchService(settings, Keys, OpenSettings, Dock.Activate);
         Keys.Pressed += number => Application.Current?.Dispatcher.BeginInvoke(() => ShowDesktop(number));
         _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
