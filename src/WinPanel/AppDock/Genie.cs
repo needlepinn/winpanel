@@ -85,6 +85,9 @@ internal sealed class Genie : IDisposable
         public double Progress { get; set; }
         public int Frames { get; set; }
         public bool IsRestoring { get; set; }
+
+        /// <summary>The window was asked to come back.</summary>
+        public bool HasActivated { get; set; }
         public double Waited { get; set; }
     }
 
@@ -149,11 +152,7 @@ internal sealed class Genie : IDisposable
         {
             _dispatcher.Invoke(() =>
             {
-                foreach (var flight in _flights.ToList())
-                {
-                    if (flight.IsRestoring && AppWindows.IsMinimized(flight.Window)) AppWindows.Activate(flight.Window);
-                    End(flight);
-                }
+                foreach (var flight in _flights.ToList()) End(flight);
                 foreach (IntPtr hook in _hooks.Append(_moves)) UnhookWinEvent(hook);
                 if (_listener is not null) DeregisterShellHookWindow(_listener.Handle);
                 _listener?.Dispose();
@@ -302,9 +301,8 @@ internal sealed class Genie : IDisposable
             var flight = new Flight(window, frame, stage) { IsRestoring = true, Progress = 1 };
             _flights.Add(flight);
             stage.Open(dock);
-            if (Prepare(flight, goal, display)) return true;
-            End(flight);
-            return false;
+            if (!Prepare(flight, goal, display)) End(flight); // which brings the window back without the flow
+            return true;
         }
 
         private bool Prepare(Flight flight, Rect goal, RECT display)
@@ -359,8 +357,14 @@ internal sealed class Genie : IDisposable
             {
                 flight.Progress = Math.Max(flight.Progress - step / Out, 0);
                 flight.Flow!.Progress = flight.Progress;
-                if (flight.Progress == 0) AppWindows.Activate(flight.Window);
-                return flight.Progress == 0 || isMinimized; // something else can restore it too
+                if (flight.Progress > 0) return isMinimized; // something else can restore it too
+            }
+            // Not only after the flow: a window can turn around before it moved at all.
+            if (!flight.HasActivated)
+            {
+                flight.HasActivated = true;
+                AppWindows.Activate(flight.Window);
+                return true;
             }
             // Apps need a moment to draw their window again.
             flight.Waited += seconds;
@@ -372,6 +376,8 @@ internal sealed class Genie : IDisposable
         private void End(Flight flight)
         {
             _flights.Remove(flight);
+            // Whatever ended it, a window that someone wants back must not stay in the dock.
+            if (flight is { IsRestoring: true, HasActivated: false } && AppWindows.IsMinimized(flight.Window)) AppWindows.Activate(flight.Window);
             flight.Stage.Close();
             flight.Preview?.Dispose();
             if (flight.Flow is not null)
