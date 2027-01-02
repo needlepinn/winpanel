@@ -14,6 +14,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 - **Clipboard history:** Win + V stays open when the Windows key is set to not open Start. Before, it closed as soon as you let go
   of the Windows key.
+- **Dock:** clicking an app restores its window also when that window kept the focus while minimized. Before, the click did nothing.
 
 ### Known limits
 
