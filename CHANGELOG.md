@@ -5,10 +5,20 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 ## Unreleased
 
+### New features
+
+- **Genie effect:** windows flow into their icon in the dock when you minimize them, as in macOS. They flow back out when you open
+  them from the dock or from search. Turn it off on the Dock page.
+
 ### Bug fixes
 
 - **Clipboard history:** Win + V stays open when the Windows key is set to not open Start. Before, it closed as soon as you let go
   of the Windows key.
+
+### Known limits
+
+- The genie effect needs the dock. When you restore a window in another way, such as with Alt + Tab, Windows plays its own animation,
+  out of the icon. The same happens when more than three windows move at once.
 
 ## 0.4.0 (2026-12-27)
 

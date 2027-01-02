@@ -59,6 +59,7 @@ hidden on every display while the dock is on. Turn the dock on in Panel Settings
 - **Click** to open an app or bring it to the front. Click the active app to minimize it, or to choose between its windows.
   Middle-click for a new window. Only windows on the current desktop count.
 - **Right-click** an app to choose a window, open a new instance, keep it in the dock, close it, or end it if it no longer responds. Right-click between the icons for the dock's own menu.
+- **Minimize** a window and it flows into its icon, like the genie effect in macOS. Open it from the dock or from search and it flows back out.
 - **Drag** an icon to move it, or up and off the dock to remove it.
 - **Recycle Bin and Start** have their place too. Both can be turned off.
 
@@ -80,7 +81,7 @@ The status icons open GNOME-inspired quick settings:
 - **General:** slide between desktops, start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar
   shows, such as the date, seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
-- **Dock:** show it, hide it automatically, use every display, choose what it shows, and set the icon size, magnification,
+- **Dock:** show it, hide it automatically, use every display, choose what it shows, turn the genie effect on or off, and set the icon size, magnification,
   margins, padding and corners.
 - **Search:** turn it on or off, show or hide its icon on the bar, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
 - **Keymaps:** every shortcut in one list, the ones WinPanel takes over from Windows and what they normally do, a switch for Win + number, and one that stops the Windows key from opening Start.
@@ -190,7 +191,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   and mica in the bar and popups is the one from Windows.
 - Panel Settings has sliders for liquid glass: bar blur, popup blur, edges, color and tint. Windows fixes the blur of acrylic and mica,
   so only their tint can change. Every style has a slider for the shadow below the bar.
-- After changing `Appearance/LiquidGlass.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shader.
+- After changing `Appearance/LiquidGlass.hlsl` or `Appearance/Genie.hlsl`, run `tools\Compile-Shader.ps1` to rebuild the shaders.
 - Airplane Mode turns every radio off through the public radio API. Windows has no public API for its own airplane mode,
   so the taskbar's airplane icon does not follow it.
 - The Wi-Fi list needs Windows' location permission for desktop apps. Hidden and work or school networks need Windows settings.
@@ -202,6 +203,9 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
 - The dock starts with the apps pinned to the taskbar, except Store apps, because Windows doesn't tell which of those are pinned.
   It shows windows of the current desktop only. It has no window previews yet, and you can't drop files on its icons.
   Clicking Task Manager in the dock doesn't open or minimize its window yet.
+- Windows can't bend windows, so the genie effect moves a picture of them, which stays in memory only. Windows still plays its own
+  animation when you minimize a window, and asks where the window goes. The panel answers with a spot behind that picture. Only the panel
+  can restore a window with the effect: with Alt + Tab, you see Windows' own animation, out of the icon. That part is in `AppDock/Genie.cs`.
 - Windows has no official way to hide its taskbar. The panel turns on "Automatically hide the taskbar" and hides the taskbar's
   windows, so a Windows update could break it. A second, windowless WinPanel process brings the taskbar back if the panel
   crashes or is ended.
