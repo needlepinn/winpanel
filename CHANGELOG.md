@@ -8,7 +8,7 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 ### New features
 
 - **Genie effect:** windows flow into their icon in the dock when you minimize them, as in macOS. They flow back out when you open
-  them from the dock or from search. Turn it off on the Dock page.
+  them from the dock or from search. Set the speed or turn it off on the Dock page.
 
 ### Bug fixes
 

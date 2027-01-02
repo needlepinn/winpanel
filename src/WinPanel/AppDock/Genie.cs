@@ -25,23 +25,34 @@ internal sealed record GenieDock(IntPtr Window, RECT Display, bool IsHidden, IRe
 /// </summary>
 internal sealed class Genie : IDisposable
 {
-    private const double In = 0.42, Out = 0.34; // in seconds
+    private const double In = 0.42, Out = 0.34; // in seconds, at normal speed
     private const int Most = 3; // at the same time
 
     private readonly ConcurrentDictionary<string, GenieDock> _docks = [];
     private volatile Worker? _worker;
+    private double _speed = 1;
 
     public bool IsRunning
     {
         set
         {
             if (value == _worker is not null) return;
-            if (value) _worker = new Worker(_docks);
+            if (value) _worker = new Worker(_docks) { Speed = _speed };
             else
             {
                 _worker!.Stop();
                 _worker = null;
             }
+        }
+    }
+
+    /// <summary>How fast windows flow: 1 is normal and 2 is twice as fast. Windows that are on their way follow it too.</summary>
+    public double Speed
+    {
+        set
+        {
+            _speed = Math.Clamp(value, 0.25, 2);
+            if (_worker is { } worker) worker.Speed = _speed;
         }
     }
 
@@ -94,6 +105,9 @@ internal sealed class Genie : IDisposable
         private IntPtr _moves;
         private TimeSpan _lastFrame;
         private bool _isSupported;
+        private double _speed = 1; // the only one that another thread sets
+
+        public double Speed { set => Volatile.Write(ref _speed, value); }
 
         public Worker(ConcurrentDictionary<string, GenieDock> docks)
         {
@@ -334,15 +348,16 @@ internal sealed class Genie : IDisposable
             flight.Preview = null;
 
             bool isMinimized = AppWindows.IsMinimized(flight.Window);
+            double step = seconds * Volatile.Read(ref _speed);
             if (!flight.IsRestoring)
             {
-                flight.Progress += seconds / In;
+                flight.Progress += step / In;
                 flight.Flow!.Progress = Math.Min(flight.Progress, 1);
                 return isMinimized && flight.Progress < 1;
             }
             if (flight.Progress > 0)
             {
-                flight.Progress = Math.Max(flight.Progress - seconds / Out, 0);
+                flight.Progress = Math.Max(flight.Progress - step / Out, 0);
                 flight.Flow!.Progress = flight.Progress;
                 if (flight.Progress == 0) AppWindows.Activate(flight.Window);
                 return flight.Progress == 0 || isMinimized; // something else can restore it too

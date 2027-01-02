@@ -39,6 +39,11 @@ public partial class SettingsWindow
         new("Corners", 0, 48, " px", s => s.DockRoundness, (s, v) => s.DockRoundness = v),
     ];
 
+    private static readonly Amount[] GenieAmounts =
+    [
+        new("Speed", 25, 200, "%", s => s.DockGenieSpeed, (s, v) => s.DockGenieSpeed = v, "200% is twice as fast as normal."),
+    ];
+
     private static readonly Amount[] TextAmounts =
     [
         new("Bar text size", 9, 28, " px", s => s.FontSize, (s, v) => s.FontSize = v, "Popup text follows the popup size."),
@@ -124,11 +129,17 @@ public partial class SettingsWindow
         ShowSearchOptions();
         ShowKeymaps();
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
+        ShowAmounts(GenieOptions, "Genie effect", GenieAmounts);
+        _switches.Add(ShowGenieOptions);
+        ShowGenieOptions();
         ShowAmounts(DockSizes, "Size and spacing", DockAmounts);
         ShowAmounts(TextOptions, "Size", TextAmounts);
         ShowAmounts(PopupOptions, "Size and corners", PopupAmounts);
         ShowStyleOptions();
     }
+
+    // The speed means nothing while the effect is off.
+    private void ShowGenieOptions() => GenieOptions.Visibility = _settings.Current.DockGenie ? Visibility.Visible : Visibility.Collapsed;
 
     private static void HideTaskbar(PanelSettings settings, bool hide)
     {
