@@ -56,6 +56,8 @@ Windows' own Alt + Tab, which you can get back in Panel Settings.
 - **Order:** the app you used last comes first, so a quick Alt + Tab goes back and forth between two apps. Minimized apps come last.
 - **Keys:** Tab or the right arrow goes on, Shift + Tab or the left arrow goes back. Let go of Alt to switch, or press Esc to stay.
   You can also click an app, or point at it and let go of Alt.
+- **Previews:** stay on an app for a moment, with the pointer or the keys, to see live previews of its windows. Click one to switch to it,
+  or press the down arrow and then the left and right ones to choose.
 - **Badges:** a red number shows how many new notifications an app has.
 - **Windows:** it shows one icon per app and opens the window you used last. Panel Settings can give every window its own icon.
 
@@ -97,7 +99,7 @@ The status icons open GNOME-inspired quick settings:
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, turn the genie effect on or off and set its speed, and set the icon size, magnification,
   margins, padding and corners.
 - **Search:** turn it on or off, show or hide its icon on the bar, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
-- **App Switcher:** replace Alt + Tab or give it back to Windows, show one icon for each app or each window, show or hide badges, and set the icon size.
+- **App Switcher:** replace Alt + Tab or give it back to Windows, show one icon for each app or each window, show or hide window previews and badges, and set the icon size.
 - **Keymaps:** every shortcut in one list, the ones WinPanel takes over from Windows and what they normally do, a switch for Win + number, and one that stops the Windows key from opening Start.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
