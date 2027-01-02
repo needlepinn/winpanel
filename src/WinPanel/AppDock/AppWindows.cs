@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using WinPanel.Docking;
 
 namespace WinPanel.AppDock;
 
@@ -47,6 +48,16 @@ public static class AppWindows
         const uint root = 2, owner = 4;
         for (IntPtr next = GetAncestor(window, root); next != IntPtr.Zero; next = GetWindow(window, owner)) window = next;
         return window;
+    }
+
+    /// <summary>The dialog of a window that was used last, or the window itself.</summary>
+    public static IntPtr LastPopup(IntPtr window) => GetLastActivePopup(window) is var popup && IsWindowVisible(popup) ? popup : window;
+
+    /// <summary>The display with the window that people are using, or null when they use the desktop.</summary>
+    public static MonitorDetails? Display()
+    {
+        IntPtr front = Foreground();
+        return front == IntPtr.Zero || IsDesktop(front) ? null : Monitors.List().FirstOrDefault(m => m.Handle == Monitors.Of(front));
     }
 
     public static bool IsDesktop(IntPtr window) => ClassName(window) is "Progman" or "WorkerW";
@@ -143,6 +154,7 @@ public static class AppWindows
     [DllImport("user32.dll")] private static extern bool EnumWindows(WindowCallback callback, IntPtr data);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr window, uint kind);
+    [DllImport("user32.dll")] private static extern IntPtr GetLastActivePopup(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetClassNameW")]
     private static extern int GetClassName(IntPtr window, StringBuilder name, int length);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);

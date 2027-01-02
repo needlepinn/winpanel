@@ -55,11 +55,8 @@ public sealed class PanelBars : IDisposable
     private void ToggleSearch()
     {
         var bars = _bars.Values.OfType<PanelWindow>().ToList();
-        IntPtr front = AppWindows.Foreground();
-        var monitors = Monitors.List();
-        var active = front == IntPtr.Zero || AppWindows.IsDesktop(front) ? null : monitors.FirstOrDefault(m => m.Handle == Monitors.Of(front));
-        var main = monitors.FirstOrDefault(m => m.IsMain);
-        var bar = bars.FirstOrDefault(b => b.IsSearching) ?? Find(active) ?? Find(main) ?? bars.FirstOrDefault();
+        var main = Monitors.List().FirstOrDefault(m => m.IsMain);
+        var bar = bars.FirstOrDefault(b => b.IsSearching) ?? Find(AppWindows.Display()) ?? Find(main) ?? bars.FirstOrDefault();
         bar?.ToggleSearch();
 
         PanelWindow? Find(MonitorDetails? monitor) => monitor is null ? null : _bars.GetValueOrDefault(monitor.Name) as PanelWindow;
