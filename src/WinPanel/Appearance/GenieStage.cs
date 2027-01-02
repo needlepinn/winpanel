@@ -26,6 +26,8 @@ internal sealed class GenieStage : IDisposable
             ExtendedWindowStyle = topmost | letClicksThrough | layered | (int)WS_EX_TOOLWINDOW | (int)WS_EX_NOACTIVATE,
             PositionX = area.Left, PositionY = area.Top, Width = area.Right - area.Left, Height = area.Bottom - area.Top,
         });
+        _source.AddHook(KeepLayered);
+        SetWindowLongPtr(Handle, GWL_EXSTYLE, GetWindowLongPtr(Handle, GWL_EXSTYLE) | layered);
         _source.CompositionTarget!.BackgroundColor = Colors.Transparent;
         var frame = new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 }; // lets what is behind it through
         DwmExtendFrameIntoClientArea(Handle, ref frame);
@@ -38,6 +40,18 @@ internal sealed class GenieStage : IDisposable
         _source.RootVisual = _canvas;
         const uint show = 0x40;
         SetWindowPos(Handle, HWND_TOPMOST, area.Left, area.Top, area.Right - area.Left, area.Bottom - area.Top, SWP_NOACTIVATE | show);
+    }
+
+    // WPF takes this style away, and without it the stage would catch every click while a window flows. A dock below it would even think
+    // that the pointer had left, and hide.
+    private static IntPtr KeepLayered(IntPtr window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int styleChanging = 0x7C, layered = 0x80000;
+        if (message != styleChanging || wParam.ToInt32() != GWL_EXSTYLE) return IntPtr.Zero;
+        // The old style comes first, and then the new one.
+        Marshal.WriteInt32(lParam, sizeof(int), Marshal.ReadInt32(lParam, sizeof(int)) | layered);
+        handled = true;
+        return IntPtr.Zero;
     }
 
     public IntPtr Handle => _source.Handle;
