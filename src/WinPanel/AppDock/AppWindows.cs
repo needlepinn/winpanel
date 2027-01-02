@@ -43,8 +43,10 @@ public static class AppWindows
     /// <summary>The window that a dialog belongs to, or the window itself.</summary>
     public static IntPtr Owner(IntPtr window)
     {
-        const uint rootOwner = 3;
-        return GetAncestor(window, rootOwner);
+        // Windows can look for this itself, but then it misses the dialogs of some apps.
+        const uint root = 2, owner = 4;
+        for (IntPtr next = GetAncestor(window, root); next != IntPtr.Zero; next = GetWindow(window, owner)) window = next;
+        return window;
     }
 
     public static bool IsDesktop(IntPtr window) => ClassName(window) is "Progman" or "WorkerW";
