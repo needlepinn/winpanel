@@ -7,19 +7,23 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 
 ### New features
 
+- **App switcher:** Alt + Tab now shows your open apps as a row of large icons, as in macOS, with the number of new notifications on
+  them. On the new App Switcher page you can get Windows' own switcher back, show an icon for every window, and set the icon size.
 - **Genie effect:** windows flow into their icon in the dock when you minimize them, as in macOS. They flow back out when you open
-  them from the dock or from search. Set the speed or turn it off on the Dock page.
+  them from the dock, the app switcher or search. Set the speed or turn it off on the Dock page.
 
 ### Bug fixes
 
 - **Clipboard history:** Win + V stays open when the Windows key is set to not open Start. Before, it closed as soon as you let go
   of the Windows key.
 - **Dock:** clicking an app restores its window also when that window kept the focus while minimized. Before, the click did nothing.
+- **Dock:** an app is now also marked as the one you are using while one of its dialogs is in front. Some dialogs weren't recognized.
 
 ### Known limits
 
-- The genie effect needs the dock. When you restore a window in another way, such as with Alt + Tab, Windows plays its own animation,
-  out of the icon. The same happens when more than three windows move at once.
+- The genie effect needs the dock. When you restore a window in another way, such as with Windows' own Alt + Tab, Windows plays its
+  own animation, out of the icon. The same happens when more than three windows move at once.
+- While an app that runs as administrator is in front, Alt + Tab still opens Windows' own switcher.
 
 ## 0.4.0 (2026-12-27)
 

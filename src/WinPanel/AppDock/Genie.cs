@@ -21,7 +21,7 @@ internal sealed record GenieDock(IntPtr Window, RECT Display, bool IsHidden, IRe
 /// nothing else can make it stutter.
 /// <para>Windows always plays its own animation when someone minimizes a window, but it first asks where the window goes. The answer is
 /// a spot behind the picture that flows, so nobody sees it. Only the panel can restore a window this way. When something else does,
-/// such as Alt+Tab, Windows plays its own animation, out of the icon.</para>
+/// such as Windows' own Alt+Tab, Windows plays its own animation, out of the icon.</para>
 /// </summary>
 internal sealed class Genie : IDisposable
 {
