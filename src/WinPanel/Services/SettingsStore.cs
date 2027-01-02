@@ -38,6 +38,10 @@ public sealed class PanelSettings
 
     /// <summary>Windows flow into their icon when they are minimized.</summary>
     public bool DockGenie { get; set; } = true;
+
+    /// <summary>In percent: 200 is twice as fast as normal.</summary>
+    public double DockGenieSpeed { get; set; } = 100;
+
     public double DockIconSize { get; set; } = 44;
 
     /// <summary>Between the dock and the edge of the screen.</summary>

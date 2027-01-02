@@ -86,6 +86,7 @@ public sealed class PanelServices : IDisposable
         if (Settings.Current.HasNoTaskbar) _taskbar.IsHidden = true; // before the dock appears
         else Application.Current.Dispatcher.BeginInvoke(ShowTaskbar); // after the dock has closed
         Dock.IsRunning = Settings.Current.HasDock;
+        Dock.Genie.Speed = Settings.Current.DockGenieSpeed / 100;
         Dock.Genie.IsRunning = Settings.Current is { HasDock: true, DockGenie: true };
         Search.ApplySettings();
         Keys.Take(numbers: Settings.Current.SwitchDesktopsWithNumbers, space: Search.UsesWinSpace, start: !Settings.Current.WindowsKeyOpensStart);

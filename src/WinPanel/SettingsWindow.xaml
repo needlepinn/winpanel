@@ -230,6 +230,7 @@
                         <Border Style="{StaticResource Card}">
                             <StackPanel x:Name="DockOptions" Style="{StaticResource Rows}"/>
                         </Border>
+                        <StackPanel x:Name="GenieOptions"/>
                         <StackPanel x:Name="DockSizes"/>
                     </StackPanel>
                 </ScrollViewer>
