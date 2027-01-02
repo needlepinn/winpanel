@@ -22,10 +22,10 @@ internal sealed class DockMenu : StackPanel
     }
 
     /// <summary>Only the open windows of an app, to choose one.</summary>
-    public static DockMenu ForWindows(FlyoutHost host, DockApp app)
+    public static DockMenu ForWindows(FlyoutHost host, DockApp app, DockService service)
     {
         var menu = new DockMenu(host);
-        menu.AddWindows(app);
+        menu.AddWindows(app, service);
         return menu;
     }
 
@@ -35,7 +35,7 @@ internal sealed class DockMenu : StackPanel
         bool isRunning = app.Windows.Count > 0;
         if (isRunning)
         {
-            menu.AddWindows(app);
+            menu.AddWindows(app, service);
             menu.AddLine();
         }
         menu.Add("\uE8A7", "Open New Instance", () => service.Open(app));
@@ -88,7 +88,7 @@ internal sealed class DockMenu : StackPanel
         return menu;
     }
 
-    private void AddWindows(DockApp app)
+    private void AddWindows(DockApp app, DockService service)
     {
         IntPtr front = AppWindows.Foreground();
         foreach (IntPtr window in app.Windows.Take(MaxWindows))
@@ -96,7 +96,7 @@ internal sealed class DockMenu : StackPanel
             string title = AppWindows.Title(window);
             if (title.Length > MaxTitle) title = title[..(MaxTitle - 1)].TrimEnd() + "…";
             string icon = window == front ? "\uE73E" : AppWindows.IsMinimized(window) ? "\uE921" : "\uE737";
-            Add(icon, title, () => AppWindows.Activate(window));
+            Add(icon, title, () => service.Activate(window));
         }
     }
 

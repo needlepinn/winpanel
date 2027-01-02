@@ -39,6 +39,8 @@ public sealed class DockService(SettingsStore settings) : IDisposable
     private IntPtr _front;
     private bool _isReading;
 
+    internal Genie Genie { get; } = new();
+
     public IReadOnlyList<DockApp> Apps { get; private set; } = [];
     public ImageSource? BinIcon { get; private set; }
     public bool BinHasItems { get; private set; }
@@ -78,7 +80,14 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         _owners.Clear();
     }
 
-    public void Dispose() => Stop();
+    public void Dispose()
+    {
+        Genie.Dispose();
+        Stop();
+    }
+
+    /// <summary>Brings a window to the front. If it is minimized, it can flow out of the dock.</summary>
+    public void Activate(IntPtr window) => Genie.Activate(window);
 
     // Nothing tells when the bin fills, and some apps name their window only after it opened.
     private void OnSlowTick(object? sender, EventArgs e)

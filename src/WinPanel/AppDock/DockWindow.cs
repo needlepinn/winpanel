@@ -53,7 +53,7 @@ public sealed class DockWindow : Window
     private bool _isPointerOver, _isRevealed = true, _isAway, _isSliding, _isMoving, _hasAppeared;
     private DockItem? _hovered, _pressed, _dragged;
     private Point _pressedAt, _dragAt;
-    private TimeSpan _lastFrame;
+    private TimeSpan _lastFrame, _toldGenie;
 
     /// <param name="monitor">Name of the monitor to dock to.</param>
     public DockWindow(PanelServices services, string monitor)
@@ -179,6 +179,7 @@ public sealed class DockWindow : Window
         _live.Follow(null);
         _service.Changed -= UpdateItems;
         _service.AttentionWanted -= OnAttention;
+        _service.Genie.SetDock(_monitor, null);
         _settings.Changed -= OnSettingsChanged;
         _settings.Adjusted -= OnSettingsAdjusted;
         _services.Desktops.Changed -= OnDesktopsChanged;
@@ -349,7 +350,13 @@ public sealed class DockWindow : Window
         PlaceLabel(bottom - size);
         _stage.Visibility = _isAway || _items.Count == 0 ? Visibility.Hidden : Visibility.Visible;
 
-        if (isMoving || _dragged is not null) return;
+        bool goesOn = isMoving || _dragged is not null;
+        if (!goesOn || now - _toldGenie > TimeSpan.FromMilliseconds(150)) // an icon can bounce for a while
+        {
+            _toldGenie = now;
+            TellGenie();
+        }
+        if (goesOn) return;
         CompositionTarget.Rendering -= OnFrame;
         _isMoving = false;
 
@@ -360,6 +367,21 @@ public sealed class DockWindow : Window
             isMoving = true;
             return next;
         }
+    }
+
+    /// <summary>Tells where the icons are, for the windows that go there.</summary>
+    private void TellGenie()
+    {
+        if (_appBar is null || ActualHeight < StripHeight || Monitors.Find(_monitor) is not { } monitor) return;
+        var icons = new Dictionary<IntPtr, Rect>();
+        double size = Size, bottom = ActualHeight - EdgeGap - PaddingBottom;
+        foreach (var item in _items.Where(item => item is { App: not null, IsLeaving: false }))
+        {
+            double half = size * item.Scale / 2;
+            var place = new Rect(PointToScreen(new Point(item.Center - half, bottom - 2 * half)), PointToScreen(new Point(item.Center + half, bottom)));
+            foreach (IntPtr window in item.App!.Windows) icons[window] = place;
+        }
+        _service.Genie.SetDock(_monitor, new GenieDock(new WindowInteropHelper(this).Handle, monitor.Area, !_isRevealed, icons));
     }
 
     private static double Bounce(DockItem item, TimeSpan now, double size)
@@ -684,10 +706,10 @@ public sealed class DockWindow : Window
         }
         else if (!app.Windows.Contains(front))
         {
-            AppWindows.Activate(app.Windows.FirstOrDefault(window => !AppWindows.IsMinimized(window), app.Windows[0]));
+            _service.Activate(app.Windows.FirstOrDefault(window => !AppWindows.IsMinimized(window), app.Windows[0]));
         }
         else if (app.Windows.Count == 1) AppWindows.Minimize(front);
-        else ShowMenu(item.Center, () => DockMenu.ForWindows(_flyouts, app));
+        else ShowMenu(item.Center, () => DockMenu.ForWindows(_flyouts, app, _service));
     }
 
     private void OnMiddleClick(object sender, MouseButtonEventArgs e)

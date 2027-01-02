@@ -27,14 +27,16 @@ public sealed partial class SearchService : IDisposable
     private readonly SettingsStore _settings;
     private readonly GlobalShortcut _shortcut = new();
     private readonly WindowsKeys _keys;
+    private readonly Action<IntPtr> _showWindow;
     private readonly Dictionary<string, ImageSource?> _icons = [];
     private readonly List<(SearchResult Result, string Words)> _actions;
     private IReadOnlyList<InstalledApp> _apps = [];
     private long _appsReadAt;
     private bool _isReading;
 
-    public SearchService(SettingsStore settings, WindowsKeys keys, Action openPanelSettings)
+    public SearchService(SettingsStore settings, WindowsKeys keys, Action openPanelSettings, Action<IntPtr> showWindow)
     {
+        _showWindow = showWindow;
         _settings = settings;
         _keys = keys;
         History = new SearchHistory(Path.Combine(settings.Folder, "search-history.json"));
@@ -233,7 +235,7 @@ public sealed partial class SearchService : IDisposable
         new(page.Name, "open", () => WindowsSettings.Open(page.Page)) { Id = $"settings:{page.Page}", Kind = "Windows Settings", Glyph = page.Glyph };
 
     private IEnumerable<SearchResult> OpenWindows() => AppWindows.List().Select(window =>
-        new SearchResult(AppWindows.Title(window), "switch to it", () => AppWindows.Activate(window))
+        new SearchResult(AppWindows.Title(window), "switch to it", () => _showWindow(window))
         {
             Kind = "Open window",
             LoadIcon = async () => AppWindows.Program(window).Path is { } program ? await LoadIconAsync(program) : null,
