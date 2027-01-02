@@ -213,7 +213,7 @@ public sealed class AppSwitcher : IDisposable
     {
         if (!_settings.Current.SwitcherShowsPreviews) return;
         _previewSoon.Stop();
-        _previewSoon.Interval = TimeSpan.FromMilliseconds(_hadPreviews ? 150 : 400);
+        _previewSoon.Interval = TimeSpan.FromMilliseconds(_hadPreviews ? 300 : 550);
         _previewSoon.Start();
     }
 
