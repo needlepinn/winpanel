@@ -1,4 +1,4 @@
-# Compiles the liquid glass shader with the compiler that ships with Windows.
+# Compiles the shaders with the compiler that ships with Windows.
 $ErrorActionPreference = 'Stop'
 $folder = Join-Path $PSScriptRoot '..\src\WinPanel\Appearance' | Resolve-Path
 
@@ -33,7 +33,8 @@ public static class ShaderCompiler
 }
 "@
 
-$source = [IO.File]::ReadAllBytes("$folder\LiquidGlass.hlsl")
-$code = [ShaderCompiler]::Compile($source, 'LiquidGlass.hlsl')
-[IO.File]::WriteAllBytes("$folder\LiquidGlass.ps", $code)
-"LiquidGlass.ps: $($code.Length) bytes"
+foreach ($name in 'LiquidGlass', 'Genie') {
+    $code = [ShaderCompiler]::Compile([IO.File]::ReadAllBytes("$folder\$name.hlsl"), "$name.hlsl")
+    [IO.File]::WriteAllBytes("$folder\$name.ps", $code)
+    "$name.ps: $($code.Length) bytes"
+}

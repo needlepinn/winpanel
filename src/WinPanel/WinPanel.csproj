@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <Resource Include="Appearance\LiquidGlass.ps" />
+    <Resource Include="Appearance\Genie.ps" />
     <Resource Include="Appearance\PreviewBackground.jpg" />
     <Resource Include="winpanel.ico" />
   </ItemGroup>
