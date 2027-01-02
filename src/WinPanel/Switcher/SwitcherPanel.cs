@@ -18,7 +18,7 @@ namespace WinPanel.Switcher;
 /// </summary>
 internal abstract class SwitcherPanel : Window
 {
-    private const double ShadowMargin = 24;
+    protected const double ShadowMargin = 24;
 
     private readonly LiveGlass _live;
     private Border? _card;
