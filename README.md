@@ -81,7 +81,7 @@ The status icons open GNOME-inspired quick settings:
 - **General:** slide between desktops, start with Windows, use every display or only the main one, hide the Windows taskbar, and choose what the bar
   shows, such as the date, seconds, notifications, tray icons, media and battery percentage.
 - **Bar:** logo, bar height, sizes and spacing.
-- **Dock:** show it, hide it automatically, use every display, choose what it shows, turn the genie effect on or off, and set the icon size, magnification,
+- **Dock:** show it, hide it automatically, use every display, choose what it shows, turn the genie effect on or off and set its speed, and set the icon size, magnification,
   margins, padding and corners.
 - **Search:** turn it on or off, show or hide its icon on the bar, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
 - **Keymaps:** every shortcut in one list, the ones WinPanel takes over from Windows and what they normally do, a switch for Win + number, and one that stops the Windows key from opening Start.
