@@ -161,6 +161,7 @@ public sealed class DockService(SettingsStore settings) : IDisposable
     public IntPtr FindFront(IReadOnlyCollection<IntPtr> windows)
     {
         IntPtr front = AppWindows.Foreground();
+        if (AppWindows.IsMinimized(front)) return IntPtr.Zero; // it keeps the focus when nothing else takes it
         if (windows.Contains(front) || AppWindows.IsDesktop(front)) return front;
         IntPtr owner = AppWindows.Owner(front); // a dialog
         if (windows.Contains(owner)) return owner;
