@@ -6,9 +6,9 @@ using WinPanel.AppDock;
 namespace WinPanel.Switcher;
 
 /// <summary>What an icon in the app switcher stands for.</summary>
-/// <param name="Window">The one that comes to the front.</param>
+/// <param name="Windows">The one used last comes first. That one comes to the front, unless someone chooses another.</param>
 /// <param name="Badge">How many new notifications the app has.</param>
-internal sealed record SwitcherEntry(DockApp App, string Name, IntPtr Window, int Badge);
+internal sealed record SwitcherEntry(DockApp App, string Name, IReadOnlyList<IntPtr> Windows, int Badge);
 
 /// <summary>An icon in the app switcher, with a darker square behind it when it is the chosen one.</summary>
 internal sealed class SwitcherItem : Grid

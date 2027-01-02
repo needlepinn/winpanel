@@ -8,7 +8,8 @@ What changed in each version of WinPanel, newest first. Downloads are on the
 ### New features
 
 - **App switcher:** Alt + Tab now shows your open apps as a row of large icons, as in macOS, with the number of new notifications on
-  them. On the new App Switcher page you can get Windows' own switcher back, show an icon for every window, and set the icon size.
+  them. Stay on an app for a moment to see live previews of its windows, and choose one. On the new App Switcher page you can get
+  Windows' own switcher back, turn the previews off, show an icon for every window, and set the icon size.
 - **Genie effect:** windows flow into their icon in the dock when you minimize them, as in macOS. They flow back out when you open
   them from the dock, the app switcher or search. Set the speed or turn it off on the Dock page.
 

@@ -193,6 +193,8 @@ public partial class SettingsWindow
             "Turn off to get Windows' own switcher back. It also comes back while an app that runs as administrator is in front.");
         AddChoice(SwitcherOptions, "One icon for each", [app, window], s => s.SwitcherShowsWindows ? window : app,
             (s, choice) => s.SwitcherShowsWindows = choice == window, "Choose Window to switch between windows of the same app.");
+        AddSwitch(SwitcherOptions, "Window previews", s => s.SwitcherShowsPreviews, (s, on) => s.SwitcherShowsPreviews = on,
+            "Stay on an app for a moment to see its windows, and choose one of them.");
         AddSwitch(SwitcherOptions, "Badges", s => s.SwitcherShowsBadges, (s, on) => s.SwitcherShowsBadges = on,
             "How many new notifications an app has. They need Notifications, on the General page.");
         ShowAmounts(SwitcherSizes, "Size", SwitcherAmounts);

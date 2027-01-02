@@ -107,6 +107,14 @@ internal sealed class WindowPreview : IDisposable
     public static WindowPreview? Create(IntPtr target, IntPtr window) =>
         DwmRegisterThumbnail(target, window, out IntPtr handle) == 0 ? new WindowPreview(handle) : null;
 
+    /// <summary>How large a preview of a window is in pixels, or nothing if Windows can't show it.</summary>
+    /// <param name="target">A window of this app.</param>
+    public static (int Width, int Height) SizeOf(IntPtr target, IntPtr window)
+    {
+        using var preview = Create(target, window);
+        return preview is null ? default : (preview.Width, preview.Height);
+    }
+
     /// <param name="place">In pixels of the window that shows it.</param>
     public void Show(RECT place)
     {

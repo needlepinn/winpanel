@@ -1,6 +1,6 @@
 namespace WinPanel.Services;
 
-public enum SwitcherStep { Next, Previous, Choose, Cancel }
+public enum SwitcherStep { Next, Previous, Left, Right, Up, Down, Choose, Cancel }
 
 /// <summary>
 /// Turns Alt + Tab and the keys pressed while Alt stays down into steps for the app switcher. Ctrl + Alt + Tab stays with Windows.
@@ -70,8 +70,10 @@ public sealed class SwitcherKeys
                 if (!isRepeat) _pressUnused();
                 Pressed?.Invoke(_isHeld(0x10) ? SwitcherStep.Previous : SwitcherStep.Next, isRepeat);
                 break;
-            case Right or Down: Pressed?.Invoke(SwitcherStep.Next, isRepeat); break;
-            case Left or Up: Pressed?.Invoke(SwitcherStep.Previous, isRepeat); break;
+            case Left: Pressed?.Invoke(SwitcherStep.Left, isRepeat); break;
+            case Right: Pressed?.Invoke(SwitcherStep.Right, isRepeat); break;
+            case Up: Pressed?.Invoke(SwitcherStep.Up, isRepeat); break;
+            case Down: Pressed?.Invoke(SwitcherStep.Down, isRepeat); break;
             case Enter: Finish(SwitcherStep.Choose); break;
             case Escape: Finish(SwitcherStep.Cancel); break;
         }

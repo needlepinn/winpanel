@@ -77,6 +77,9 @@ public sealed class PanelSettings
     /// <summary>One icon for each window instead of each app.</summary>
     public bool SwitcherShowsWindows { get; set; }
     public bool SwitcherShowsBadges { get; set; } = true;
+
+    /// <summary>Previews of the windows of an app that stays chosen.</summary>
+    public bool SwitcherShowsPreviews { get; set; } = true;
     public double SwitcherIconSize { get; set; } = 96;
 
     public bool SwitchDesktopsWithNumbers { get; set; } = true;

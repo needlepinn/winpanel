@@ -28,6 +28,7 @@ public partial class SettingsWindow
         [
             new("Next app", "Tab or →"),
             new("Previous app", "Shift + Tab or ←", "You can also point at an app."),
+            new("See the windows of an app", "↓", "Then ← and → choose a window, and ↑ goes back to the apps."),
             new("Switch to it", "Enter", "Letting go of Alt or clicking the app does the same."),
             new("Close it without switching", "Esc"),
         ]),
