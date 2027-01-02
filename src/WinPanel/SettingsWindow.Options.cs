@@ -117,6 +117,8 @@ public partial class SettingsWindow
         AddSwitch(DockOptions, "App names", s => s.DockShowNames, (s, on) => s.DockShowNames = on, "Shows the name above the icon under the pointer.");
         AddSwitch(DockOptions, "Marks for open apps", s => s.DockShowMarks, (s, on) => s.DockShowMarks = on);
         AddSwitch(DockOptions, "Bouncing icons", s => s.DockBounces, (s, on) => s.DockBounces = on, "While an app opens, or when it wants your attention.");
+        AddSwitch(DockOptions, "Genie effect", s => s.DockGenie, (s, on) => s.DockGenie = on,
+            "Windows flow into their icon when you minimize them, and back out when you open them from the dock.");
         AddSwitch(MaterialOptions, "Real-time blur", s => s.RealTimeBlur, (s, on) => s.RealTimeBlur = on,
             "The bar, popups and dock follow what moves behind them.");
         ShowSearchOptions();

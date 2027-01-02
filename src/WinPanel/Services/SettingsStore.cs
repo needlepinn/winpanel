@@ -35,6 +35,9 @@ public sealed class PanelSettings
     public bool DockShowNames { get; set; } = true;
     public bool DockShowMarks { get; set; } = true;
     public bool DockBounces { get; set; } = true;
+
+    /// <summary>Windows flow into their icon when they are minimized.</summary>
+    public bool DockGenie { get; set; } = true;
     public double DockIconSize { get; set; } = 44;
 
     /// <summary>Between the dock and the edge of the screen.</summary>
