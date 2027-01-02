@@ -44,6 +44,11 @@ public partial class SettingsWindow
         new("Speed", 25, 200, "%", s => s.DockGenieSpeed, (s, v) => s.DockGenieSpeed = v, "200% is twice as fast as normal."),
     ];
 
+    private static readonly Amount[] SwitcherAmounts =
+    [
+        new("Icon size", 48, 128, " px", s => s.SwitcherIconSize, (s, v) => s.SwitcherIconSize = v, "Gets smaller by itself when there are too many apps."),
+    ];
+
     private static readonly Amount[] TextAmounts =
     [
         new("Bar text size", 9, 28, " px", s => s.FontSize, (s, v) => s.FontSize = v, "Popup text follows the popup size."),
@@ -127,6 +132,7 @@ public partial class SettingsWindow
         AddSwitch(MaterialOptions, "Real-time blur", s => s.RealTimeBlur, (s, on) => s.RealTimeBlur = on,
             "The bar, popups and dock follow what moves behind them.");
         ShowSearchOptions();
+        ShowSwitcherOptions();
         ShowKeymaps();
         ShowAmounts(BarOptions, "Sizes", BarAmounts);
         ShowAmounts(GenieOptions, "Genie effect", GenieAmounts);
@@ -178,6 +184,18 @@ public partial class SettingsWindow
             ? "Another app already uses this shortcut. Choose a different one."
             : _settings.Current.SearchShortcut == GlobalShortcut.WinSpace
                 ? about + " Windows normally switches the keyboard language with it. Alt + Shift can do that instead." : about;
+    }
+
+    private void ShowSwitcherOptions()
+    {
+        const string app = "App", window = "Window";
+        AddSwitch(SwitcherOptions, "Replace Alt + Tab", s => s.HasSwitcher, (s, on) => s.HasSwitcher = on,
+            "Turn off to get Windows' own switcher back. It also comes back while an app that runs as administrator is in front.");
+        AddChoice(SwitcherOptions, "One icon for each", [app, window], s => s.SwitcherShowsWindows ? window : app,
+            (s, choice) => s.SwitcherShowsWindows = choice == window, "Choose Window to switch between windows of the same app.");
+        AddSwitch(SwitcherOptions, "Badges", s => s.SwitcherShowsBadges, (s, on) => s.SwitcherShowsBadges = on,
+            "How many new notifications an app has. They need Notifications, on the General page.");
+        ShowAmounts(SwitcherSizes, "Size", SwitcherAmounts);
     }
 
     // On two pages, because people look for it with the other icons of the bar, and also with search.
