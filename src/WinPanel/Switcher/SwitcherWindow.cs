@@ -27,6 +27,7 @@ internal sealed class SwitcherWindow : Window
     private readonly TextBlock _name = new() { TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly LiveGlass _live;
     private GlassSheet? _glass;
+    private SwitcherClicks? _clicks;
     private Point? _pointer;
 
     /// <summary>Raised when the pointer moves to an icon.</summary>
@@ -71,7 +72,6 @@ internal sealed class SwitcherWindow : Window
             int index = i;
             icons.Children.Add(_items[i]);
             _items[i].MouseMove += (_, e) => OnPointerMove(index, e);
-            _items[i].MouseLeftButtonUp += (_, _) => Clicked?.Invoke(index);
         }
         _names.Children.Add(_name);
         _names.Height = _layout.Edge;
@@ -108,6 +108,7 @@ internal sealed class SwitcherWindow : Window
         for (int i = 0; i < 2; i++)
             SetWindowPos(window, HWND_TOPMOST, card.X - margin, card.Y - margin, card.Width + 2 * margin, card.Height + 2 * margin, SWP_NOACTIVATE);
 
+        if (IsHitTestVisible) _clicks = new SwitcherClicks(card, (pressed, released) => Dispatcher.BeginInvoke(() => OnClicked(pressed, released)));
         if (_glass is null) return;
         var place = new Rect(0, 0, card.Width / _scale, card.Height / _scale);
         _glass.Show(ScreenPicture.Take(card), place);
@@ -118,8 +119,26 @@ internal sealed class SwitcherWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _clicks?.Dispose();
+        _clicks = null;
         _live.Follow(null);
         base.OnClosed(e);
+    }
+
+    // Someone who moves off an icon before letting go changed their mind, as with any button.
+    private void OnClicked(Point pressed, Point released)
+    {
+        int index = FindIcon(released);
+        if (_clicks is not null && index >= 0 && index == FindIcon(pressed)) Clicked?.Invoke(index);
+    }
+
+    /// <summary>Which icon is at a place in pixels of the desktop, or -1.</summary>
+    private int FindIcon(Point place)
+    {
+        var card = FindCard();
+        double x = (place.X - card.X) / _scale - _layout.Side, y = (place.Y - card.Y) / _scale - _layout.Edge;
+        int index = (int)Math.Floor(x / _layout.Tile);
+        return y >= 0 && y < _layout.Tile && index >= 0 && index < _items.Count ? index : -1;
     }
 
     /// <summary>Where the card goes, in pixels of the desktop.</summary>

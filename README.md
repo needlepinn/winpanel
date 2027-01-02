@@ -55,7 +55,7 @@ Windows' own Alt + Tab, which you can get back in Panel Settings.
 
 - **Order:** the app you used last comes first, so a quick Alt + Tab goes back and forth between two apps. Minimized apps come last.
 - **Keys:** Tab or the right arrow goes on, Shift + Tab or the left arrow goes back. Let go of Alt to switch, or press Esc to stay.
-  You can also point at an app.
+  You can also click an app, or point at it and let go of Alt.
 - **Badges:** a red number shows how many new notifications an app has.
 - **Windows:** it shows one icon per app and opens the window you used last. Panel Settings can give every window its own icon.
 
@@ -235,8 +235,8 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   switcher. To take them over, `Services/WindowsKeys.cs` filters the keyboard. It only looks for the number keys, Space, Tab, and the Windows and Alt
   keys, and whether another key was pressed with the Windows key. While the app switcher is open, it also keeps other keys away from the app in
   front. It stores nothing. Windows doesn't show it keys that go to an app running as administrator, so there they still do what Windows made them for.
-- Programs that move windows with Alt and the mouse, such as AltDrag, keep clicks with Alt for themselves. In the app switcher, point at an
-  app and let go of Alt instead.
+- Programs that move windows with Alt and the mouse, such as AltDrag, keep clicks with Alt for themselves. While the app switcher is open,
+  `Switcher/SwitcherClicks.cs` catches clicks on it before they do. Clicks beside it go through.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry, and activates an
   invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which
   passes the desktops in between. That part is isolated in `Services/VirtualDesktopService.cs`.
