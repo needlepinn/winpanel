@@ -70,6 +70,15 @@ public sealed class PanelSettings
     public bool SearchAnswers { get; set; } = true;
     public bool SearchWeb { get; set; } = true;
     public string SearchEngine { get; set; } = SearchService.DefaultEngine;
+
+    /// <summary>The app switcher takes the place of Windows' own Alt + Tab.</summary>
+    public bool HasSwitcher { get; set; } = true;
+
+    /// <summary>One icon for each window instead of each app.</summary>
+    public bool SwitcherShowsWindows { get; set; }
+    public bool SwitcherShowsBadges { get; set; } = true;
+    public double SwitcherIconSize { get; set; } = 96;
+
     public bool SwitchDesktopsWithNumbers { get; set; } = true;
     public bool WindowsKeyOpensStart { get; set; } = true;
     public bool AnimateDesktops { get; set; } = true;
@@ -99,7 +108,7 @@ public sealed class PanelSettings
     /// <summary>For crash reports: what was turned on, without anything personal.</summary>
     public string DescribeFeatures()
     {
-        (string Name, bool IsOn)[] features = [("dock", HasDock), ("hidden taskbar", HasNoTaskbar), ("search", HasSearch),
+        (string Name, bool IsOn)[] features = [("dock", HasDock), ("hidden taskbar", HasNoTaskbar), ("search", HasSearch), ("app switcher", HasSwitcher),
             ("notifications", ShowNotifications), ("tray icons", ShowTrayIcons), ("media", ShowMedia), ("extensions", Extensions.Count > 0)];
         return $"{Style}, with {string.Join(", ", features.Where(feature => feature.IsOn).Select(feature => feature.Name))}";
     }

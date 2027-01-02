@@ -48,6 +48,19 @@ Press **Win + Space** in any app, or click the search icon on the bar, to find t
 What you open most comes first. For that, search counts the apps, settings and actions you open on this PC. It never keeps what
 you type.
 
+## App switcher
+
+Hold **Alt** and press **Tab** to see your open apps as a row of large icons, inspired by the one in macOS. It takes the place of
+Windows' own Alt + Tab, which you can get back in Panel Settings.
+
+- **Order:** the app you used last comes first, so a quick Alt + Tab goes back and forth between two apps. Minimized apps come last.
+- **Keys:** Tab or the right arrow goes on, Shift + Tab or the left arrow goes back. Let go of Alt to switch, or press Esc to stay.
+  You can also point at an app.
+- **Badges:** a red number shows how many new notifications an app has.
+- **Windows:** it shows one icon per app and opens the window you used last. Panel Settings can give every window its own icon.
+
+Only windows on the current desktop count.
+
 ## The dock
 
 A dock at the bottom of the screen, inspired by the one in macOS. It takes the place of the Windows taskbar, which stays
@@ -59,7 +72,7 @@ hidden on every display while the dock is on. Turn the dock on in Panel Settings
 - **Click** to open an app or bring it to the front. Click the active app to minimize it, or to choose between its windows.
   Middle-click for a new window. Only windows on the current desktop count.
 - **Right-click** an app to choose a window, open a new instance, keep it in the dock, close it, or end it if it no longer responds. Right-click between the icons for the dock's own menu.
-- **Minimize** a window and it flows into its icon, like the genie effect in macOS. Open it from the dock or from search and it flows back out.
+- **Minimize** a window and it flows into its icon, like the genie effect in macOS. Open it from the dock, the app switcher or search and it flows back out.
 - **Drag** an icon to move it, or up and off the dock to remove it.
 - **Recycle Bin and Start** have their place too. Both can be turned off.
 
@@ -84,6 +97,7 @@ The status icons open GNOME-inspired quick settings:
 - **Dock:** show it, hide it automatically, use every display, choose what it shows, turn the genie effect on or off and set its speed, and set the icon size, magnification,
   margins, padding and corners.
 - **Search:** turn it on or off, show or hide its icon on the bar, choose the shortcut and the search engine, choose what it finds, and clear what it counted.
+- **App Switcher:** replace Alt + Tab or give it back to Windows, show one icon for each app or each window, show or hide badges, and set the icon size.
 - **Keymaps:** every shortcut in one list, the ones WinPanel takes over from Windows and what they normally do, a switch for Win + number, and one that stops the Windows key from opening Start.
 - **Text:** font and text size.
 - **Popups:** size, rounded corners, and icons in the menus.
@@ -205,7 +219,7 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   Clicking Task Manager in the dock doesn't open or minimize its window yet.
 - Windows can't bend windows, so the genie effect moves a picture of them, which stays in memory only. Windows still plays its own
   animation when you minimize a window, and asks where the window goes. The panel answers with a spot behind that picture. Only the panel
-  can restore a window with the effect: with Alt + Tab, you see Windows' own animation, out of the icon. That part is in `AppDock/Genie.cs`.
+  can restore a window with the effect: with Windows' own Alt + Tab, you see Windows' own animation, out of the icon. That part is in `AppDock/Genie.cs`.
 - Windows has no official way to hide its taskbar. The panel turns on "Automatically hide the taskbar" and hides the taskbar's
   windows, so a Windows update could break it. A second, windowless WinPanel process brings the taskbar back if the panel
   crashes or is ended.
@@ -217,9 +231,12 @@ The panel runs the command in that folder every `interval` seconds (at least 5),
   report that you can read and change, and nothing is sent until you submit it. File paths, your user name and the PC's name are left
   out. The log is in `%APPDATA%\WinPanel\Logs` and stays on your PC. This also happens after you end WinPanel in Task Manager.
 - Brightness works on built-in displays. The slider is hidden when no display supports it.
-- Win + number normally opens apps from the Windows taskbar, and Win + Space switches the keyboard language. To take them over, `Services/WindowsKeys.cs` filters the keyboard. It
-  only looks for the number keys, Space and the Windows key, and whether another key was pressed with that one. It keeps nothing. Windows doesn't show it keys that go to an app running as administrator, so
-  there they still do what Windows made them for.
+- Win + number normally opens apps from the Windows taskbar, Win + Space switches the keyboard language, and Alt + Tab opens Windows' own
+  switcher. To take them over, `Services/WindowsKeys.cs` filters the keyboard. It only looks for the number keys, Space, Tab, and the Windows and Alt
+  keys, and whether another key was pressed with the Windows key. While the app switcher is open, it also keeps other keys away from the app in
+  front. It stores nothing. Windows doesn't show it keys that go to an app running as administrator, so there they still do what Windows made them for.
+- Programs that move windows with Alt and the mouse, such as AltDrag, keep clicks with Alt for themselves. In the app switcher, point at an
+  app and let go of Alt instead.
 - Windows has no public API for switching virtual desktops. The panel reads the list from the registry, and activates an
   invisible window on the other desktop so that Windows goes straight there. If that fails, it sends Ctrl+Win+Arrow, which
   passes the desktops in between. That part is isolated in `Services/VirtualDesktopService.cs`.

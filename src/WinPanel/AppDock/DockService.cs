@@ -1,14 +1,12 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Threading;
 using WinPanel.Services;
 
 namespace WinPanel.AppDock;
 
-/// <summary>An app in the dock.</summary>
+/// <summary>An app in the dock or the app switcher.</summary>
 /// <param name="key">Its address in shell:AppsFolder, or the path of a program that isn't in the Start menu.</param>
 public sealed class DockApp(string key, string name)
 {
@@ -27,17 +25,11 @@ public sealed class DockApp(string key, string name)
 }
 
 /// <summary>Knows which apps are pinned to the dock and which are running, for the docks on all monitors.</summary>
-public sealed class DockService(SettingsStore settings) : IDisposable
+public sealed class DockService(SettingsStore settings, AppDirectory directory) : IDisposable
 {
-    private readonly Dictionary<string, DockApp> _known = [];
-    private readonly Dictionary<IntPtr, (string Key, long FoundAt)> _owners = [];
     private readonly DispatcherTimer _slow = new() { Interval = TimeSpan.FromSeconds(4) };
-    private readonly Dictionary<string, List<string>> _names = [];
     private WindowWatcher? _watcher;
-    private AppCatalog? _catalog;
-    private long _catalogReadAt;
     private IntPtr _front;
-    private bool _isReading;
 
     internal Genie Genie { get; } = new();
 
@@ -65,19 +57,22 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         _watcher = new WindowWatcher();
         _watcher.Changed += Refresh;
         _watcher.AttentionWanted += OnAttention;
+        directory.AppsRead += Refresh;
+        directory.IconLoaded += OnIconLoaded;
         _slow.Tick += OnSlowTick;
         _slow.Start();
         _ = ReadBinAsync();
-        _ = ReadCatalogAsync();
+        _ = directory.ReadAsync();
     }
 
     private void Stop()
     {
         _slow.Stop();
         _slow.Tick -= OnSlowTick;
+        directory.AppsRead -= Refresh;
+        directory.IconLoaded -= OnIconLoaded;
         _watcher?.Dispose();
         _watcher = null;
-        _owners.Clear();
     }
 
     public void Dispose()
@@ -105,36 +100,21 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         Changed?.Invoke();
     }
 
-    private async Task ReadCatalogAsync()
-    {
-        if (_isReading) return;
-        _isReading = true;
-        try
-        {
-            _catalog = await Task.Run(AppCatalog.Read);
-            _catalogReadAt = Environment.TickCount64;
-            _owners.Clear();
-        }
-        catch (Exception e) when (e is COMException or IOException) { } // Explorer is restarting
-        finally { _isReading = false; }
-        Refresh();
-    }
+    private void OnIconLoaded() => Changed?.Invoke();
 
     /// <summary>Looks which windows are on the current desktop. Usually Windows tells when that changes, but a moment later.</summary>
     public void Refresh()
     {
         if (_watcher is null) return;
-        if (_catalog is null)
+        if (!directory.IsRead)
         {
-            _ = ReadCatalogAsync();
+            _ = directory.ReadAsync();
             return;
         }
         if (settings.Current.DockApps is null) PinFirstApps();
 
         var windows = AppWindows.List();
-        foreach (IntPtr gone in _owners.Keys.Except(windows).ToList()) _owners.Remove(gone);
-        var running = windows.GroupBy(FindOwner).Where(group => group.Key.Length > 0)
-            .ToDictionary(group => group.Key, group => (IReadOnlyList<IntPtr>)group.ToList());
+        var running = directory.Group(windows).ToDictionary(group => group.Key, group => (IReadOnlyList<IntPtr>)group.ToList());
 
         IntPtr front = _front = FindFront(windows);
         var pinned = settings.Current.DockApps!;
@@ -144,7 +124,7 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         bool isDifferent = false;
         foreach (string key in order)
         {
-            if (GetApp(key) is not { } app) continue; // pinned, but not installed anymore
+            if (directory.Get(key) is not { } app) continue; // pinned, but not installed anymore
             var its = running.GetValueOrDefault(key) ?? [];
             bool isPinned = pinned.Contains(key), isActive = its.Contains(front);
             isDifferent |= app.IsPinned != isPinned || app.IsActive != isActive || !app.Windows.SequenceEqual(its);
@@ -169,51 +149,6 @@ public sealed class DockService(SettingsStore settings) : IDisposable
         return _front != IntPtr.Zero && !AppWindows.IsMinimized(_front) ? _front : IntPtr.Zero;
     }
 
-    private DockApp? GetApp(string key)
-    {
-        if (_known.TryGetValue(key, out var known)) return known;
-        string? name = _catalog!.Find(key)?.Name ?? (File.Exists(key) ? Names(key).First() : null);
-        if (name is null) return null;
-        var app = _known[key] = new DockApp(key, name);
-        _ = LoadIconAsync(app);
-        return app;
-    }
-
-    private async Task LoadIconAsync(DockApp app)
-    {
-        app.Icon = await Task.Run(() => ShellIcon.Load(app.Address));
-        Changed?.Invoke();
-    }
-
-    private string FindOwner(IntPtr window)
-    {
-        const int settled = 5000; // some apps say who they are only after their window opened
-        long now = Environment.TickCount64;
-        if (_owners.TryGetValue(window, out var known) && now - known.FoundAt > settled) return known.Key;
-
-        var (program, storeId) = AppWindows.Program(window);
-        var app = _catalog!.FindOwner(AppWindows.AppId(window) ?? storeId, program, program is null ? [] : Names(program));
-        if (app is null && now - _catalogReadAt > 60_000) _ = ReadCatalogAsync(); // perhaps it was just installed
-        string key = app?.Id ?? program ?? "";
-        _owners[window] = (key, known.FoundAt == 0 ? now : known.FoundAt);
-        return key;
-    }
-
-    private List<string> Names(string program)
-    {
-        if (_names.TryGetValue(program, out var known)) return known;
-        var names = _names[program] = [];
-        try
-        {
-            var details = FileVersionInfo.GetVersionInfo(program);
-            if (!string.IsNullOrWhiteSpace(details.FileDescription)) names.Add(details.FileDescription.Trim());
-            if (!string.IsNullOrWhiteSpace(details.ProductName)) names.Add(details.ProductName.Trim());
-        }
-        catch (IOException) { }
-        names.Add(Path.GetFileNameWithoutExtension(program));
-        return names;
-    }
-
     /// <summary>Starts with the apps that are pinned to the taskbar. Windows only tells about classic ones.</summary>
     private void PinFirstApps()
     {
@@ -221,8 +156,8 @@ public sealed class DockService(SettingsStore settings) : IDisposable
             @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar");
         var names = Directory.Exists(folder)
             ? Directory.GetFiles(folder, "*.lnk").Select(Path.GetFileNameWithoutExtension) : [];
-        var pinned = names.Select(name => _catalog!.FindByName(name!)?.Id).OfType<string>().ToList();
-        if (_catalog!.Find(AppCatalog.Explorer) is { } files) pinned.Insert(0, files.Id);
+        var pinned = names.Select(name => directory.FindByName(name!)?.Id).OfType<string>().ToList();
+        if (directory.Find(AppCatalog.Explorer) is { } files) pinned.Insert(0, files.Id);
         Pin(pinned.Distinct());
     }
 
@@ -259,7 +194,7 @@ public sealed class DockService(SettingsStore settings) : IDisposable
     /// </summary>
     public void Open(DockApp app)
     {
-        var installed = _catalog?.Find(app.Key);
+        var installed = directory.Find(app.Key);
         try
         {
             // Its address would show a window that is already open.
@@ -280,7 +215,7 @@ public sealed class DockService(SettingsStore settings) : IDisposable
 
     private void OnAttention(IntPtr window)
     {
-        if (_owners.TryGetValue(window, out var owner) && Apps.FirstOrDefault(app => app.Key == owner.Key) is { IsActive: false } app)
+        if (directory.KnownOwner(window) is { } owner && Apps.FirstOrDefault(app => app.Key == owner) is { IsActive: false } app)
             AttentionWanted?.Invoke(app);
     }
 }

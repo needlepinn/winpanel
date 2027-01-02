@@ -24,6 +24,13 @@ public partial class SettingsWindow
             new("Only settings and actions", "Ctrl + 3"),
             new("Clear the field, then close search", "Esc"),
         ]),
+        ("In the app switcher, while you hold Alt",
+        [
+            new("Next app", "Tab or →"),
+            new("Previous app", "Shift + Tab or ←", "You can also point at an app."),
+            new("Switch to it", "Enter", "Letting go of Alt does the same."),
+            new("Close it without switching", "Esc"),
+        ]),
         ("In popups and menus",
         [
             new("Move to the next or previous item", "↓ or ↑"),
@@ -75,6 +82,10 @@ public partial class SettingsWindow
                 hasSearch && _search.IsShortcutTaken ? "Another app already uses this shortcut. Choose a different one on the Search page."
                 : "Change it on the Search page.")));
 
+            everywhere.Children.Add(CreateKeymap(!current.HasSwitcher ? new Keymap("Switch between apps", "Off", "Alt + Tab opens Windows' own switcher.")
+                : _keys.IsBlocked ? new Keymap("Switch between apps", "Off", "Windows didn't allow the panel to use these keys.")
+                : new Keymap("Switch between apps", "Alt + Tab", "Change what it shows on the App Switcher page.")));
+
             taken.Children.Clear();
             foreach (var keymap in FindTaken()) taken.Children.Add(CreateKeymap(keymap));
             if (taken.Children.Count == 0) taken.Children.Add(CreateRow("Nothing right now", "Windows and your apps have all their keys.", new TextBlock()));
@@ -97,6 +108,8 @@ public partial class SettingsWindow
             };
             yield return new(normally, current.SearchShortcut, "Now opens search. To give it back, choose another shortcut on the Search page.");
         }
+        if (current.HasSwitcher && !_keys.IsBlocked)
+            yield return new("Switch between windows", "Alt + Tab", "Now opens WinPanel's app switcher. To give it back, turn off Replace Alt + Tab on the App Switcher page.");
         if (!current.WindowsKeyOpensStart && !_keys.IsBlocked)
             yield return new("Open Start", "Win", "Now does nothing by itself. To give it back, turn on Windows key opens Start.");
     }

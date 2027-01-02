@@ -4,10 +4,11 @@ using System.Windows.Threading;
 namespace WinPanel.Services;
 
 /// <summary>
-/// Takes shortcuts over that Windows uses itself: Win + number, which opens apps from the taskbar, and Win + Space, which switches
-/// the keyboard language. It can also stop the Windows key from opening Start. Windows has no setting for these, and doesn't let two
-/// programs register the same shortcut, so this filters the keys before Windows acts on them. It only looks for the number keys,
-/// Space and the Windows key, and whether any other key was pressed with that one. It keeps nothing.
+/// Takes shortcuts over that Windows uses itself: Win + number, which opens apps from the taskbar, Win + Space, which switches
+/// the keyboard language, and Alt + Tab. It can also stop the Windows key from opening Start. Windows has no setting for these, and
+/// doesn't let two programs register the same shortcut, so this filters the keys before Windows acts on them. It only looks for the
+/// number keys, Space, Tab and the Windows key, whether any other key was pressed with that one, and for the keys that people press
+/// while the app switcher is open. It keeps nothing.
 /// Windows doesn't show it the keys that go to a program running as administrator, so those still do what they always did.
 /// </summary>
 public sealed class WindowsKeys : IDisposable
@@ -26,6 +27,9 @@ public sealed class WindowsKeys : IDisposable
 
     public WindowsKeys() => _onKey = OnKey;
 
+    /// <summary>The keys of the app switcher.</summary>
+    public SwitcherKeys Switcher { get; } = new(IsHeld, () => Press(SwitcherKeys.Unused));
+
     /// <summary>Raised on another thread, with 1 to 10. The 0 key is 10.</summary>
     public event Action<int>? Pressed;
 
@@ -35,10 +39,11 @@ public sealed class WindowsKeys : IDisposable
     /// <param name="numbers">Take Win + number.</param>
     /// <param name="space">Take Win + Space.</param>
     /// <param name="start">Stop the Windows key from opening Start when it is pressed by itself.</param>
-    public void Take(bool numbers, bool space, bool start)
+    /// <param name="switcher">Take Alt + Tab.</param>
+    public void Take(bool numbers, bool space, bool start, bool switcher)
     {
-        (_takesNumbers, _takesSpace, _keepsStartClosed) = (numbers, space, start);
-        bool isNeeded = numbers || space || start;
+        (_takesNumbers, _takesSpace, _keepsStartClosed, Switcher.IsOn) = (numbers, space, start, switcher);
+        bool isNeeded = numbers || space || start || switcher;
         if (isNeeded == _thread is not null) return;
         if (isNeeded) Start();
         else Stop();
@@ -74,6 +79,7 @@ public sealed class WindowsKeys : IDisposable
         const int keyDown = 0x100, altKeyDown = 0x104;
         bool isDown = message == keyDown || message == altKeyDown;
         if (code == 0 && key.Extra != FromPanel) WatchStart((int)key.Code, isDown);
+        if (code == 0 && Switcher.Takes((int)key.Code, isDown)) return 1;
         return code == 0 && key.Code is Space or (>= Zero and <= Nine) && Takes((int)key.Code, isDown, isDown && IsOnlyWinHeld())
             ? 1 : CallNextHookEx(IntPtr.Zero, code, message, ref key);
     }

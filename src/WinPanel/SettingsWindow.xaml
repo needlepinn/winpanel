@@ -250,6 +250,18 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="App Switcher" Tag="&#xE7C4;">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel Style="{StaticResource PageContent}">
+                        <TextBlock Text="App Switcher" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Shows your open apps while you hold Alt and press Tab." Style="{StaticResource Note}" Margin="0,4,0,16"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="SwitcherOptions" Style="{StaticResource Rows}"/>
+                        </Border>
+                        <StackPanel x:Name="SwitcherSizes"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Keymaps" Tag="&#xE765;">
                 <ScrollViewer Style="{StaticResource Page}">
                     <StackPanel Style="{StaticResource PageContent}">

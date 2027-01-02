@@ -11,6 +11,7 @@ using WinPanel.Media;
 using WinPanel.Notifications;
 using WinPanel.Search;
 using WinPanel.Services;
+using WinPanel.Switcher;
 using WinPanel.Tray;
 
 namespace WinPanel;
@@ -31,6 +32,7 @@ public sealed class PanelServices : IDisposable
     public ExtensionService Extensions { get; } = new();
     public DockService Dock { get; }
     public SearchService Search { get; }
+    public AppSwitcher Switcher { get; }
     public WindowsKeys Keys { get; } = new();
 
     public event Action? QuitRequested;
@@ -43,8 +45,10 @@ public sealed class PanelServices : IDisposable
     {
         Settings = settings;
         Log = log;
-        Dock = new DockService(settings);
+        var apps = new AppDirectory();
+        Dock = new DockService(settings, apps);
         Search = new SearchService(settings, Keys, OpenSettings, Dock.Activate);
+        Switcher = new AppSwitcher(settings, Keys.Switcher, apps, Notifications, Dock.Activate);
         Keys.Pressed += number => Application.Current?.Dispatcher.BeginInvoke(() => ShowDesktop(number));
         _taskbar = new TaskbarHider(Path.Combine(settings.Folder, "taskbar-state"));
         ApplySettings();
@@ -89,7 +93,9 @@ public sealed class PanelServices : IDisposable
         Dock.Genie.Speed = Settings.Current.DockGenieSpeed / 100;
         Dock.Genie.IsRunning = Settings.Current is { HasDock: true, DockGenie: true };
         Search.ApplySettings();
-        Keys.Take(numbers: Settings.Current.SwitchDesktopsWithNumbers, space: Search.UsesWinSpace, start: !Settings.Current.WindowsKeyOpensStart);
+        Switcher.IsRunning = Settings.Current.HasSwitcher;
+        Keys.Take(numbers: Settings.Current.SwitchDesktopsWithNumbers, space: Search.UsesWinSpace, start: !Settings.Current.WindowsKeyOpensStart,
+            switcher: Settings.Current.HasSwitcher);
         Desktops.IsAnimated = Settings.Current.AnimateDesktops;
     }
 
@@ -121,6 +127,7 @@ public sealed class PanelServices : IDisposable
         SystemParameters.StaticPropertyChanged -= OnSystemChanged;
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         Keys.Dispose();
+        Switcher.Dispose();
         _taskbar.Dispose();
         _settingsWindow?.Close();
         Desktops.Dispose();

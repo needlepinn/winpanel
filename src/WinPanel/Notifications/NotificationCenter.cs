@@ -42,6 +42,10 @@ public sealed class NotificationCenter : IDisposable
 
     public int NewCount => Items.Count(item => !_seen.Contains(item.Id));
 
+    /// <param name="appLink">Shell address of an app.</param>
+    public int CountNew(string appLink) =>
+        Items.Count(item => !_seen.Contains(item.Id) && string.Equals(item.AppLink, appLink, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Raised after every reading and change.</summary>
     public event Action? Changed;
 

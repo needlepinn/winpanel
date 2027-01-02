@@ -52,6 +52,8 @@ public static class PanelResources
         Set("HoverBrush", text, isLight ? 0.10 : 0.15);
         Set("PressedBrush", text, isLight ? 0.17 : 0.22);
         Set("PillHoverBrush", text, 0.08);
+        Set("SunkenBrush", Colors.Black, isLight ? 0.12 : 0.4);
+        Set("BadgeBrush", Color.FromRgb(0xD9, 0x2D, 0x20)); // 4.8:1 with white
         Set("AccentBrush", Contrast.Ensure(theme.Accent, card, 3, text));
         Set("AccentFillBrush", theme.AccentFill ?? Contrast.Ensure(theme.Accent, Colors.White, 4.6, Colors.Black));
         if (isLight)
